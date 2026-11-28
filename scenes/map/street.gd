@@ -187,6 +187,8 @@ func _ready() -> void:
 	interactions.setup(self)
 	add_child(mouse_sequence)
 	mouse_sequence.setup(self)
+	add_child(errands)
+	errands.setup(self)
 	follow = walnut
 	_cat_play("cat_sleep", 6.0, true)
 	cat.show()
@@ -227,6 +229,8 @@ const Interactions := preload("res://scenes/map/interactions.gd")
 var interactions := Interactions.new()
 const MouseSequence := preload("res://scenes/map/mouse_sequence.gd")
 var mouse_sequence := MouseSequence.new()
+const Errands := preload("res://scenes/map/errands.gd")
+var errands := Errands.new()  # the Miracle chain: carrying things back and hanging the Christmas lights
 var bus_k := 1.0          # eases the bus to a stop for the dog and back
 var walnut_flicked := false
 
@@ -452,6 +456,8 @@ func _attach() -> void:
 		else:
 			walnut.position = biker.position + nut_at
 			biker.material.set_shader_parameter("bag_open", false)
+	if errands.carrying:
+		errands.attach()
 	if pigeon_carry:
 		var beak := PIGEON_BEAK * PIGEON_SCALE
 		if pigeon.flip_h:
@@ -508,6 +514,8 @@ func _steer(delta: float) -> void:
 				crow.position.x = clampf(crow.position.x + dir.x * SPEED * 0.5 * delta, LEFT, RIGHT)
 			if holding:
 				_pose("28_idle_with_walnut_in_beak_bare", FEET, "held_in_crow_beak")
+			elif errands.carrying:
+				_pose("28_idle_with_walnut_in_beak_bare", FEET)
 			else:
 				_pose("20_walking" if dir.x != 0.0 and not perched else "01_perched_idle", FEET)
 			return
@@ -521,6 +529,8 @@ func _steer(delta: float) -> void:
 			crow.flip_h = false  # still showing for this frame
 	elif holding:
 		_pose("29_flying_with_walnut_bare", MID, "carried_by_flying_crow")
+	elif errands.carrying:
+		_pose("29_flying_with_walnut_bare", MID)
 	else:
 		crow.flip_h = false
 		var key: String = "fly_dir_5_left" if left else "fly_dir_1_right"  # hovering
@@ -681,7 +691,7 @@ func _bag_event() -> bool:
 			biker.material.set_shader_parameter("active", false)
 			return true
 		var distance := _crow_centre().distance_to(biker.position + BAG)
-		var outlined := distance < BAG_REACH
+		var outlined := distance < BAG_REACH and errands.carrying == null
 		biker.material.set_shader_parameter("active", outlined)
 		if _interact_pressed(outlined):
 			if pecks == 0 and await _offer(biker, "Peck") == 0:
@@ -704,10 +714,11 @@ func _bag_event() -> bool:
 	return false
 
 
-## The E that confirms a ring (same frame) must not also open the next one.
-func _interact_pressed(in_range: bool) -> bool:
+## The E that confirms a ring (same frame) must not also open the next one. While the crow carries
+## something, E goes only to the errands, which pass `carrying_ok`.
+func _interact_pressed(in_range: bool, carrying_ok := false) -> bool:
 	return in_range and control and not ring.hud.is_deciding() and Engine.get_process_frames() != _ring_closed_frame \
-		and Input.is_action_just_pressed(&"interact")
+		and (carrying_ok or errands.carrying == null) and Input.is_action_just_pressed(&"interact")
 
 
 ## The one proximity rule for the balloon cart on both bag routes: the crow's middle near the cart's middle, low or high.
@@ -1092,7 +1103,7 @@ func _balloon_event() -> void:
 	var cart: Sprite2D = $Props/BalloonCart
 	_waiting(true)
 	while true:
-		var outlined := _near_cart()
+		var outlined := _near_cart() and errands.carrying == null
 		cart.material.set_shader_parameter("active", outlined)
 		if _interact_pressed(outlined):
 			break
@@ -1252,7 +1263,7 @@ func _stoppie() -> void:
 func _balloon_pass() -> void:
 	var cart: Sprite2D = $Props/BalloonCart
 	while not light_started:
-		var outlined := _near_cart()
+		var outlined := _near_cart() and errands.carrying == null
 		cart.material.set_shader_parameter("active", outlined)
 		if _interact_pressed(outlined):
 			tugging = true
@@ -1681,7 +1692,7 @@ func _cat_event() -> void:
 	var stirred := false
 	while true:
 		var distance := absf(_crow_centre().x - cat.position.x)
-		var outlined := distance < CAT_REACH and not _near_cart()  # one target per E: the cart wins where they meet
+		var outlined := distance < CAT_REACH and not _near_cart() and errands.carrying == null  # one target per E: the cart wins where they meet
 		if _interact_pressed(outlined):
 			break
 		if outlined and not stirred:  # she half wakes as the crow comes near, then dozes off again
@@ -1969,6 +1980,7 @@ func _chase_pigeon() -> bool:
 ## looks out over the city, and the end credits take over.
 func _rooftop() -> void:
 	control = false
+	errands.drop_carried()
 	var roof: Vector2 = PIGEON_PERCHES[-1]
 	pigeon_carry = false
 	walnut.visible = true  # dropped from the beak the idle sheet drew it in

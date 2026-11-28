@@ -35,7 +35,8 @@ func setup(owner_street: Node2D) -> void:
 func start() -> void:
 	fur_man()
 	feeder()
-	girl()
+	if Roadmap.INTERACTIONS[&"girl"]:
+		street.errands.mitten()  # the Miracle chain's mitten step: carry it back, then her choice
 	green()
 	busker()
 	boy()
@@ -62,16 +63,7 @@ func feeder() -> void:
 		await _act("crow pecks the feeder", "22_pecking_delivery_bag")
 
 
-## ROADMAP 2.3 girl in winter coat, Return. Villager, x 380-640. Her red mitten drops as she passes;
-## the crow picks it up, and the ring opens when it brings the mitten back to her.
-func girl() -> void:
-	if not Roadmap.INTERACTIONS[&"girl"]:
-		return
-	var her = _villager("girl_winter")
-	# shortcut: the mitten tumbles at her feet and stays there; the crow carrying it back is not built yet
-	street.dominoes._anim_prop("mitten_drop", Vector2(_at(her).x, street.GROUND - 6.0), 0.4, 8.0)
-	if await _choice(her, &"girl", &"villager", _near(her, VILLAGER_REACH), _past(EARLY_END)) == 1:
-		await _act("crow drops the mitten back", "40_dropping_item")
+## ROADMAP 2.3 girl in winter coat, Return: built in errands.gd mitten(), as a step of the Miracle chain.
 
 
 ## ROADMAP 2.4 man in green, Startle. Villager; only his x 690-760 stretch counts. The cat (x 800, reach
@@ -169,7 +161,9 @@ func _choice(target: CanvasItem, id: StringName, kind: StringName, near: Callabl
 			_in_reach[target] = {"kind": kind, "distance": street._crow_centre().distance_to(_at(target)), "target": target}
 		else:
 			_in_reach.erase(target)
-		var mine: bool = _in_reach.has(target) and not _story_target_outlined() and not street.ring.hud.is_deciding() 			and street.pick_target(_in_reach.values()).get("target") == target
+		var mine: bool = _in_reach.has(target) and street.errands.carrying == null and not street.errands.pickup_near \
+			and not _story_target_outlined() and not street.ring.hud.is_deciding() \
+			and street.pick_target(_in_reach.values()).get("target") == target
 		target.material.set_shader_parameter("active", mine)
 		if street._interact_pressed(mine):
 			if target.has_method(&"hold"):

@@ -291,6 +291,12 @@ func chosen(label: String, outcome: StringName, choice_id: StringName = &"") -> 
 	_reckon_hud()
 
 
+## A Miracle chain step done without the ring (errands.gd): the shirt, each light string, the star.
+func step(id: StringName) -> void:
+	picked[id] = &"act"
+	_reckon_hud()
+
+
 func _allowed(id: StringName) -> bool:
 	if dog_hiding and id in [&"pull_dog_chase", &"pull_busker", &"pull_bus_stops"]:
 		return false  # the dog is hiding from the cat
@@ -431,7 +437,7 @@ func at_ending() -> void:
 func _escalate() -> void:
 	var links := Reckoning.reckon(picked, dog_hiding)
 	for side: StringName in [&"apocalypse", &"miracle"]:
-		var count: int = links[side]
+		var count := int(links[side])
 		street.city_lights.escalate(side, count)
 		for threshold in ESCALATE_AT:
 			var key := "%s_%d" % [side, threshold]
@@ -1303,8 +1309,8 @@ func _c_pull_dog_chase(id: StringName) -> void:
 	_seller.hide()
 
 
-## The escaping balloon's string catches a shirt off grandma's line and carries it away; she jolts,
-## reaches after it, shakes her fist and finally waves it off.
+## The escaping balloon's string knocks a shirt off grandma's line into the street; she jolts and
+## reaches after it. The crow can carry it back to her (errands.gd, the Miracle chain).
 func _c_pull_laundry(id: StringName) -> void:
 	var balloon: Sprite2D = street.get_node("Props/Balloon")
 	while not balloon.visible:
@@ -1316,16 +1322,14 @@ func _c_pull_laundry(id: StringName) -> void:
 		return  # with the dog hiding the balloon pops here instead; that is meet_balloon_pops
 	_count(id)
 	var shirt := _line_shirts[1]
-	shirt.reparent(balloon, false)  # snagged on the string, twisting as it rises
-	shirt.scale = Vector2.ONE * 1.2   # 0.6 on screen, inside the half-size balloon
-	shirt.position = Vector2(-8, 2)
-	_sheet(shirt, "shirt_carried", 8.0)
-	await _once(_grandma, "shocked")
+	_once(_grandma, "shocked")
+	await _drop(shirt, street.GROUND - 8.0, -4.0)
+	street.errands.shirt(shirt)
 	_grandma.play("reach")
-	while balloon.visible:
-		await street.ticked
+	await _wait(1.5)
 	await _once(_grandma, "give_up")
-	_grandma.play("idle")
+	if _grandma.animation == &"give_up":  # the crow may already have brought it back
+		_grandma.play("idle")
 
 
 ## Two kids slip out of the alley to the abandoned cart: one jumps for a balloon and walks off with it,
@@ -1509,6 +1513,7 @@ func _c_meet_balloon_pops(id: StringName) -> void:
 	var shirt := _line_shirts[1]
 	_once(_grandma, "shocked")
 	await _drop(shirt, street.GROUND - 8.0, -4.0)
+	street.errands.shirt(shirt)
 	pop.queue_free()
 
 

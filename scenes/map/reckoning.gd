@@ -5,14 +5,20 @@ extends RefCounted
 ##   Apocalypse, the glow: SPILL (the woken cat knocks the paint) + 2 CARRY (people or birds scattered to
 ##     take it across town) + DARK (the power fails, so the glow is all that is lit). CONTAIN (snow) takes
 ##     a CARRY back. A crowd paints with the glow instead (meet_glow_art), so no CARRY counts with one.
-##   Miracle, the festival: RELEASE (a balloon gets free) + CROWD (the dog chases it to the busker, so
-##     the dog must not be hiding from the cat, and the coin must not be stolen) + 2 SPREAD (the party
-##     warm the town). Only SPILL and CROWD can finish a story: without them it stops at 3/4.
+##   Miracle, the Christmas street: a chain of eight steps (errands.gd). The cat left asleep, a balloon
+##     pulled, grandma's shirt carried back, the girl's mitten carried back, three light strings hung
+##     and the star on the fir. Each step fills the ring a little, but only the whole chain finishes it.
 const LINKS := 4
 const ORDINARY_FILL := 0.8
+## The Miracle chain, in order: [choice or step id, outcome].
+const MIRACLE_STEPS := [[&"cat", &"leave"], [&"cart", &"act"], [&"shirt", &"act"], [&"girl", &"act"],
+	[&"light_1", &"act"], [&"light_2", &"act"], [&"light_3", &"act"], [&"star", &"act"]]
+## Links an unfinished chain is worth at most, so it stays under ORDINARY_FILL.
+const MIRACLE_PART := 3.0
 
 
-## The links each story has from the choices made so far: {apocalypse, miracle, why}. Static and pure,
+## The links each story has from the choices made so far: {apocalypse, miracle, why}. Miracle is a
+## float: MIRACLE_PART spread over the chain's steps, and LINKS once all are done. Static and pure,
 ## so tools/reckon_check.gd can test it. `dog_hiding`: the cat was woken before any balloon was pulled.
 static func reckon(picked: Dictionary, dog_hiding: bool) -> Dictionary:
 	var why: Array[String] = []
@@ -48,29 +54,14 @@ static func reckon(picked: Dictionary, dog_hiding: bool) -> Dictionary:
 		dark = 1
 		why.append("pecked box kills the lamps: DARK")
 
-	# Miracle: kindness builds warmth on its own; only a crowd round the busker can finish it.
-	var release := 1 if did.call(&"cart", &"act") else 0
-	if release:
-		why.append("balloon pulled free: RELEASE")
-	if release and dog_hiding:
-		why.append("dog hides from the cat: the balloon pops, no CROWD")
-	elif release and did.call(&"busker", &"act"):
-		why.append("stolen coin stops the music: no CROWD")
-	elif crowd:
-		why.append("dog chases the balloon to the busker: CROWD")
-	var spread := 0
-	for c: Array in [[&"bag", &"leave", release, "the rider's balloon drifts after it to the kids"],
-			[&"girl", &"act", true, "the girl, mitten back, waves everyone along"],
-			[&"green", &"leave", true, "the man shares his coffee"],
-			[&"boy", &"act", true, "a snowball fight starts"],
-			[&"doorbell", &"act", true, "grandma comes out with cookies"],
-			[&"junction", &"act", crowd, "in the blackout the crowd lights lanterns"],
-			[&"roof_snow", &"act", true, "the snow makes a sled run"],
-			[&"valve", &"act", true, "warm steam, people dance"]]:
-		if did.call(c[0], c[1]) and c[2]:
-			spread += 1
-			why.append(c[3] + ": SPREAD")
+	# Miracle: the chain fills the ring step by step; only the last step finishes it.
+	var steps := 0
+	for st: Array in MIRACLE_STEPS:
+		if did.call(st[0], st[1]):
+			steps += 1
+			why.append("Miracle step: %s %s" % [st[0], st[1]])
+	var miracle: float = LINKS if steps == MIRACLE_STEPS.size() else MIRACLE_PART * steps / MIRACLE_STEPS.size()
 	return {
 		&"apocalypse": spill + mini(carry, 2) + dark,
-		&"miracle": release + (1 if crowd else 0) + mini(spread, 2),
+		&"miracle": miracle,
 		&"why": why}

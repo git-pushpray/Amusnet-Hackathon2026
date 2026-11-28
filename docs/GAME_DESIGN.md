@@ -184,30 +184,27 @@ The game ends and returns to the beginning.
 
 Peaceful → Colourful → Extraordinary
 
-A series of seemingly insignificant interactions creates an increasingly positive and absurd chain of consequences, eventually resulting in a spontaneous citywide celebration.
+The Miracle is a chain of small favours. The crow carries lost things back to their owners, and the thanks it gets dresses the street for Christmas. Only the whole chain leads to the Miracle.
 
-### Example Roadmap
+### Roadmap
 
-1. The walnut falls from the delivery man's bicycle and rolls towards a street vendor.
-2. The crow approaches a bunch of balloons.
-3. The player is presented with the option to interact with the balloons.
-4. One balloon escapes and floats through the street.
-5. A curious dog begins following the balloon.
-6. Pedestrians notice the dog and gather around a nearby street performer.
-7. The gathering attracts increasingly more people.
-8. Additional performers appear, people begin dancing and decorations gradually fill the streets.
-9. The spontaneous celebration spreads throughout the city.
-10. The crow continues pursuing the walnut through the increasingly colourful environment.
-11. The crow eventually retrieves the walnut on a rooftop overlooking the illuminated city.
+1. **Let the cat sleep.** The crow leaves the sleeping cat alone (the cat choice, Leave).
+2. **Get a balloon.** The crow pulls a balloon from the cart (the cart choice, Pull).
+3. **Grandma's shirt.** The escaping balloon's string knocks a shirt off grandma's washing line into the street. The crow picks it up and carries it back up to her balcony. She pegs it out again and drops a box of three strings of Christmas lights into the street.
+4. **The girl's mitten.** The girl's red mitten tumbles off as she walks. The crow carries it back to her, and only then does her choice open (Return / Leave). On Return she takes it, waves, and drops a gold tree star for the crow.
+5. **Three strings of lights.** The crow carries the strings from grandma's box one at a time and hangs each one from wall edge to wall edge across a gap between houses: the blue house to the burgundy house, the alley mouth, and the pizza shop to the grocery. A ghost of an unlit string shows each gap while the crow carries a coil. Each string lights up and twinkles once it is hung.
+6. **The star.** A big fir stands in the town square where the fountain was, with five townspeople gathered round it looking up. The crow puts the star on top of it, before or after hanging the lights. Garlands of lights come on down the tree, and the people round it cheer.
+7. **Miracle ending.** The chain is complete. The ring reaches Miracle, and the rooftop ending shows the festive town.
+
+Picking up and putting down use **E** without the choice ring. The girl is the only choice in the chain. Items waiting to be picked up (the shirt, the mitten, the box of lights and the star) flash a white outline the whole time. While the crow carries something, it flies in its carry pose with the item swinging from its beak, an arrow beside it points to where the item goes, and E goes only to the errands. The crow can carry the star across the crossroad and through the sewer scene to the square. Anything still carried at the rooftop ending drops.
 
 ### Possible Decisions
 
-- Interact with the balloons, initiating the chain of consequences.
-- Ignore the balloons, preventing this particular celebration from occurring.
-- Distract the dog, changing where the crowd gathers.
-- Interact with decorations, potentially influencing later events.
+- Let the cat sleep, or wake it and break the chain.
+- Pull a balloon, or fly past the cart.
+- Return the girl's mitten, or leave it in the snow.
+- Carry the shirt, the light strings and the star, or leave them for an ordinary day.
 - Fly through hanging decorations, risking becoming tangled and losing the walnut.
-- Allow a squirrel to intercept the walnut, potentially introducing another animal transition or premature ending.
 - Navigate around the gathered crowds and continue safely.
 
 ### Final Scene
@@ -278,10 +275,10 @@ The player should be able to understand the general chain of consequences throug
 No option is good or evil on its own. The town's fate is two stories, each four links long (`scenes/map/reckoning.gd`), and a choice is a link only in the right context. The same act can build either story, undo one, or do nothing, depending on what the run has already set up.
 
 - **Apocalypse, the glow:** the woken cat spills the glowing paint (SPILL); two of these carry it across town (CARRY): the pigeon flock (seed from a pecked feeder, once pigeons have gathered from a pecked bag or a snatched baguette, and the fur-coat man has not fed them), the startled man in green, the crying girl dragged across the street, the robbed busker's crowd scattering; and the power fails, so the glow is all that is lit (DARK): a pecked junction box, or a left balloon cart whose unsold bunch shorts the cable. Snow dropped on the boy or knocked off the roof buries a trail and takes one CARRY back.
-- **Miracle, the festival:** a pulled balloon gets free (RELEASE); the dog chases it to the busker and a crowd gathers (CROWD), which fails if the cat was woken before the balloon was pulled (the dog hides) or the coin is stolen; and two acts of warmth spread it (SPREAD): the rider's own balloon drifting after it (only if the bag was left), the girl given her mitten back, the man in green left to share his coffee, the boy's snowball fight, grandma at the rung doorbell, lanterns in a blackout (a pecked junction box with a crowd), the sled run from the roof snow.
-- **Crossovers:** a woken cat with a crowd already round the busker becomes art, not a catastrophe: the crowd paints with the glow and no CARRY counts. Pecking the junction box builds whichever story the town is in: a blackout for the glow, a lantern festival for the crowd.
+- **Miracle, the Christmas street:** an eight-step chain (`scenes/map/errands.gd`): the cat left asleep, a balloon pulled, grandma's shirt carried back, the girl's mitten carried back, three light strings hung and the star on the town-square tree. Each step fills the Miracle ring a little, up to three quarters, and only the last step completes it.
+- **Crossovers:** a woken cat with a crowd already round the busker becomes art, not a catastrophe: the crowd paints with the glow and no CARRY counts. A woken cat also breaks the Miracle chain.
 
-Ordinary sits at 80% on the HUD ring from the start; each story's ring fills a quarter per link. Carriers, darkness and warmth fill their ring on their own, but only SPILL and CROWD can finish a story, so without them it stops at three quarters and the town stays Ordinary. Letting the clock run out builds nothing. Every option still plays its own consequence clips at once as a domino chain (`scenes/map/dominoes.gd`): each starts as soon as the one before it has shown, no more than six play at once, a consequence whose spot is still ahead waits there, and only the late rider, the crumb flock and the fireworks wait for their place. Destiny props appear at three and four links. `tools/reckon_check.gd` checks the rules and replays random runs.
+Ordinary sits at 80% on the HUD ring from the start. The Apocalypse ring fills a quarter per link. Carriers and darkness fill it on their own, but only SPILL can finish it, so without SPILL it stops at three quarters and the town stays Ordinary. The Miracle ring fills by chain steps and stays under Ordinary until the star is on the tree. Letting the clock run out builds nothing. Every option still plays its own consequence clips at once as a domino chain (`scenes/map/dominoes.gd`): each starts as soon as the one before it has shown, no more than six play at once, a consequence whose spot is still ahead waits there, and only the late rider, the crumb flock and the fireworks wait for their place. Destiny props appear at three and four links. `tools/reckon_check.gd` checks the rules and replays random runs.
 
 ## Current Route to the Rooftop
 

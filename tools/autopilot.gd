@@ -145,7 +145,7 @@ func _finish(how: String) -> void:
 		lines.append("    %-9s %s" % [c, d.picked[c]])
 	for w in links[&"why"]:
 		lines.append("      - " + w)
-	lines.append("    links: apocalypse %d/4  miracle %d/4   clips shown %d   ring A %.2f O %.2f M %.2f" % [
+	lines.append("    links: apocalypse %d/4  miracle %.1f/4   clips shown %d   ring A %.2f O %.2f M %.2f" % [
 		links[&"apocalypse"], links[&"miracle"], d.shown.size(), street.ring.hud.get_destiny(&"apocalypse"),
 		street.ring.hud.get_destiny(&"ordinary"), street.ring.hud.get_destiny(&"miracle")])
 	var text := "\n".join(lines)
