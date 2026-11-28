@@ -8,7 +8,7 @@ Open `project.godot` in **Godot 4.7.2** and press **F5**. The main scene is `sce
 
 ## Play
 
-After the walnut falls from the tree, steer the crow with **W A S D**. Fly down to land, use **A/D** to walk and **W** to take off. Follow the walnut to the sewer grate, touch it to pick it up, then land at the far end of the street. **Enter** restarts.
+The walnut bounces off the helmet of a delivery rider and lands on the bag. Steer the crow with **W A S D** and chase it. Fly down to land, use **A/D** to walk and **W** to take off. Near the delivery bag you can peck it or leave it; either way the rider later stops, looks around and rides on, and a cat strolls in a few seconds after the bag. At the intersection a low-flying crow can be hit by the bus, which restarts the run. Follow the walnut to the sewer grate, touch it to pick it up, then land at the far end of the street. **Enter** restarts.
 
 ## Test controls (debug panel, top right)
 

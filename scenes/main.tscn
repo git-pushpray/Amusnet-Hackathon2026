@@ -4,6 +4,11 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/debug_panel.tscn" id="2_debug"]
 [ext_resource type="PackedScene" path="res://scenes/ui/choice_ring.tscn" id="3_choice"]
 [ext_resource type="PackedScene" path="res://scenes/map/street.tscn" id="4_street"]
+[ext_resource type="Shader" path="res://scenes/ui/shaders/shatter.gdshader" id="5_shatter"]
+
+[sub_resource type="ShaderMaterial" id="shatter_mat"]
+shader = ExtResource("5_shatter")
+shader_parameter/progress = 0.0
 
 [node name="Node2D" type="Node2D" unique_id=1351932772]
 
@@ -31,3 +36,14 @@ debug_keys = false
 [node name="ChoiceRing" parent="." unique_id=281574237 instance=ExtResource("3_choice")]
 
 [node name="DebugPanel" parent="." unique_id=2135573585 instance=ExtResource("2_debug")]
+
+[node name="Shatter" type="CanvasLayer" parent="."]
+layer = 100
+visible = false
+
+[node name="Glass" type="ColorRect" parent="Shatter"]
+material = SubResource("shatter_mat")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2

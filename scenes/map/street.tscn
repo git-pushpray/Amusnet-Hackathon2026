@@ -46,6 +46,13 @@
 [ext_resource type="Texture2D" path="res://assets/city/details/paint_supplies.png" id="paint"]
 [ext_resource type="Texture2D" path="res://assets/city/destiny/paint_splatter_glow.png" id="splatter"]
 [ext_resource type="Shader" path="res://scenes/map/outline.gdshader" id="outline"]
+[ext_resource type="Texture2D" path="res://assets/city/large/city_bus.png" id="bus"]
+[ext_resource type="Texture2D" path="res://assets/city/props/crossing_sign.png" id="crossing"]
+
+[sub_resource type="ShaderMaterial" id="bag_mat"]
+shader = ExtResource("outline")
+shader_parameter/cell = Vector2(96, 80)
+shader_parameter/region = Vector4(19, 25, 22, 24)
 
 [sub_resource type="ShaderMaterial" id="outline_mat"]
 shader = ExtResource("outline")
@@ -775,6 +782,7 @@ centered = false
 position = Vector2(0, 6)
 texture = ExtResource("9")
 centered = false
+scale = Vector2(0.5, 0.5)
 hframes = 25
 script = ExtResource("strip")
 fps = 8.0
@@ -956,13 +964,13 @@ centered = false
 scale = Vector2(0.5, 0.5)
 
 [node name="curb_drain74" type="Sprite2D" parent="Props"]
-position = Vector2(292, 221)
+position = Vector2(1412, 221)
 texture = ExtResource("35")
 centered = false
 scale = Vector2(0.5, 0.5)
 
 [node name="sewer_steam_32f75" type="Sprite2D" parent="Props"]
-position = Vector2(288, 201)
+position = Vector2(1408, 201)
 texture = ExtResource("36")
 centered = false
 hframes = 32
@@ -976,22 +984,47 @@ position = Vector2(1920, 148)
 texture = ExtResource("traffic")
 centered = false
 
+[node name="intersection_light" type="Sprite2D" parent="Props"]
+position = Vector2(1228, 148)
+texture = ExtResource("traffic")
+centered = false
+
+[node name="intersection_sign" type="Sprite2D" parent="Props"]
+position = Vector2(1130, 148)
+texture = ExtResource("crossing")
+centered = false
+
 [node name="PaintSplatter" type="Sprite2D" parent="."]
 visible = false
-position = Vector2(478, 224)
+position = Vector2(838, 224)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("splatter")
 
 [node name="PaintCans" type="Sprite2D" parent="."]
-position = Vector2(466, 217)
+position = Vector2(826, 217)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("paint")
 
 [node name="Cat" type="Sprite2D" parent="."]
+visible = false
+z_index = 1
 material = SubResource("outline_mat")
-position = Vector2(440, 218.5)
+position = Vector2(800, 218.5)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("cat")
+
+[node name="Biker" type="AnimatedSprite2D" parent="."]
+material = SubResource("bag_mat")
+position = Vector2(-150, 224)
+scale = Vector2(0.5, 0.5)
+centered = false
+offset = Vector2(-48, -75)
+
+[node name="Rider" type="AnimatedSprite2D" parent="."]
+visible = false
+scale = Vector2(0.5, 0.5)
+centered = false
+offset = Vector2(-24, -62)
 
 [node name="WalnutShadow" type="Sprite2D" parent="."]
 scale = Vector2(0.25, 0.25)
@@ -1016,6 +1049,12 @@ scale = Vector2(0.25, 0.25)
 visible = false
 centered = false
 offset = Vector2(-12, -21)
+
+[node name="Bus" type="Sprite2D" parent="."]
+visible = false
+z_index = 5
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("bus")
 
 [node name="Camera" type="Camera2D" parent="."]
 position = Vector2(240, 135)

@@ -1,0 +1,138 @@
+{
+ "13_cycling_normal": {
+  "frames": 32,
+  "frame_w": 96,
+  "frame_h": 80,
+  "loop": true,
+  "ground_row": 75,
+  "fps": "16-24"
+ },
+ "14_cycling_quickly": {
+  "frames": 32,
+  "frame_w": 96,
+  "frame_h": 80,
+  "loop": true,
+  "ground_row": 75,
+  "fps": "16-24"
+ },
+ "15_cycling_slowly": {
+  "frames": 32,
+  "frame_w": 96,
+  "frame_h": 80,
+  "loop": true,
+  "ground_row": 75,
+  "fps": "16-24"
+ },
+ "16_stopping_at_intersection": {
+  "frames": 32,
+  "frame_w": 96,
+  "frame_h": 80,
+  "loop": false,
+  "ground_row": 75,
+  "fps": "16-24"
+ },
+ "17_braking_suddenly_RAW": {
+  "frames": 24,
+  "frame_w": 96,
+  "frame_h": 80,
+  "loop": false,
+  "ground_row": 75,
+  "fps": "16-24"
+ },
+ "19_looking_back_after_peck": {
+  "frames": 32,
+  "frame_w": 96,
+  "frame_h": 80,
+  "loop": false,
+  "ground_row": 75,
+  "fps": "16-24"
+ },
+ "20_inspecting_bag": {
+  "frames": 40,
+  "frame_w": 96,
+  "frame_h": 80,
+  "loop": false,
+  "ground_row": 75,
+  "fps": "16-24"
+ },
+ "21_resuming_cycling": {
+  "frames": 32,
+  "frame_w": 96,
+  "frame_h": 80,
+  "loop": false,
+  "ground_row": 75,
+  "fps": "16-24"
+ },
+ "22_getting_off_bicycle": {
+  "frames": 40,
+  "frame_w": 96,
+  "frame_h": 80,
+  "loop": false,
+  "ground_row": 75,
+  "fps": "16-24"
+ },
+ "26_getting_on_bicycle": {
+  "frames": 40,
+  "frame_w": 96,
+  "frame_h": 80,
+  "loop": false,
+  "ground_row": 75,
+  "fps": "16-24"
+ },
+ "27_stationary_on_bicycle": {
+  "frames": 24,
+  "frame_w": 96,
+  "frame_h": 80,
+  "loop": true,
+  "ground_row": 75,
+  "fps": "16-24"
+ },
+ "29_pushing_bicycle_RAW": {
+  "frames": 32,
+  "frame_w": 96,
+  "frame_h": 80,
+  "loop": true,
+  "ground_row": 75,
+  "fps": "16-24"
+ },
+ "23_walking_with_pizza_box": {
+  "frames": 32,
+  "frame_w": 48,
+  "frame_h": 64,
+  "loop": true,
+  "ground_row": 62,
+  "fps": "16-24"
+ },
+ "28_standing_idle": {
+  "frames": 24,
+  "frame_w": 48,
+  "frame_h": 64,
+  "loop": true,
+  "ground_row": 62,
+  "fps": "16-24"
+ },
+ "37_confused": {
+  "frames": 24,
+  "frame_w": 48,
+  "frame_h": 64,
+  "loop": true,
+  "ground_row": 62,
+  "fps": "16-24"
+ },
+ "38_surprised": {
+  "frames": 24,
+  "frame_w": 48,
+  "frame_h": 64,
+  "loop": true,
+  "ground_row": 62,
+  "fps": "16-24"
+ },
+ "40_waving_goodbye": {
+  "frames": 24,
+  "frame_w": 48,
+  "frame_h": 64,
+  "loop": true,
+  "ground_row": 62,
+  "fps": "16-24"
+ }
+}
