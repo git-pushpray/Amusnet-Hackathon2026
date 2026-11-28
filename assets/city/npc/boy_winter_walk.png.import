@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ci60cc8otqorm"
-path="res://.godot/imported/cloak_purple.png-4c173e51d8be9af08eb4902ac48e4a29.ctex"
+uid="uid://bnp7b3ty3lng6"
+path="res://.godot/imported/boy_winter_walk.png-cfa1f4f043c2f780e38001e2341293c1.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/city/npc/cloak_purple.png"
-dest_files=["res://.godot/imported/cloak_purple.png-4c173e51d8be9af08eb4902ac48e4a29.ctex"]
+source_file="res://assets/city/npc/boy_winter_walk.png"
+dest_files=["res://.godot/imported/boy_winter_walk.png-cfa1f4f043c2f780e38001e2341293c1.ctex"]
 
 [params]
 

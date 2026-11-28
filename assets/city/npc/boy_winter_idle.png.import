@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cr82ij5tbylqw"
-path="res://.godot/imported/green_mustard.png-becf4074d31a88a2e44af3bdd8ec81dd.ctex"
+uid="uid://cx4iievf4nq4s"
+path="res://.godot/imported/boy_winter_idle.png-91f17ccd97728786e56bf6156215b3af.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/city/npc/green_mustard.png"
-dest_files=["res://.godot/imported/green_mustard.png-becf4074d31a88a2e44af3bdd8ec81dd.ctex"]
+source_file="res://assets/city/npc/boy_winter_idle.png"
+dest_files=["res://.godot/imported/boy_winter_idle.png-91f17ccd97728786e56bf6156215b3af.ctex"]
 
 [params]
 

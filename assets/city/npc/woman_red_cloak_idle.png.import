@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dq2dun7t71k0r"
-path="res://.godot/imported/boy_lime.png-18a8eb3b6b226fccf64c90ae119538e7.ctex"
+uid="uid://h00t7bxlwybj"
+path="res://.godot/imported/woman_red_cloak_idle.png-d580872a5d7c76f747f97cae1a0c6a28.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/city/npc/boy_lime.png"
-dest_files=["res://.godot/imported/boy_lime.png-18a8eb3b6b226fccf64c90ae119538e7.ctex"]
+source_file="res://assets/city/npc/woman_red_cloak_idle.png"
+dest_files=["res://.godot/imported/woman_red_cloak_idle.png-d580872a5d7c76f747f97cae1a0c6a28.ctex"]
 
 [params]
 

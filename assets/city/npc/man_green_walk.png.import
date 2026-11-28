@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bc55witf7f2uy"
-path="res://.godot/imported/girl_pink.png-7187e3ad0a6a5212548eda691f600edf.ctex"
+uid="uid://bsd2ilnpgnoqy"
+path="res://.godot/imported/man_green_walk.png-283f4feada8583a1b577f216071cc222.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/city/npc/girl_pink.png"
-dest_files=["res://.godot/imported/girl_pink.png-7187e3ad0a6a5212548eda691f600edf.ctex"]
+source_file="res://assets/city/npc/man_green_walk.png"
+dest_files=["res://.godot/imported/man_green_walk.png-283f4feada8583a1b577f216071cc222.ctex"]
 
 [params]
 

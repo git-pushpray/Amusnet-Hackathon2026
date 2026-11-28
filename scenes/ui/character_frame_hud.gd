@@ -2,6 +2,8 @@ extends CanvasLayer
 
 signal decision_ready
 signal decision_ended(timed_out: bool)
+## One step of destiny was pushed; the street dresses the city to match.
+signal destiny_pushed(ending: StringName)
 
 @export var decision_seconds := 8.0
 @export var world_time_scale := 0.05
@@ -68,6 +70,7 @@ func choose() -> void:
 func push_destiny(ending: StringName) -> void:
 	add_destiny(ending, 1.0 / destiny_steps)
 	Audio.sfx(StringName("destiny_" + ending))
+	destiny_pushed.emit(ending)
 
 
 ## The ending the city is heading for; ties go to Ordinary.

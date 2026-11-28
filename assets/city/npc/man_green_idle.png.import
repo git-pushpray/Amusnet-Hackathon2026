@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ymjxdc3iq2aa"
-path="res://.godot/imported/fur_teal.png-f0b33e2cb9be1cbfa6a9f22cf30224f3.ctex"
+uid="uid://b0y62k45q57mv"
+path="res://.godot/imported/man_green_idle.png-07652d3f2e6120a07d5b5725b445f51d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/city/npc/fur_teal.png"
-dest_files=["res://.godot/imported/fur_teal.png-f0b33e2cb9be1cbfa6a9f22cf30224f3.ctex"]
+source_file="res://assets/city/npc/man_green_idle.png"
+dest_files=["res://.godot/imported/man_green_idle.png-07652d3f2e6120a07d5b5725b445f51d.ctex"]
 
 [params]
 

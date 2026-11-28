@@ -37,7 +37,7 @@ func _ready() -> void:
 	main.loop = true
 	main.loop_offset = MAIN_LOOP_FROM
 	for file in ResourceLoader.list_directory(SFX_DIR):
-		if not file.ends_with(".ogg"):
+		if file.get_extension() not in ["ogg", "wav"]:
 			continue
 		var player := AudioStreamPlayer.new()
 		player.stream = load(SFX_DIR + file)

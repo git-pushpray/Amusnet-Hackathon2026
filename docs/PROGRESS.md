@@ -54,7 +54,7 @@ What is in the game as of 2026-11-28 (after commit `7f139ec` on `main`, plus the
 
 - **Maps:** park (lawn, fence, trees, frozen fountain), one street of winter houses and shops, and a crossroad at its end with a dark sewer below, with parallax sky, hills and town layers.
 - **Generated art:** `tools/gen_crossroad_art.py` draws the perspective cross road, the front-facing bus and the sewer ledge in the city palette into `assets/city/crossroad/`. `tools/gen_dog_art.py` draws the balloon dog (brown terrier, red scarf) as `dog_sit`, `dog_look` and `dog_run` sheets in `assets/city/details/`: it sits wagging, looks up at the tugged balloon, hops, then trots along under it, always facing it, and runs off the way it floated. `tools/gen_balloon_art.py` draws that balloon (`assets/city/destiny/balloon_single.png`, red with a knot and string).
-- **Characters:** crow (37 animations and 8 directional flight loops), walnut (39 sheets), delivery rider (21 sheets plus a generated parked-bike frame), cat (sleeping and walking sprites).
+- **Characters:** crow (37 animations and 8 directional flight loops), walnut (39 sheets), delivery rider (21 sheets plus a generated parked-bike frame), cat (sleeping and walking sprites), six winter villagers (`assets/city/npc/<name>_walk.png`, 8 frames of 48×64, and `<name>_idle.png`) shown at 0.5 scale, about twice the crow's height.
 - **Props in use:** front-facing bus, balloon cart, dog, glowing footprints, traffic lights, crossing sign, paint cans and splatter, sewer grate, steam, benches and street furniture.
 - **Asset library already in the repo but unused:** rooftop building, destiny sets (crimson cracks, anomaly orb, bunting, fairy lights, festival stall), parallax variants for apocalypse, dusk and miracle, LUTs, fireworks and confetti effects, more animals (pigeon, sparrow), the side-view bus.
 
@@ -68,7 +68,7 @@ What is in the game as of 2026-11-28 (after commit `7f139ec` on `main`, plus the
 | Rooftop final scene with three city panoramas | Built; reached straight from the sewer reveal until the mouse section exists |
 | Miracle chain (balloons, dog, crowd, celebration) | Only the first step (balloon tug, dog follows) |
 | Apocalypse chain past the spilled paint | Only the first step (cat knocks the paint) |
-| Visual and audio change as destiny shifts | Not started; parallax and LUT variants exist |
+| Visual and audio change as destiny shifts | Built in `scenes/map/destiny_fx.gd` (see "Destiny Feedback" in GAME_DESIGN.md): distant sound, trail, lamps, background layers, rooftops, villagers, snow, butterfly, bus changes, and ending marks on the menu tree (`user://endings_seen.cfg`, written at the end of the run). Checked with screenshots of each effect, not by a keyboard playthrough |
 | Other premature endings (obstacle collision, lost walnut, cat in the sewer, closing passage) | Not started; only the bus crash exists |
 | Music and sound effects | P1 set wired on branch `audio-files-integrated`; see [AUDIO_PLAN.md](AUDIO_PLAN.md). Rooftop ambiences and P2 polish not generated |
 

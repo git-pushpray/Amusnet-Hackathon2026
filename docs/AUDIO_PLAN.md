@@ -6,12 +6,13 @@ Status 2026-11-28, branch `audio-files-integrated`: P1 music and sound effects g
 
 ```
 assets/audio/music/   4 picked tracks the game plays (mp3)
-assets/audio/sfx/     20 picked sound effects the game plays (ogg; trimmed and levelled)
+assets/audio/sfx/     20 picked sound effects the game plays (ogg; trimmed and levelled), plus the two
+                      generated distant_*.wav sounds (python tools/gen_distant_sfx.py)
 assets/audio/takes/   every generated take, untouched (77 mp3). Has a .gdignore, so Godot does not import it.
 scenes/audio/audio.gd the `Audio` autoload (registered in project.godot)
 ```
 
-To swap a pick: copy another take from `takes/` over the file in `music/` or `sfx/` with the same name (convert to ogg for sfx, or change the extension and keep the name; `audio.gd` loads every `.ogg` in `sfx/` by file name).
+To swap a pick: copy another take from `takes/` over the file in `music/` or `sfx/` with the same name (convert to ogg for sfx, or change the extension and keep the name; `audio.gd` loads every `.ogg` and `.wav` in `sfx/` by file name).
 
 ## Using it from gameplay code
 
@@ -47,6 +48,7 @@ How it behaves:
 | `balloon_squeak`, `dog_bark` | `_tug_balloon()` |
 | `bus_horn`, `bus_engine` (loop, swells with distance) | `_bus_pass()`; engine stops when the bus is gone or on a crash |
 | `crash_boing`, `glass_shatter` | `_crash()` |
+| `distant_apocalypse`, `distant_miracle` (quiet) | `destiny_fx.gd` `_on_pushed()`: each time a chain grows, 0.8 s before its consequence shows |
 
 Not wired yet, because the scene is not built: the rooftop ending (move the ending trigger there), the mouse and sewer section, the menu volume sliders.
 

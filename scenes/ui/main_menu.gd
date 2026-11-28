@@ -32,6 +32,7 @@ var _next_walnut_shake := 2.0
 var _outline: ShaderMaterial
 var _game_camera_y := 135.0
 var _game_walnut_speed := 1.0
+var _ending_marks: Node2D
 
 
 func _ready() -> void:
@@ -64,6 +65,40 @@ func _ready() -> void:
 		if node:
 			node.visible = false
 			node.process_mode = Node.PROCESS_MODE_DISABLED
+	_mark_endings()
+
+
+## A small mark on the walnut tree's trunk for each ending reached so far: a red crack, a
+## firework, a sunset. Players see there are more outcomes to find.
+func _mark_endings() -> void:
+	var seen := ConfigFile.new()
+	if seen.load(street.ENDINGS_SEEN) != OK:
+		return
+	_ending_marks = Node2D.new()
+	street.get_node("Buildings").add_child(_ending_marks)
+	if seen.has_section_key("endings", "apocalypse"):
+		var crack := Line2D.new()
+		crack.points = PackedVector2Array([Vector2(59, 128), Vector2(61, 131), Vector2(58, 134), Vector2(61, 137), Vector2(59, 140)])
+		crack.width = 1.0
+		crack.default_color = Color(0.85, 0.12, 0.12)
+		_ending_marks.add_child(crack)
+	if seen.has_section_key("endings", "miracle"):
+		var firework := Sprite2D.new()
+		firework.texture = load("res://assets/city/fx/firework_burst_32f.png")
+		firework.hframes = 32
+		firework.frame = 20
+		firework.scale = Vector2.ONE * 0.3
+		firework.position = Vector2(68, 132)
+		_ending_marks.add_child(firework)
+	if seen.has_section_key("endings", "ordinary"):
+		var sunset := Sprite2D.new()
+		sunset.texture = load("res://assets/city/parallax/L1_sun_afternoon.png")
+		sunset.region_enabled = true
+		sunset.region_rect = Rect2(6, 6, 27, 14)  # top half of the sun, sinking
+		sunset.scale = Vector2.ONE * 0.35
+		sunset.modulate = Color(1.0, 0.6, 0.35)
+		sunset.position = Vector2(77, 134)
+		_ending_marks.add_child(sunset)
 
 
 func _walnut_screen_position() -> Vector2:
@@ -149,6 +184,8 @@ func play() -> void:
 	if not _open or settings_panel.visible:
 		return
 	_open = false
+	if _ending_marks:
+		_ending_marks.hide()
 	street.walnut.material = null
 	street.walnut.speed_scale = _game_walnut_speed
 	street.rest_walnut_on_branch()

@@ -42,6 +42,7 @@ const CREST_DIP := 3.0               # how fast the bus sinks behind the brow wi
 const BUS_FAR := 5.5                 # depth where it starts, still hidden behind the brow
 const BUS_GONE := 0.25               # depth where it has passed the camera
 const BUS_SPEED := 1.2               # depth per second
+const BUS_BRAKE_DEPTH := 2.6         # where the bus stops for the dog on the miracle path
 const BUS_GROW := 1.6 / 74.0         # bus scale per pixel below the horizon, 1.6 on the crow's line
 const BUS_DRIFT := 1.224             # pixels left per pixel down, so it keeps to its lane
 const LANE_X := VANISH_X - BUS_DRIFT * (GROUND - HORIZON)  # the bus lane where it crosses the crow's line
@@ -112,12 +113,15 @@ var jolt: Tween         # the rider's speed burst after a peck
 var at_light := false   # the rider is stopped at the red light, out of the bus's way
 var light_started := false
 var tugging := false    # the balloon choice or tug is playing out
+var bus_speed := BUS_SPEED  # depth per second; slower while it brakes for the dog
 
 
 func _ready() -> void:
 	Audio.reset()  # a reload after a crash or an ending starts on the main theme again
 	_load_sprites()
 	_spawn_npcs()
+	add_child(fx)
+	fx.setup(self, owner.get_node("CharacterFrameHUD"))  # ring.hud is not ready yet
 	follow = walnut
 	cat.show()
 	_make_arrow()
@@ -127,23 +131,30 @@ func _ready() -> void:
 
 
 const NpcScript := preload("res://scenes/map/npc.gd")
+const DestinyFx := preload("res://scenes/map/destiny_fx.gd")
 ## Villagers on the pavement: strip, start x, end x, speed. Ranges are kept apart so they never bunch up.
 const NPCS := [
-	["fur_teal", 40.0, 330.0, 16.0],
-	["girl_pink", 380.0, 640.0, 18.0],
-	["green_mustard", 690.0, 960.0, 15.0],
-	["blue_brick", 1010.0, 1280.0, 17.0],
-	["boy_lime", 1330.0, 1500.0, 22.0],
-	["cloak_purple", -220.0, -60.0, 14.0],
+	["man_fur", 40.0, 330.0, 16.0],
+	["girl_winter", 380.0, 640.0, 18.0],
+	["man_green", 690.0, 960.0, 15.0],
+	["woman_blue", 1010.0, 1280.0, 17.0],
+	["boy_winter", 1330.0, 1500.0, 22.0],
+	["woman_red_cloak", -220.0, -60.0, 14.0],
 ]
+## Where the run's endings are remembered, for the marks on the menu tree.
+const ENDINGS_SEEN := "user://endings_seen.cfg"
+
+var npcs: Array[AnimatedSprite2D] = []
+var fx := DestinyFx.new()
 
 
 func _spawn_npcs() -> void:
 	for spec in NPCS:
 		var npc := NpcScript.new()
 		$Props.add_child(npc)
-		npc.setup("res://assets/city/npc/%s.png" % spec[0], spec[1], spec[2], spec[3])
+		npc.setup(spec[0], spec[1], spec[2], spec[3])
 		npc.position.y = GROUND
+		npcs.append(npc)
 
 
 func _load_sprites() -> void:
@@ -392,6 +403,10 @@ func _puff(at: Vector2) -> void:
 	$Particles.hide()
 
 
+## Choices that start a destiny chain: label -> ending.
+const CHAINS := {"Disturb": &"apocalypse", "Tug": &"miracle"}
+
+
 ## Freezes the crow, outlines the target and returns 0 (leave, or time ran out) or 1.
 func _offer(target: CanvasItem, label: String) -> int:
 	control = false
@@ -400,6 +415,9 @@ func _offer(target: CanvasItem, label: String) -> int:
 	var timed_out: bool = await ring.hud.decision_ended
 	var pick: int = 0 if timed_out else await ring.chosen
 	target.material.set_shader_parameter("active", false)
+	if pick == 1 and CHAINS.has(label):
+		var sprite := target as Sprite2D
+		fx.butterfly(sprite.to_global(sprite.get_rect().get_center()), CHAINS[label])
 	return pick
 
 
@@ -883,13 +901,17 @@ func _bus_pass() -> bool:
 		_lamp(&"Amber")
 		await _wait(0.8)
 		_lamp(&"Red")
+	fx.dress_crossing(func(y: float): return Vector2(VANISH_X - BUS_DRIFT * (y - HORIZON), y))
+	bus_speed = BUS_SPEED * (1.5 if fx.latest == &"apocalypse" else 1.0)
+	var shake := 2.5 if fx.latest == &"apocalypse" else 1.0
+	var braked := fx.latest != &"miracle"  # on the miracle path it stops for the dog once
 	bus.show()
 	Audio.sfx(&"bus_horn")  # the hazard is heard before it is over the rise
 	Audio.loop(&"bus_engine", true)
 	var depth := BUS_FAR
 	var flicked := false
 	while depth > BUS_GONE:
-		depth -= BUS_SPEED * get_process_delta_time()
+		depth -= bus_speed * get_process_delta_time()
 		var ahead := HORIZON + BUS_F / depth  # its tyres on a flat road
 		var size := BUS_GROW * (ahead - HORIZON)
 		# behind the rise its tyres are below the brow; only what rises above the brow is drawn
@@ -902,7 +924,15 @@ func _bus_pass() -> bool:
 		bus.position = Vector2(VANISH_X - BUS_DRIFT * (ahead - HORIZON), foot)
 		Audio.volume(&"bus_engine", clampf(1.5 / depth, 0.15, 1.0))  # swells as it comes closer
 		bus.z_index = 5 if foot > GROUND + 2.0 else 0  # in front of the crow once past its line
-		camera.offset = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * clampf((foot - 190.0) / 40.0, 0.0, 2.0)
+		camera.offset = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * clampf((foot - 190.0) / 40.0, 0.0, 2.0) * shake
+		if not braked and depth < BUS_BRAKE_DEPTH:
+			braked = true
+			var brake := create_tween()
+			brake.tween_property(self, "bus_speed", 0.1, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			brake.tween_callback(Audio.sfx.bind(&"bus_horn"))
+			brake.tween_callback(_dog_crosses.bind(bus.position, size))
+			brake.tween_interval(1.6)
+			brake.tween_property(self, "bus_speed", BUS_SPEED, 0.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 		if foot > GROUND - 4.0 and foot < GROUND + 24.0:
 			var body := Rect2(bus.position + Vector2(-30, -68) * bus.scale, Vector2(60, 68) * bus.scale)
 			if body.has_point(_crow_centre()):
@@ -918,6 +948,23 @@ func _bus_pass() -> bool:
 	camera.offset = Vector2.ZERO
 	_lamp(&"Green")
 	return true
+
+
+## The balloon dog trots across the road in front of the braking bus, at its distance and scale.
+func _dog_crosses(at: Vector2, size: float) -> void:
+	var dog: AnimatedSprite2D = $Props/Dog
+	var home := [dog.position, dog.scale, dog.z_index, dog.visible]
+	dog.position = at + Vector2(-44.0 * size, 2.0 * size)
+	dog.scale = Vector2.ONE * 0.45 * size
+	dog.z_index = 1  # in front of the bus
+	dog.flip_h = false
+	dog.show()
+	dog.play("run")
+	await _move(dog, dog.position + Vector2(88.0 * size, 0), 1.6)
+	dog.position = home[0]
+	dog.scale = home[1]
+	dog.z_index = home[2]
+	dog.visible = home[3]
 
 
 ## The bus's draught sends the walnut spinning to the far curb, where it drops through the grate.
@@ -1113,4 +1160,9 @@ func _story() -> void:
 	await light.finished
 	done = true  # the mouse takes over here once the sewer is built
 	# shortcut: the ending track starts at the current end of the run; move this to the rooftop scene once it exists
-	Audio.to_ending(ring.hud.leading_destiny())
+	var ending: StringName = ring.hud.leading_destiny()
+	Audio.to_ending(ending)
+	var seen := ConfigFile.new()
+	seen.load(ENDINGS_SEEN)  # missing on the first run; then it starts empty
+	seen.set_value("endings", ending, true)
+	seen.save(ENDINGS_SEEN)

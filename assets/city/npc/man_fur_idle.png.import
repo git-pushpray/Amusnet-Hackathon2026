@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ddsmphpcc7ak1"
-path="res://.godot/imported/blue_brick.png-36339cb9e90354f8c533b16b284090d3.ctex"
+uid="uid://pyfet8nqpt6y"
+path="res://.godot/imported/man_fur_idle.png-1021983fc374c54ac2254df1da50a43e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/city/npc/blue_brick.png"
-dest_files=["res://.godot/imported/blue_brick.png-36339cb9e90354f8c533b16b284090d3.ctex"]
+source_file="res://assets/city/npc/man_fur_idle.png"
+dest_files=["res://.godot/imported/man_fur_idle.png-1021983fc374c54ac2254df1da50a43e.ctex"]
 
 [params]
 
