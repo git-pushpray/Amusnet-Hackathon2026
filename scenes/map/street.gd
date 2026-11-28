@@ -1164,12 +1164,14 @@ func _snap_power_line() -> void:
 
 ## A hazard knocks the crow down for a moment: it tumbles to the pavement and shakes it off.
 func stun() -> void:
+	var had := control  # during a scripted move (a tug, a peck, a choice) the script hands control back, not the stun
 	control = false
 	_land(crow.position.x, "31_cartoon_collision_reaction", 0.3)
 	Audio.sfx(&"crash_boing")
 	await _wait(1.2)
 	_bird("01_perched_idle")
-	control = true
+	if had:
+		control = true
 
 
 ## The bus's draught sends the walnut spinning to the far curb, where it drops through the grate.
