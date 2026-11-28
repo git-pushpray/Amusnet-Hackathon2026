@@ -1,0 +1,71 @@
+# Progress
+
+What is in the game as of 2026-11-28 (commit `f55b7ea` on `main`), and what the design still asks for. The design itself is in [GAME_DESIGN.md](GAME_DESIGN.md).
+
+## Commit history
+
+| Commit | What it added |
+| --- | --- |
+| `ae853d1` | Game design document and agent guidance |
+| `523ab4c` | Godot 4.7 project, character frame, decision clock, choice ring |
+| `e6cd2f9` | Comments removed from scripts and shaders |
+| `0d636d7` | Choice ring with whole left and right halves; the butterfly takes the crow's colour |
+| `c23c4d0` | Street map with the walnut and crow story |
+| `cad8d2e` | Park, sleeping cat choice, fullscreen, F1 debug toggle |
+| `f55b7ea` | Delivery rider, bag choice, intersection bus crash, cat arrival |
+
+## What plays now
+
+1. The crow sits on the walnut tree in the snowy park, looks down and pecks the walnut loose.
+2. A delivery rider cycles in on the pavement. The walnut hits his helmet, spins in an arc onto his delivery bag and rides along. The player gets control of the crow.
+3. While the rider is before x 740, flying close to the bag opens the **Peck / Leave** choice.
+   - **Peck:** the rider brakes and the walnut lands in the gutter, rolls and stops.
+   - **Leave**, timeout, or no choice made: the rider stops at the intersection and the walnut flies off the bag onto the road.
+4. On both paths the rider gets off, looks around confused twice, gets back on and rides away.
+5. About 3 s after the bag choice (or after the bag stretch ends), a cat walks in along the gutter. On the peck path it nudges the resting walnut on. It hops onto the curb and falls asleep.
+6. Near the sleeping cat the **Leave / Disturb** choice opens. Disturb makes the cat knock over the glowing paint and pushes destiny one step toward Apocalypse.
+7. At the intersection a bus passes. A crow flying low into it is knocked toward the camera, the screen shatters and the run restarts (premature ending).
+8. The walnut rolls into the sewer grate. When the crow comes to look, it pops back out and rolls on.
+9. The crow lands, picks the walnut up and carries it to the road at the end of the street, where it looks around. **Enter** restarts.
+
+## Systems
+
+| System | Where | Notes |
+| --- | --- | --- |
+| Crow controls | `scenes/map/street.gd` | WASD flight; fly down to land, A/D to walk, W to take off; flight shadow |
+| Walnut and crow animation | `scenes/map/street.gd` | Sprite sheets loaded from `assets/walnut/manifest.json` and `assets/crow/manifest.json`; walnut follows the crow's beak frame by frame |
+| Choice ring | `scenes/ui/choice_ring.gd` | One or two labels; arrows + Enter/Space, 1–2, or mouse; the "leave" option pushes Ordinary |
+| Decision clock and HUD | `scenes/ui/character_frame_hud.gd` | 8 s clock, time slows to 5 %, grey time-stop effect, timeout counts as doing nothing (pushes Ordinary) |
+| Destiny ring | `scenes/ui/shaders/destiny_ring.gdshader`, `destiny_crow.gdshader` | Three fills (Apocalypse, Ordinary, Miracle), six steps each; the crow icon takes the winning colour |
+| Interaction outline | `scenes/map/outline.gdshader` | Flashing white outline; can mark only a region of a sprite sheet (the bag) |
+| Screen shatter | `scenes/ui/shaders/shatter.gdshader` | Cracks, falling shards, black, then reload |
+| Debug panel | `scenes/ui/debug_panel.gd` | F1 to show; T starts a test decision; +10 % per destiny; reset |
+| Display | `project.godot` | Starts fullscreen; 480×270 world scaled up with sharp pixels |
+
+## Content
+
+- **Maps:** park (lawn, fence, trees, frozen fountain) and one street of winter houses and shops, with parallax sky, hills and town layers.
+- **Characters:** crow (37 animations), walnut (39 sheets), delivery rider (21 sheets plus a generated parked-bike frame), cat (sleeping and walking sprites).
+- **Props in use:** bus, traffic lights, crossing sign, paint cans and splatter, sewer grate, steam, benches and street furniture.
+- **Asset library already in the repo but unused:** rooftop building, destiny sets (crimson cracks, anomaly orb, glowing footprints, balloons, bunting, fairy lights, festival stall), parallax variants for apocalypse, dusk and miracle, LUTs, fireworks and confetti effects, more animals (dog, pigeon, sparrow).
+
+## Not built yet
+
+| Design item | Status |
+| --- | --- |
+| Main menu (play, music and sound volume) | Not started |
+| Opening cinematic (zoom out from the crow) | Not started; the story starts on the tree directly |
+| Mouse and the sewer section, both animal transitions | Not started |
+| Rooftop final scene with three city panoramas | Not started; the run ends on the street |
+| Miracle chain (balloons, dog, crowd, celebration) | Not started; assets exist |
+| Apocalypse chain past the spilled paint | Only the first step (cat knocks the paint) |
+| Visual and audio change as destiny shifts | Not started; parallax and LUT variants exist |
+| Other premature endings (obstacle collision, lost walnut, cat in the sewer, closing passage) | Not started; only the bus crash exists |
+| Music and sound effects | None |
+
+## Known limits
+
+- Nobody has played the rider sequence by keyboard yet; it was checked with an automated run of the leave, peck and crash paths.
+- The bag can be pecked only before x 740, so the cat always lands next to the paint cans.
+- The walnut's ground shadow shows only on the pavement line, not in the gutter.
+- The debug panel is still in `scenes/main.tscn`; remove it before shipping.
