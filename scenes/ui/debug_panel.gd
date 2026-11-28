@@ -18,7 +18,6 @@ var _testing := false
 
 
 func _ready() -> void:
-	$Toggle.pressed.connect(_toggle)
 	start_button.pressed.connect(_start)
 	choose_button.pressed.connect(_choose)
 	$Panel/Endings/Apocalypse.pressed.connect(hud.add_destiny.bind(&"apocalypse", 0.1))
