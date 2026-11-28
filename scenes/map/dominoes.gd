@@ -21,7 +21,7 @@ const STEPS := 16                # ring steps for a full destiny ring
 const DO_NOTHING_STEPS := 4       # a timed-out choice: the world just goes on
 const AHEAD := 170.0              # a street consequence starts when the crow is this far from its spot
 const FIRST_GAP := 2.0            # seconds after the choice before the first street consequence
-const NEXT_GAP := 2.5             # and between each of the next ones, so they never land at once
+const NEXT_GAP := 1.5             # and between each of the next ones, so they never land at once
 
 ## Choices: the label on the ring -> choice id.
 const CHOICES := {"Peck": &"bag", "Wake": &"cat", "Pull": &"cart"}
@@ -48,7 +48,7 @@ const LIST := {
 	&"wake_barking": [&"cat", &"act", &"street", 1000.0],
 	&"wake_glow_trail": [&"cat", &"act", &"street", 1150.0],
 	&"wake_flowerpot": [&"cat", &"act", &"street", 1060.0],
-	&"wake_dog_hides": [&"cat", &"act", &"street", 1000.0],
+	&"wake_dog_hides": [&"cat", &"act", &"now", 0.0],      # flag at once, shown as the cat passes
 	&"wake_bus_skid": [&"cat", &"act", &"crossroad", 0.0],
 	&"wake_blackout": [&"cat", &"act", &"chase", 0.0],
 	&"wake_paw_roofs": [&"cat", &"act", &"chase", 0.0],
@@ -138,6 +138,8 @@ func _allowed(id: StringName) -> bool:
 		return false  # the dog is hiding from the cat
 	if crowd and id == &"wake_glow_trail":
 		return false  # the crowd turns the paint into art instead
+	if id == &"wake_dog_hides" and picked.get(&"cart") == &"act":
+		return false  # the dog has already run off after the balloon
 	return true
 
 
@@ -586,6 +588,7 @@ func _cat_climb(cat: Sprite2D) -> void:
 ## and steps onto the cafe's balcony railing beside the flowerpot. It waits there for the crow.
 func cat_flees(cat: Sprite2D) -> void:
 	_cat_run(cat)
+	_paw_trail(cat)
 	await _walk(cat, Vector2(LADDER_X - 6.0, street.GROUND - 8.0), 95.0)
 	_cat_climb(cat)
 	await _leap(cat, Vector2(LADDER_X, LADDER_FOOT - 8.0), 10.0, 0.3)
@@ -614,20 +617,63 @@ func _c_wake_flowerpot(id: StringName) -> void:
 	_count(id)
 	if absf(street._crow_centre().x - _pot.position.x) < 14.0 and street._crow_centre().y > street.GROUND - 30.0:
 		street.stun()
+	_cat_exit(cat)
+
+
+## Paint on its paws: glowing prints behind the bolting cat, from the cans to the alley ladder.
+func _paw_trail(cat: Sprite2D) -> void:
+	var last := cat.position.x
+	while cat.position.x < LADDER_X - 8.0:
+		if cat.position.x - last >= 12.0:
+			last = cat.position.x
+			_anim_prop("glow_pawprints", Vector2(last - 6.0, street.GROUND), 0.5, 10.0, street.get_node("Ground"))
+		await street.ticked
+
+
+## The cat climbs to the cafe roof and runs off along the roof line, out of the right edge of the view.
+func _cat_exit(cat: Sprite2D) -> void:
 	_cat_climb(cat)
 	var up := cat.create_tween()
 	up.tween_property(cat, "position", CAFE_ROOF - Vector2(0, 8), 1.2)
 	await up.finished
 	_cat_run(cat)
-	await _walk(cat, Vector2(1420, 52.0), 80.0)
+	cat.flip_h = false
+	while cat.position.x < minf(street.camera.get_screen_center_position().x + 260.0, street.RIGHT):
+		var dt := street.get_process_delta_time()
+		cat.position.x += 80.0 * dt
+		var feet := _roof_at(cat.position.x, cat.position.y + 8.0)
+		cat.position.y = move_toward(cat.position.y, feet - 8.0, 120.0 * dt)  # steps up and down between roofs
+		await street.ticked
 	cat.hide()
+
+
+var _roof_images := {}  # building -> Image, so the roof line is read from the art once
+
+
+## The roof line under world x: the highest roof of the buildings covering x, or `fallback` where there are none.
+func _roof_at(x: float, fallback: float) -> float:
+	var best := INF
+	for node in street.get_node("Buildings").get_children():
+		if not (node is Sprite2D and node.texture and "/buildings/" in node.get_meta(&"art", node.texture.resource_path)):
+			continue
+		var local := int(x - node.position.x)
+		if local < 0 or local >= node.texture.get_width():
+			continue
+		if not _roof_images.has(node):
+			_roof_images[node] = node.texture.get_image()
+		var image: Image = _roof_images[node]
+		for y in image.get_height():
+			if image.get_pixel(local, y).a > 0.8:
+				best = minf(best, node.position.y + y)
+				break
+	return fallback if best == INF else best
 
 
 # ---------------------------------------------------------------- bag, Peck (Apocalypse)
 
 ## The rider thumbs his bell in a panic; the sleeping cat's ears twitch and one eye opens.
 func _c_peck_bell(id: StringName) -> void:
-	await _wait(0.2)
+	await street.bag_pecked  # the first beak strike on the bag
 	street.rider_once("rider_ring_bell")
 	Audio.sfx(&"ui_choice_open")  # PLACEHOLDER bicycle bell
 	_count(id)
@@ -644,20 +690,28 @@ func _c_peck_bell(id: StringName) -> void:
 	street._cat_play("cat_sleep", 6.0, true)
 
 
-## The jolt slides the pizza box off the bag; it lands open by the kerb and pigeons glide down to it.
+## The second peck's jolt (or the brake, if that comes first) throws the pizza box off the bag: it leaves
+## the rider's sheet closed, tumbles to the kerb, bursts open, and pigeons glide down to the crumbs.
 func _c_peck_crumbs(id: StringName) -> void:
-	await _wait(0.6)
+	while street.bag_pecks < 2:
+		await street.ticked
 	await street.rider_once("rider_pizza_box_falls")
-	var at := Vector2(street.biker.position.x - 30.0, street.GROUND - 6.0)
-	var box := _anim_prop("pizza_box_open", at + Vector2(0, -10), 0.4)
-	await _leap(box, at, 6.0, 0.25)
+	var biker: AnimatedSprite2D = street.biker
+	var box := _prop(DETAILS + "pizza_box.png", biker.position + Vector2(-23, -15) * biker.scale.x / 0.6, 0.4, 0.0)
+	box.rotation = -0.6  # as the sheet's last frame leaves it, behind the bag
+	box.create_tween().tween_property(box, "rotation", 0.3, 0.35)
+	await _drop(box, street.GROUND - 6.0, -6.0)
+	box.rotation = 0.0
+	_still(box, "pizza_box_open")
 	street._puff(box.position + Vector2(0, 4))
-	_anim_prop("crumbs", at + Vector2(9, 5), 0.5, 10.0, street.get_node("Ground"))
+	var crumbs := _anim_prop("crumbs", box.position + Vector2(9, 5), 0.5, 10.0, street.get_node("Ground"))
 	_count(id)
 	await _wait(1.5)
+	const BEAK := 7.0  # pigeon_peck_ground's beak, ahead of its feet at 0.6
 	for i in 3:
-		var bird := _pigeon(Vector2(box.position.x - 140.0 - i * 30.0, 40.0 + i * 12.0))
-		var land := Vector2(box.position.x - 12.0 + i * 11.0, street.GROUND - 1.0)
+		var from_left := i != 1
+		var bird := _pigeon(Vector2(crumbs.position.x + (-140.0 - i * 30.0 if from_left else 140.0), 40.0 + i * 12.0))
+		var land := Vector2(crumbs.position.x + (-BEAK - 1.0 + i * 1.5 if from_left else BEAK), street.GROUND - 1.0)
 		_glide_and_peck(bird, land, 1.4 + i * 0.3)
 		_pigeons.append(bird)
 
@@ -803,11 +857,14 @@ func _c_wake_glow_trail(id: StringName) -> void:
 	walker.queue_free()
 
 
-## The cat's dash past the cart sends the dog to cower under it.
+## The cat's dash past the cart sends the dog to cower under it. The flag is set at the Wake choice, so a
+## Pull made before the dog is seen hiding is judged the same as one made after.
 func _c_wake_dog_hides(id: StringName) -> void:
 	dog_hiding = true
 	var dog: AnimatedSprite2D = street.get_node("Props/Dog")
 	var cart: Sprite2D = street.get_node("Props/BalloonCart")
+	while street.cat.position.x < dog.position.x:  # the bolting cat reaches the dog
+		await street.ticked
 	dog.get_parent().move_child(dog, cart.get_index())  # drawn behind the cart
 	await _walk(dog, Vector2(cart.position.x + 22.0, 212.0), 90.0)
 	dog.flip_h = true

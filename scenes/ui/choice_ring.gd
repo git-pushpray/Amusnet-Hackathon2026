@@ -108,12 +108,14 @@ func _input(event: InputEvent) -> void:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		var handled := true
-		match event.keycode:
-			KEY_LEFT:
+		# A/D and E are physical keys, like the crow's WASD and the interact action
+		var key: Key = event.physical_keycode if event.physical_keycode in [KEY_A, KEY_D, KEY_E] else event.keycode
+		match key:
+			KEY_LEFT, KEY_A:
 				_select(0)
-			KEY_RIGHT:
+			KEY_RIGHT, KEY_D:
 				_select(1)
-			KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
+			KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_E:
 				confirm()
 			KEY_1, KEY_2:
 				var index: int = event.keycode - KEY_1

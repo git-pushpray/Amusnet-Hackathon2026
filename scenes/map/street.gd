@@ -34,7 +34,8 @@ const BACK_FEET := Vector2(-34, -65)      # 68x68 back-view cell offset, the sam
 const PIZZA_SIGHT := 240.0           # how near the crow must be before the door opens
 const DOOR_OPENING := preload("res://assets/city/buildings/house_brick/door_opening.png")
 const DOOR_CLOSING := preload("res://assets/city/buildings/house_brick/door_closing.png")
-const BAG_REACH := 108.0
+const BAG_REACH := 72.0              # outline and E range for the bag: outlined means E works
+const PECK_FLIGHT := 240.0           # px/s the crow closes in on the bag before a peck
 const CAT_SPEED := 55.0
 const DOG_SPEED := 80.0
 const PECK_REACH := 16.0             # horizontal distance at which a low crow pecks the dropped walnut on
@@ -73,7 +74,7 @@ const PIGEON_SCALE := 0.75
 const PIGEON_FEET := Vector2(-16, -27)  # sprite cell offset so the position is the feet
 const PIGEON_BEAK := Vector2(10, -16)   # beak from the feet, facing right, at cell scale
 const PIGEON_SPEED := 120.0
-const PIGEON_SPOOK := 56.0              # how near the crow gets before the pigeon flies on
+const PIGEON_SPOOK := 72.0              # how near the crow gets before the pigeon flies on
 const BRANCH := Vector2(124.5, 96.0) # walnut stem on the underside of the small branch
 const PERCH := Vector2(114, 104)     # crow feet on the branch, a beak's reach from the walnut
 const FEET := Vector2(-24, -42)      # crow cell offset, perched pivot
@@ -103,6 +104,8 @@ const WALNUT_SOUNDS := {  # walnut animation -> one-shot sound when it starts
 signal ticked
 ## The cat has nudged the resting walnut.
 signal pushed
+## The beak meets the bag; count is how many pecks have landed so far.
+signal bag_pecked(count: int)
 signal started
 
 ## Hold the opening (crow perched, walnut on the branch) until start() is called.
@@ -141,6 +144,7 @@ var sunk := false       # the walnut has dropped through the crossroad grate
 var pigeon: Sprite2D    # placeholder: the static pigeon detail, flapping is faked with squash and tilt
 var pigeon_carry := false
 var jolt: Tween         # the rider's speed burst after a peck
+var bag_pecks := 0      # pecks that have landed on the bag (read by the rider's consequences)
 var at_light := false   # the rider is stopped at the red light, out of the bus's way
 var light_started := false
 var tugging := false    # the balloon choice or tug is playing out
@@ -151,6 +155,7 @@ var rider_balloon := false  # he bought a balloon and tied it to his bag
 var bag_tops := {}          # biker sheet -> per-frame top of the delivery bag, in cell pixels
 var on_bag := false         # the walnut follows the bag frame by frame (the crash and getting back on)
 var _balloon_prop: Sprite2D # that balloon, for the sheets that do not draw it
+var _ring_closed_frame := -1  # process frame the last choice closed on
 var power_cable: Sprite2D
 const BUS_BRAKE := preload("res://assets/consequences/bus_brake.png")
 const BUS_SKID := preload("res://assets/consequences/bus_skid.png")
@@ -292,7 +297,8 @@ func rider_once(anim: String) -> void:
 	biker.play(anim)
 	await biker.animation_finished
 	rider_busy = false
-	_bike(rider_next)
+	if biker.sprite_frames.get_animation_loop(rider_next):
+		_bike(rider_next)  # back to cycling; a finished one-shot (a brake) is not replayed
 
 
 func set_rider_balloon(on: bool) -> void:
@@ -550,6 +556,7 @@ func _offer(target: CanvasItem, label: String) -> int:
 	ring.ask(["Leave", label], 0)
 	var timed_out: bool = await ring.hud.decision_ended
 	var pick: int = 0 if timed_out else await ring.chosen
+	_ring_closed_frame = Engine.get_process_frames()
 	target.material.set_shader_parameter("active", false)
 	dominoes.chosen(label, &"timeout" if timed_out else (&"act" if pick == 1 else &"leave"))
 	return pick
@@ -592,12 +599,26 @@ func _bag_event() -> bool:
 	return false
 
 
+## The E that confirms a ring (same frame) must not also open the next one.
 func _interact_pressed(in_range: bool) -> bool:
-	return in_range and control and not ring.hud.is_deciding() and Input.is_action_just_pressed(&"interact")
+	return in_range and control and not ring.hud.is_deciding() and Engine.get_process_frames() != _ring_closed_frame \
+		and Input.is_action_just_pressed(&"interact")
 
 
-## A peck that misses its chance: the rider jolts forward with the walnut still on the bag.
-func _peck_jolt() -> void:
+## The one proximity rule for the balloon cart on both bag routes: the crow's middle near the cart's middle, low or high.
+func _near_cart() -> bool:
+	var cart: Sprite2D = $Props/BalloonCart
+	return _crow_centre().distance_to(cart.position + cart.get_rect().size * 0.5) < CART_REACH
+
+
+## Where the crow hovers to peck the bag, wherever the bike has got to.
+func _bag_spot() -> Vector2:
+	return biker.position + BAG + Vector2(-11, 0)
+
+
+## Flies the crow to the moving bag at a visible speed and starts a peck; returns on the frame the beak
+## meets the bag. The crow stays on the bag until the peck animation is replaced.
+func _peck_contact() -> void:
 	control = false
 	if not airborne:
 		crow.position -= PIVOT_STEP
@@ -606,8 +627,27 @@ func _peck_jolt() -> void:
 	perched = false
 	crow.flip_h = false
 	_bird("fly_dir_1_right", MID)
-	await _move(crow, biker.position + BAG + Vector2(-11, 0), 0.2, Tween.TRANS_SINE, Tween.EASE_OUT)
+	var from := crow.position
+	var fly := create_tween()
+	fly.tween_method(func(k: float): crow.position = from.lerp(_bag_spot(), k), 0.0, 1.0,
+		clampf(from.distance_to(_bag_spot()) / PECK_FLIGHT, 0.08, 0.3)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	await fly.finished
 	_bird("22_pecking_delivery_bag", MID)
+	_stay_on_bag()
+	await _until_frame(crow, PECK_HIT)
+	bag_pecks += 1
+	bag_pecked.emit(bag_pecks)
+
+
+func _stay_on_bag() -> void:
+	while crow.animation == &"22_pecking_delivery_bag":
+		crow.position = _bag_spot()
+		await ticked
+
+
+## A peck that misses its chance: the rider jolts forward with the walnut still on the bag.
+func _peck_jolt() -> void:
+	await _peck_contact()
 	_bump(2.0)
 	if jolt:
 		jolt.kill()
@@ -625,20 +665,14 @@ func _peck_jolt() -> void:
 
 
 func _peck_bag() -> void:
-	ride_to = biker.position.x
 	if jolt:
 		jolt.kill()  # its last step would put him back to cycling over the brake
-	ride_speed = RIDE_SPEED
+	ride_speed = BAG_SPEED
 	control = false
-	if not airborne:
-		crow.position -= PIVOT_STEP
-		airborne = true
-		$CrowShadow.play("fly")
-	perched = false
-	crow.flip_h = false
-	_bird("fly_dir_1_right", MID)
-	await _move(crow, biker.position + BAG + Vector2(-11, 0), 0.35, Tween.TRANS_SINE, Tween.EASE_OUT)
-	_bird("22_pecking_delivery_bag", MID)
+	while rider_busy:  # a bell or pizza sheet still playing would swallow the brake
+		await ticked
+	await _peck_contact()
+	ride_to = biker.position.x
 	_bike("17_braking_suddenly_RAW")
 	Audio.sfx(&"bike_brake")
 	_bump(2.0)
@@ -721,6 +755,8 @@ func _peck_along() -> void:
 ## The rider stops, climbs off, looks around for whatever happened, climbs back on and rides away.
 func _rider_wonders() -> void:
 	if biker.is_playing() and not biker.sprite_frames.get_animation_loop(biker.animation):
+		await biker.animation_finished
+	while rider_busy:  # a consequence sheet (the pizza box) plays out first
 		await biker.animation_finished
 	_bike("22_getting_off_bicycle")
 	await biker.animation_finished
@@ -944,11 +980,10 @@ func _balloon_event() -> void:
 	var cart: Sprite2D = $Props/BalloonCart
 	_waiting(true)
 	while true:
-		var distance := absf(crow.position.x - walnut.position.x)
-		var outlined := distance < CART_REACH and crow.position.y >= GROUND - 30.0
+		var outlined := _near_cart()
+		cart.material.set_shader_parameter("active", outlined)
 		if _interact_pressed(outlined):
 			break
-		cart.material.set_shader_parameter("active", outlined)
 		await ticked
 	_waiting(false)
 	if await _offer(cart, "Pull") == 1:
@@ -1103,8 +1138,7 @@ func _stoppie() -> void:
 func _balloon_pass() -> void:
 	var cart: Sprite2D = $Props/BalloonCart
 	while not light_started:
-		var distance := _crow_centre().distance_to(cart.position)
-		var outlined := distance < CART_REACH
+		var outlined := _near_cart()
 		cart.material.set_shader_parameter("active", outlined)
 		if _interact_pressed(outlined):
 			tugging = true
@@ -1237,12 +1271,14 @@ func _snap_power_line() -> void:
 
 ## A hazard knocks the crow down for a moment: it tumbles to the pavement and shakes it off.
 func stun() -> void:
+	var had := control  # during a scripted move (a tug, a peck, a choice) the script hands control back, not the stun
 	control = false
 	_land(crow.position.x, "31_cartoon_collision_reaction", 0.3)
 	Audio.sfx(&"crash_boing")
 	await _wait(1.2)
 	_bird("01_perched_idle")
-	control = true
+	if had:
+		control = true
 
 
 ## The bus's draught sends the walnut spinning to the far curb, where it drops through the grate.
@@ -1301,8 +1337,8 @@ func _fade_in_after_crash() -> void:
 func _cat_event() -> void:
 	var stirred := false
 	while true:
-		var distance := absf(crow.position.x - cat.position.x)
-		var outlined := distance < CAT_REACH
+		var distance := absf(_crow_centre().x - cat.position.x)
+		var outlined := distance < CAT_REACH and not _near_cart()  # one target per E: the cart wins where they meet
 		if _interact_pressed(outlined):
 			break
 		if outlined and not stirred:  # she half wakes as the crow comes near, then dozes off again
@@ -1475,17 +1511,17 @@ func _story() -> void:
 	_nut("resting_underground")
 	camera.limit_bottom = 560
 	var down := create_tween()
-	down.tween_property(camera, "position:y", UNDER.y - 75.0, 3.0).set_trans(Tween.TRANS_SINE)
-	city_lights.sewer(true, 3.0)
+	down.tween_property(camera, "position:y", UNDER.y - 75.0, 2.0).set_trans(Tween.TRANS_SINE)
+	city_lights.sewer(true, 2.0)
 	await down.finished
-	await _wait(1.0)  # nothing but dark
+	await _wait(0.4)  # nothing but dark
 	var light := create_tween().set_parallel()
 	light.tween_property($Sewer/Beam, "modulate:a", 1.0, 1.5)
 	light.tween_property($Sewer/Ledge, "modulate", Color(0.75, 0.72, 0.8), 1.5)
 	light.tween_property(walnut, "modulate", Color.WHITE, 1.5)
 	city_lights.beam(true, 1.5)
 	await light.finished
-	await _wait(0.8)
+	await _wait(0.4)
 
 	# 8. a pigeon drops through the grate, steals the walnut and flies it up over the rooftops
 	await _pigeon_steals()
