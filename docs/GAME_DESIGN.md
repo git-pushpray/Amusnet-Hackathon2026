@@ -36,9 +36,7 @@ After a few seconds, the crow begins pecking at a walnut, eventually causing it 
 
 The walnut lands on the head of a passing pizza delivery man riding a bicycle before bouncing onto his delivery bag.
 
-The walnut receives a flashing white outline, indicating that the player should follow it.
-
-The player gains control of the crow using WASD and begins chasing the delivery man through the city.
+Once the walnut settles on the bag, the camera follows the rider for 2.5 seconds, then eases back to the crow. The player gains control as the camera arrives. A brief WASD and E prompt appears as the chase begins.
 
 ## Initial Interaction — The Delivery Bag
 
