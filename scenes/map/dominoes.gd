@@ -577,6 +577,7 @@ func _cat_climb(cat: Sprite2D) -> void:
 ## and steps onto the cafe's balcony railing beside the flowerpot. It waits there for the crow.
 func cat_flees(cat: Sprite2D) -> void:
 	_cat_run(cat)
+	_paw_trail(cat)
 	await _walk(cat, Vector2(LADDER_X - 6.0, street.GROUND - 8.0), 95.0)
 	_cat_climb(cat)
 	await _leap(cat, Vector2(LADDER_X, LADDER_FOOT - 8.0), 10.0, 0.3)
@@ -605,13 +606,56 @@ func _c_wake_flowerpot(id: StringName) -> void:
 	_count(id)
 	if absf(street._crow_centre().x - _pot.position.x) < 14.0 and street._crow_centre().y > street.GROUND - 30.0:
 		street.stun()
+	_cat_exit(cat)
+
+
+## Paint on its paws: glowing prints behind the bolting cat, from the cans to the alley ladder.
+func _paw_trail(cat: Sprite2D) -> void:
+	var last := cat.position.x
+	while cat.position.x < LADDER_X - 8.0:
+		if cat.position.x - last >= 12.0:
+			last = cat.position.x
+			_anim_prop("glow_pawprints", Vector2(last - 6.0, street.GROUND), 0.5, 10.0, street.get_node("Ground"))
+		await street.ticked
+
+
+## The cat climbs to the cafe roof and runs off along the roof line, out of the right edge of the view.
+func _cat_exit(cat: Sprite2D) -> void:
 	_cat_climb(cat)
 	var up := cat.create_tween()
 	up.tween_property(cat, "position", CAFE_ROOF - Vector2(0, 8), 1.2)
 	await up.finished
 	_cat_run(cat)
-	await _walk(cat, Vector2(1420, 52.0), 80.0)
+	cat.flip_h = false
+	while cat.position.x < minf(street.camera.get_screen_center_position().x + 260.0, street.RIGHT):
+		var dt := street.get_process_delta_time()
+		cat.position.x += 80.0 * dt
+		var feet := _roof_at(cat.position.x, cat.position.y + 8.0)
+		cat.position.y = move_toward(cat.position.y, feet - 8.0, 120.0 * dt)  # steps up and down between roofs
+		await street.ticked
 	cat.hide()
+
+
+var _roof_images := {}  # building -> Image, so the roof line is read from the art once
+
+
+## The roof line under world x: the highest roof of the buildings covering x, or `fallback` where there are none.
+func _roof_at(x: float, fallback: float) -> float:
+	var best := INF
+	for node in street.get_node("Buildings").get_children():
+		if not (node is Sprite2D and node.texture and "/buildings/" in node.get_meta(&"art", node.texture.resource_path)):
+			continue
+		var local := int(x - node.position.x)
+		if local < 0 or local >= node.texture.get_width():
+			continue
+		if not _roof_images.has(node):
+			_roof_images[node] = node.texture.get_image()
+		var image: Image = _roof_images[node]
+		for y in image.get_height():
+			if image.get_pixel(local, y).a > 0.8:
+				best = minf(best, node.position.y + y)
+				break
+	return fallback if best == INF else best
 
 
 # ---------------------------------------------------------------- bag, Peck (Apocalypse)
