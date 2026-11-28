@@ -9,18 +9,22 @@ const OUTLINE := "res://scenes/map/outline.gdshader"
 const SCENERY_LAYER := 1 << 0        # the painted city: lamp pools only
 const ACTOR_LAYER := 1 << 1          # characters: rim light from every light
 const HEADLIGHT_LAYER := 1 << 2      # every actor but the bus, so it is not lit by its own lamps
+const TREE_LIGHT_LAYER := 1 << 3
 const AMBIENT := Color(0.58, 0.56, 0.72)  # dusk: everything that is not a light source
 const LAMP_ART := ["street_lamp.png"]
 const TOWN_ART := ["L3b_distant_town_dusk.png", "L4_midground_dusk.png",
 	"06_distant_town.png", "07_midground.png"]  # background houses
 const PANE := Color8(191, 168, 142)  # the midground's dull window panes, lit up at dusk
 const PANE_GLOW := Color8(255, 212, 140)
-const HALO := Color(1.0, 0.75, 0.45, 0.35)  # very subtle window glow
-const TOWN_HALO := Color(2.2, 1.6, 0.9, 1.0)  # background panes are 1-2 px, so their glow needs more push
+const HALO := Color(1.0, 0.75, 0.45, 0.17)  # very subtle window glow
+const TOWN_HALO := Color(2.2, 1.6, 0.9, 0.5)  # background panes are 1-2 px, so their glow needs more push
 const HALO_SHRINK := 4
 const LAMP_RADIUS := 90.0
 const POOL_RADIUS := 120.0
 const POOL_ENERGY := 0.9
+const ACCENT_RIM_RADIUS := 78.0
+const ACCENT_POOL_RADIUS := 74.0
+const ACCENT_ENERGY := 0.54
 const MOODS := {  # destiny -> lamp colour and energy, like Dead Cells' per-level light colour
 	&"ordinary": [Color("#ffb45a"), 1.2],
 	&"apocalypse": [Color("#ff5a3c"), 1.3],
@@ -65,18 +69,25 @@ func setup(owner_street: Node2D) -> void:
 	actors.append_array(street.npcs)
 	for actor in actors:
 		add_actor(actor)
-	var glass := {}  # lamp art -> [its lit glass, the glass centre, the flicker glass]
+	var glass := {}  # lamp art -> [its lit glass, the glass centre]
+	var flicker_glass: ImageTexture
 	for node in street.find_children("*", "Sprite2D", true, false):
 		var art: String = node.texture.resource_path if node.texture else ""
-		if art.get_file() in LAMP_ART:  # street lamps on the street and in the park
-			if not art in glass:
-				glass[art] = _glass(node.texture)
-				glass[art].append(_flicker_glass(glass[art][0]))
-			var centre: Vector2 = glass[art][1]
-			lamps[node] = [_point(node, centre, LAMP_RADIUS, rings, ACTOR_LAYER),
-				_point(node, centre, POOL_RADIUS, soft, SCENERY_LAYER)]
-			_overlay(node, glass[art][0])
-			var flicker := _overlay(node, glass[art][2], "FlickerGlass")
+		var accent: bool = node.get_meta(&"accent_lamp", false)
+		if not accent and art.get_file() not in LAMP_ART:
+			continue
+		if not art in glass:
+			glass[art] = _glass(node.texture)
+		var centre: Vector2 = glass[art][1]
+		var rim_radius := ACCENT_RIM_RADIUS if accent else LAMP_RADIUS
+		var pool_radius := ACCENT_POOL_RADIUS if accent else POOL_RADIUS
+		lamps[node] = [_point(node, centre, rim_radius, rings, ACTOR_LAYER),
+			_point(node, centre, pool_radius, soft, SCENERY_LAYER)]
+		_overlay(node, glass[art][0])
+		if not accent:
+			if flicker_glass == null:
+				flicker_glass = _flicker_glass(glass[art][0])
+			var flicker := _overlay(node, flicker_glass, "FlickerGlass")
 			flicker.hframes = FLICKER_LEVEL.size()
 			flicker.hide()
 			node.frame_changed.connect(_update_lamp.bind(node))
@@ -133,11 +144,10 @@ func keep_fx_bright(sprite: Sprite2D, sheet: String) -> void:
 
 func set_mood(destiny: StringName) -> void:
 	mood = destiny
-	for pair in lamps.values():
-		for glow: PointLight2D in pair:
+	for lamp: Sprite2D in lamps:
+		for glow: PointLight2D in lamps[lamp]:
 			glow.color = MOODS[mood][0]
-		pair[0].energy = MOODS[mood][1]
-		pair[1].energy = POOL_ENERGY
+		_update_lamp(lamp)
 
 
 func set_shade(colour: Color) -> void:
@@ -158,6 +168,9 @@ func beam(on: bool, seconds: float) -> void:
 func _dim_street() -> void:
 	dusk.color = AMBIENT
 	street.add_child(dusk)
+	var tree_bulbs := street.get_node_or_null("Buildings/walnut_tree_sway43/ChristmasLights") as Sprite2D
+	if tree_bulbs:
+		_light_tree(tree_bulbs)
 	for building in street.get_node("Buildings").get_children():
 		if building is Sprite2D and building.texture and "/buildings/" in building.texture.resource_path:
 			var lit: String = building.texture.resource_path.get_basename() + "_lights.png"
@@ -188,6 +201,46 @@ func _dim_street() -> void:
 			sprite.light_mask = 0  # dark silhouettes in front of the camera; the lamp pools stay off them
 
 
+func _light_tree(bulbs: Sprite2D) -> void:
+	var tree := bulbs.get_parent() as Sprite2D
+	tree.light_mask |= TREE_LIGHT_LAYER
+	var texture := _bulb_falloff(bulbs.texture)
+	var pool := PointLight2D.new()
+	pool.name = "TreeLight"
+	pool.texture = texture
+	pool.position = texture.get_size() * 0.5
+	pool.range_item_cull_mask = TREE_LIGHT_LAYER
+	pool.energy = 0.55
+	bulbs.add_child(pool)
+
+	var halo := _overlay(bulbs, texture, "BulbHalo")
+	halo.material = glow_add
+	halo.show_behind_parent = true
+	halo.modulate.a = 0.16
+
+
+## One light texture gives every bulb its own falloff and hue.
+static func _bulb_falloff(texture: Texture2D) -> ImageTexture:
+	const RADIUS := 10
+	var source := _image(texture)
+	var width := source.get_width()
+	var height := source.get_height()
+	var spill := Image.create(width, height, false, Image.FORMAT_RGBA8)
+	for y in height:
+		for x in width:
+			var bulb := source.get_pixel(x, y)
+			if bulb.a < 0.5 or bulb.v < 0.9:
+				continue  # only the luminous tips, excluding the sockets
+			var tint := Color.from_hsv(bulb.h, maxf(bulb.s, 0.48), 1.0)
+			for py in range(maxi(0, y - RADIUS), mini(height, y + RADIUS + 1)):
+				for px in range(maxi(0, x - RADIUS), mini(width, x + RADIUS + 1)):
+					var falloff := maxf(1.0 - Vector2(px - x, py - y).length() / RADIUS, 0.0)
+					tint.a = falloff * falloff
+					if tint.a > spill.get_pixel(px, py).a:
+						spill.set_pixel(px, py, tint)
+	return ImageTexture.create_from_image(spill)
+
+
 func _process(delta: float) -> void:
 	_clock += delta
 	for lamp: Sprite2D in lamps:
@@ -208,13 +261,15 @@ func _update_lamp(lamp: Sprite2D) -> void:
 	rim.enabled = level > 0.0
 	pool.enabled = level > 0.0
 	var wobble := 0.85 + 0.15 * sin(_clock * 9.0 + lamp.position.x) if mood == &"apocalypse" else 1.0
-	rim.energy = MOODS[mood][1] * level * wobble
-	pool.energy = POOL_ENERGY * level
+	var energy_scale := ACCENT_ENERGY if lamp.get_meta(&"accent_lamp", false) else 1.0
+	rim.energy = MOODS[mood][1] * level * wobble * energy_scale
+	pool.energy = POOL_ENERGY * level * energy_scale
 	lamp.get_node("Bright").visible = not flickering and level > 0.0
-	var glass := lamp.get_node("FlickerGlass") as Sprite2D
-	glass.visible = flickering and level > 0.0
-	if flickering:
-		glass.frame = lamp.frame
+	var glass := lamp.get_node_or_null("FlickerGlass") as Sprite2D
+	if glass:
+		glass.visible = flickering and level > 0.0
+		if flickering:
+			glass.frame = lamp.frame
 
 
 func _point(parent: Node, at: Vector2, radius: float, texture: Texture2D, layer: int) -> PointLight2D:

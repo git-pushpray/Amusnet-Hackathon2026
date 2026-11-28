@@ -204,6 +204,17 @@
 
 [ext_resource type="Texture2D" path="res://assets/consequences/cart_roll.png" id="wc_55"]
 
+[ext_resource type="Texture2D" path="res://assets/city/props/hanging_tree_lantern.png" id="accent_tree"]
+
+[ext_resource type="Texture2D" path="res://assets/city/props/alley_bollard_lantern.png" id="accent_cat"]
+
+[ext_resource type="Texture2D" path="res://assets/city/props/market_gooseneck_lamp.png" id="accent_cart"]
+
+[ext_resource type="Texture2D" path="res://assets/city/props/walnut_tree_christmas_lights.png" id="tree_christmas_lights"]
+
+[sub_resource type="CanvasItemMaterial" id="tree_christmas_unshaded"]
+light_mode = 1
+
 [sub_resource type="LabelSettings" id="TutorialLabel"]
 font = ExtResource("hint_font")
 font_size = 10
@@ -842,6 +853,11 @@ texture = ExtResource("9")
 centered = false
 hframes = 25
 
+[node name="ChristmasLights" type="Sprite2D" parent="Buildings/walnut_tree_sway43"]
+material = SubResource("tree_christmas_unshaded")
+texture = ExtResource("tree_christmas_lights")
+centered = false
+
 [node name="SettingsCarving" type="Sprite2D" parent="Buildings"]
 texture_filter = 1
 position = Vector2(78, 104)
@@ -1363,6 +1379,24 @@ centered = false
 hframes = 24
 script = ExtResource("strip")
 fps = 10.0
+
+[node name="TreeAccentLamp" type="Sprite2D" parent="Props"]
+position = Vector2(114, 99)
+texture = ExtResource("accent_tree")
+centered = false
+metadata/accent_lamp = true
+
+[node name="CatAccentLamp" type="Sprite2D" parent="Props"]
+position = Vector2(738, 170)
+texture = ExtResource("accent_cat")
+centered = false
+metadata/accent_lamp = true
+
+[node name="CartAccentLamp" type="Sprite2D" parent="Props"]
+position = Vector2(1077, 169)
+texture = ExtResource("accent_cart")
+centered = false
+metadata/accent_lamp = true
 
 [node name="wc_street_lamp_1" type="Sprite2D" parent="Props"]
 position = Vector2(186, 169)
