@@ -21,6 +21,13 @@ window/size/mode=3
 window/stretch/mode="canvas_items"
 window/stretch/aspect="keep"
 
+[input]
+
+interact={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":69)]
+}
+
 [physics]
 
 3d/physics_engine="Jolt Physics"

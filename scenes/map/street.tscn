@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/map/street.gd" id="main"]
+[ext_resource type="Script" path="res://scenes/map/walnut_sparkle.gd" id="walnut_sparkle"]
 [ext_resource type="Script" path="res://scenes/map/strip.gd" id="strip"]
 [ext_resource type="Texture2D" path="res://assets/city/parallax/L1_sky_evening.png" id="1"]
 [ext_resource type="Texture2D" path="res://assets/city/parallax/L1b_clouds_dusk.png" id="2"]
@@ -11,6 +12,9 @@
 [ext_resource type="Texture2D" path="res://assets/city/ground/road_tile_128x48.png" id="7"]
 [ext_resource type="Texture2D" path="res://assets/city/ground/sidewalk_tile_128x32.png" id="8"]
 [ext_resource type="Texture2D" path="res://assets/city/anim/walnut_tree_sway.png" id="9"]
+[ext_resource type="Texture2D" path="res://art/ui/movement_hint.png" id="movement_hint"]
+[ext_resource type="Texture2D" path="res://art/ui/interact_key.png" id="interact_key"]
+[ext_resource type="FontFile" path="res://art/fonts/VT323-Regular.ttf" id="hint_font"]
 [ext_resource type="Texture2D" path="res://assets/city/buildings/house_wooden/house_wooden.png" id="10"]
 [ext_resource type="Texture2D" path="res://assets/city/buildings/bakery/bakery.png" id="11"]
 [ext_resource type="Texture2D" path="res://assets/city/buildings/house_brick/house_brick.png" id="12"]
@@ -48,6 +52,13 @@
 [ext_resource type="Shader" path="res://scenes/map/outline.gdshader" id="outline"]
 [ext_resource type="Texture2D" path="res://assets/city/large/city_bus.png" id="bus"]
 [ext_resource type="Texture2D" path="res://assets/city/props/crossing_sign.png" id="crossing"]
+
+[sub_resource type="LabelSettings" id="TutorialLabel"]
+font = ExtResource("hint_font")
+font_size = 10
+font_color = Color(0.98, 0.97, 1, 1)
+outline_size = 2
+outline_color = Color(0.13, 0.105, 0.19, 1)
 
 [sub_resource type="ShaderMaterial" id="bag_mat"]
 shader = ExtResource("outline")
@@ -782,10 +793,7 @@ centered = false
 position = Vector2(0, 6)
 texture = ExtResource("9")
 centered = false
-scale = Vector2(0.5, 0.5)
 hframes = 25
-script = ExtResource("strip")
-fps = 8.0
 
 [node name="house_wooden44" type="Sprite2D" parent="Buildings"]
 position = Vector2(220.0, 95.0)
@@ -1040,9 +1048,49 @@ modulate = Color(1, 1, 1, 0.35)
 scale = Vector2(0.5, 0.5)
 centered = false
 
+[node name="MovementHint" type="Sprite2D" parent="."]
+visible = false
+self_modulate = Color(1, 1, 1, 0.78)
+texture_filter = 1
+position = Vector2(210, 63)
+scale = Vector2(1.4, 1.4)
+texture = ExtResource("movement_hint")
+
+[node name="MovementLabel" type="Label" parent="MovementHint"]
+offset_left = -28.0
+offset_top = -24.0
+offset_right = 28.0
+offset_bottom = -13.0
+mouse_filter = 2
+text = "Movement"
+label_settings = SubResource("TutorialLabel")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="InteractLabel" type="Label" parent="MovementHint"]
+offset_left = 12.0
+offset_top = -24.0
+offset_right = 68.0
+offset_bottom = -13.0
+mouse_filter = 2
+text = "Interact"
+label_settings = SubResource("TutorialLabel")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="InteractKey" type="Sprite2D" parent="MovementHint"]
+self_modulate = Color(1, 1, 1, 0.78)
+position = Vector2(40, 1.5)
+texture = ExtResource("interact_key")
+
 [node name="Walnut" type="AnimatedSprite2D" parent="."]
 scale = Vector2(0.25, 0.25)
 centered = false
+
+[node name="WalnutSparkle" type="Node2D" parent="."]
+visible = false
+texture_filter = 1
+script = ExtResource("walnut_sparkle")
 
 [node name="Particles" type="AnimatedSprite2D" parent="."]
 scale = Vector2(0.25, 0.25)

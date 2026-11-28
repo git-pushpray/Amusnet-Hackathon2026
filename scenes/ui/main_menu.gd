@@ -2,11 +2,13 @@ extends CanvasLayer
 
 signal play_pressed
 
+const WALNUT_REST_SECONDS := 6.0
+
 @export var street_path: NodePath = ^"../World/MapView/Viewport/Street"
 @export var map_view_path: NodePath = ^"../World/MapView"
 @export var hide_until_play: Array[NodePath] = [^"../CharacterFrameHUD", ^"../ChoiceRing", ^"../DebugPanel"]
 @export var menu_zoom := 3.0
-@export var menu_offset := Vector2(-30, 0)
+@export var menu_offset := Vector2(-18, 0)
 @export var menu_camera_y := 100.0
 @export var zoom_out_seconds := 2.2
 @export var hit_radius := 34.0
@@ -19,8 +21,10 @@ signal play_pressed
 var _open := true
 var _hover := false
 var _time := 0.0
+var _next_walnut_shake := 2.0
 var _outline: ShaderMaterial
 var _game_camera_y := 135.0
+var _game_walnut_speed := 1.0
 
 
 func _ready() -> void:
@@ -42,6 +46,9 @@ func _ready() -> void:
 	_outline = ShaderMaterial.new()
 	_outline.shader = load("res://scenes/ui/shaders/white_outline.gdshader")
 	street.walnut.material = _outline
+	_game_walnut_speed = street.walnut.speed_scale
+	street.walnut.speed_scale = _game_walnut_speed * 0.7
+	street.walnut.animation_looped.connect(_on_walnut_looped)
 
 	for path in hide_until_play:
 		var node := get_node_or_null(path)
@@ -65,11 +72,19 @@ func _process(delta: float) -> void:
 	if not _open:
 		return
 	_time += delta
+	if _time >= _next_walnut_shake and not street.walnut.is_playing():
+		street.walnut.play()
 	var at := _walnut_screen_position()
 	label.position = at + Vector2(-label.size.x / 2.0, hit_radius * 0.7)
 	var flash := 0.35 + 0.35 * sin(_time * 5.0)
 	_outline.set_shader_parameter("strength", 1.0 if _hover else flash)
 	label.modulate.a = 1.0 if _hover else 0.55
+
+
+func _on_walnut_looped() -> void:
+	if _open:
+		street.rest_walnut_on_branch()
+		_next_walnut_shake = _time + WALNUT_REST_SECONDS
 
 
 func _input(event: InputEvent) -> void:
@@ -86,11 +101,17 @@ func _input(event: InputEvent) -> void:
 		play()
 
 
+func is_open() -> bool:
+	return _open
+
+
 func play() -> void:
 	if not _open:
 		return
 	_open = false
 	street.walnut.material = null
+	street.walnut.speed_scale = _game_walnut_speed
+	street.rest_walnut_on_branch()
 	var fade := create_tween()
 	fade.tween_property(label, "modulate:a", 0.0, 0.3)
 	street.start()

@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://scenes/map/street.tscn" id="4_street"]
 [ext_resource type="Shader" path="res://scenes/ui/shaders/shatter.gdshader" id="5_shatter"]
 [ext_resource type="PackedScene" path="res://scenes/ui/main_menu.tscn" id="6_menu"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="7_pause"]
 
 [sub_resource type="ShaderMaterial" id="shatter_mat"]
 shader = ExtResource("5_shatter")
@@ -40,6 +41,8 @@ debug_keys = false
 [node name="DebugPanel" parent="." unique_id=2135573585 instance=ExtResource("2_debug")]
 
 [node name="MainMenu" parent="." instance=ExtResource("6_menu")]
+
+[node name="PauseMenu" parent="." instance=ExtResource("7_pause")]
 
 [node name="Shatter" type="CanvasLayer" parent="."]
 layer = 100

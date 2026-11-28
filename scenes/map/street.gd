@@ -11,6 +11,8 @@ const RIDE_Y := GROUND               # the rider's wheels, on the pavement
 const HEAD := Vector2(-1, -30)       # walnut on the rider's head, from the wheels' ground point
 const BAG := Vector2(-8.5, -22.5)    # walnut on top of the delivery bag
 const BAG_AIR := BAG + Vector2(0, -3.25)  # first frame of the bag bounce, as a centre-pivot position
+const BAG_FOLLOW_SECONDS := 2.5
+const CROW_CAMERA_RETURN_SECONDS := 1.0
 const STAND := Vector2(-10, 2)       # standing rider's feet beside the parked bike
 const BAG_REACH := 36.0              # distance that opens the bag choice
 const CAT_DELAY := 3.0               # seconds between the bag and the cat strolling in
@@ -20,7 +22,7 @@ const CENTRE := Vector2(-12, -12)    # walnut cell offsets for centre and ground
 const BASE := Vector2(-12, -21)
 const SIGHT := 200.0                 # how near the crow must be before the intersection plays out
 const BUS_SPEED := 240.0
-const BRANCH := Vector2(130, 113)    # where the walnut stem meets the branch
+const BRANCH := Vector2(124.5, 96.0) # walnut stem on the underside of the small branch
 const PERCH := Vector2(112, 104)     # crow feet on the branch
 const FEET := Vector2(-24, -42)      # crow cell offset, perched pivot
 const MID := Vector2(-24, -24)       # crow cell offset, flight pivot
@@ -31,8 +33,9 @@ const CAT_REACH := 40.0              # horizontal distance that opens the cat ch
 const LEFT := -308.0
 const RIGHT := 2228.0
 const TOP := 12.0
-# branch movement per frame of the tree sheet, same value on x and y
-const SWAY := [0, 0, -1, -1, -1, 0, 0, 1, 1, 1, 1, 0, 0, 0, -1, -1, -1, 0, 0, 1, 1, 1, 1, 0, 0]
+const WALNUT_GROUND_ANIMATIONS := [
+	&"rolling_right", &"bouncing_on_pavement", &"gradually_stopping", &"being_pushed", &"fast_rolling",
+]
 
 ## Per-frame wait for the story. Unlike the tree's signal it stops once a restart removes this node.
 signal ticked
@@ -44,9 +47,10 @@ signal started
 @export var wait_for_start := false
 
 @onready var walnut: AnimatedSprite2D = $Walnut
+@onready var walnut_sparkle = $WalnutSparkle
 @onready var crow: AnimatedSprite2D = $Crow
 @onready var camera: Camera2D = $Camera
-@onready var tree: Sprite2D = $Buildings/walnut_tree_sway43
+@onready var movement_hint: Sprite2D = $MovementHint
 @onready var cat: Sprite2D = $Cat
 @onready var cat_spot: Vector2 = cat.position
 @onready var biker: AnimatedSprite2D = $Biker
@@ -66,7 +70,7 @@ var riding := false  # walnut travels with the rider
 var nut_at := HEAD   # walnut position relative to the rider while riding
 var ride_to := -150.0
 var ride_speed := RIDE_SPEED
-var on_branch := {}  # node on the tree -> its resting position
+var perched := true
 
 
 func _ready() -> void:
@@ -140,10 +144,8 @@ func _add(frames: SpriteFrames, key: String, path: String, cell: Vector2i, fps: 
 		frames.add_frame(key, atlas)
 
 
-## Runs after tweens and the tree animation, so attached sprites do not trail a frame behind.
+## Runs after tweens so the walnut stays in the beak or on the bicycle.
 func _attach() -> void:
-	for node: Node2D in on_branch:
-		node.position = on_branch[node] + Vector2.ONE * SWAY[tree.frame]
 	if holding and beaks.has(String(crow.animation)):
 		var point: Vector2 = beaks[String(crow.animation)][crow.frame]
 		if crow.flip_h:
@@ -160,6 +162,9 @@ func _process(delta: float) -> void:
 	camera.position.x = follow.position.x  # camera limits clamp both ends
 	$WalnutShadow.position = Vector2(walnut.position.x, GROUND)
 	$WalnutShadow.visible = not holding and absf(walnut.position.y - GROUND) < 1.0 and walnut.modulate.a > 0.9
+	var grounded := not holding and not riding and walnut.visible and walnut.modulate.a > 0.9
+	var centre := walnut.position + (walnut.offset + Vector2(12, 12)) * walnut.scale
+	walnut_sparkle.track(centre, grounded and walnut.animation in WALNUT_GROUND_ANIMATIONS, delta)
 	$CrowShadow.position = Vector2(crow.position.x, GROUND)
 	$CrowShadow.visible = airborne
 	ticked.emit()
@@ -170,9 +175,12 @@ func _steer(delta: float) -> void:
 	if dir.x != 0.0:
 		crow.flip_h = dir.x < 0.0
 	if not airborne:
-		var perched := on_branch.has(crow)
 		if dir.y < 0.0 or (perched and dir != Vector2.ZERO):
-			on_branch.erase(crow)
+			if perched and movement_hint.visible:
+				var fade := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+				fade.tween_property(movement_hint, "modulate:a", 0.0, 0.5)
+				fade.tween_callback(movement_hint.hide)
+			perched = false
 			crow.position -= PIVOT_STEP  # same pixels, flight pivot
 			airborne = true
 			follow = crow
@@ -212,14 +220,17 @@ func _pose(key: String, offset: Vector2, nut: String = "") -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel"):
-		get_tree().quit()
-	elif done and event.is_action_pressed("ui_accept"):
+	if done and event.is_action_pressed("ui_accept"):
 		get_tree().reload_current_scene()
 
 
 func start() -> void:
 	started.emit()
+
+
+func rest_walnut_on_branch() -> void:
+	walnut.pause()
+	walnut.set_frame_and_progress(0, 0.0)
 
 
 func _nut(key: String) -> void:
@@ -239,7 +250,7 @@ func _bird(key: String, offset: Vector2 = FEET) -> void:
 
 
 func _wait(seconds: float) -> void:
-	await get_tree().create_timer(seconds).timeout
+	await get_tree().create_timer(seconds, false).timeout
 
 
 func _until_frame(sprite: AnimatedSprite2D, frame: int) -> void:
@@ -283,8 +294,9 @@ func _bag_event() -> bool:
 			_cat_arrives(false)
 		elif open:
 			var distance := _crow_centre().distance_to(biker.position + BAG)
-			biker.material.set_shader_parameter("active", distance < BAG_REACH * 3.0)
-			if distance < BAG_REACH:
+			var outlined := distance < BAG_REACH * 3.0
+			biker.material.set_shader_parameter("active", outlined)
+			if distance < BAG_REACH or (outlined and Input.is_action_just_pressed("interact")):
 				open = false
 				if await _offer(biker, "Peck") == 1:
 					return true
@@ -302,7 +314,7 @@ func _peck_bag() -> void:
 		crow.position -= PIVOT_STEP
 		airborne = true
 		$CrowShadow.play("fly")
-	on_branch.erase(crow)
+	perched = false
 	follow = walnut
 	crow.flip_h = false
 	_bird("11_normal_flying", MID)
@@ -444,8 +456,12 @@ func _crash() -> void:
 
 ## Optional interaction: wake the sleeping cat, or leave it.
 func _cat_event() -> void:
-	while absf(crow.position.x - cat.position.x) > CAT_REACH:
-		cat.material.set_shader_parameter("active", absf(crow.position.x - cat.position.x) < CAT_REACH * 3.0)
+	while true:
+		var distance := absf(crow.position.x - cat.position.x)
+		var outlined := distance < CAT_REACH * 3.0
+		if distance <= CAT_REACH or (outlined and Input.is_action_just_pressed("interact")):
+			break
+		cat.material.set_shader_parameter("active", outlined)
 		await ticked
 	if await _offer(cat, "Disturb") == 1:
 		await _disturb_cat()
@@ -456,7 +472,7 @@ func _disturb_cat() -> void:
 	if airborne:
 		crow.position += PIVOT_STEP
 		airborne = false
-	on_branch.erase(crow)
+	perched = false
 	crow.flip_h = false
 	_bird("19_landing")
 	await _move(crow, Vector2(cat.position.x - 14, GROUND), 0.5, Tween.TRANS_SINE, Tween.EASE_OUT)
@@ -477,8 +493,10 @@ func _disturb_cat() -> void:
 
 func _story() -> void:
 	# 1. on the tree
-	on_branch = {walnut: BRANCH, crow: PERCH}
+	walnut.position = BRANCH
+	crow.position = PERCH
 	_nut("shaking_on_branch")
+	rest_walnut_on_branch()
 	_bird("01_perched_idle")
 	if wait_for_start:
 		await started
@@ -489,6 +507,8 @@ func _story() -> void:
 	await crow.animation_finished
 	await _wait(0.5)
 	_bird("09_pecking_walnut_on_tree")
+	walnut.animation_looped.connect(rest_walnut_on_branch, CONNECT_ONE_SHOT)
+	walnut.play()
 	await _wait(0.6)
 
 	# 2. the rider arrives and the walnut drops onto their head
@@ -502,7 +522,6 @@ func _story() -> void:
 		await ticked
 	_nut("detaching")
 	await _until_frame(walnut, 8)
-	on_branch.erase(walnut)
 	walnut.position = BRANCH + Vector2(-1.5, 14) * walnut.scale
 	_nut("falling")
 	await _move(walnut, Vector2(BRANCH.x, RIDE_Y + HEAD.y), fall, Tween.TRANS_QUAD, Tween.EASE_IN)
@@ -520,12 +539,13 @@ func _story() -> void:
 	nut_at = BAG
 	_nut("bounce_on_delivery_bag")
 	_bump(1.0)
+	await walnut.animation_finished
+	_nut("wobbling_on_bicycle")
+	await _wait(BAG_FOLLOW_SECONDS)
+	follow = crow
+	await _wait(CROW_CAMERA_RETURN_SECONDS)
+	movement_hint.show()
 	control = true
-	var settle := func():
-		await walnut.animation_finished
-		if riding:
-			_nut("wobbling_on_bicycle")
-	settle.call()
 
 	# 4. peck the bag: the walnut rolls to a stop and the cat nudges it on.
 	#    Or leave it: the rider stops at the intersection and the walnut flies off the bag.
@@ -593,7 +613,7 @@ func _story() -> void:
 	if airborne:
 		crow.position += PIVOT_STEP
 		airborne = false
-	on_branch.erase(crow)
+	perched = false
 	crow.flip_h = false
 	_bird("19_landing")
 	await _move(crow, Vector2(walnut.position.x - 9, GROUND), 0.5, Tween.TRANS_SINE, Tween.EASE_OUT)

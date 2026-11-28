@@ -6,7 +6,7 @@ A 2D choice-driven adventure game that explores the butterfly effect through pur
 
 The walnut is the protagonist of the story, while the animals are the protagonists of the gameplay. The player acts as an indirect participant and third-party observer, witnessing how seemingly insignificant interactions gradually alter the destiny of the city and its inhabitants.
 
-There is no dialogue, narration or explanatory text throughout the gameplay, apart from short labels on choices. Everything is communicated through animations, environmental changes, character behaviour, visual effects, music and sound design.
+There is no dialogue or narration. Brief control prompts and choice labels support gameplay. The story is communicated through animation, environmental changes, character behaviour, visual effects, music and sound design.
 
 The game features three main destinies:
 
@@ -15,6 +15,8 @@ The game features three main destinies:
 - **Miracle:** A series of fortunate coincidences leads to an extraordinary citywide celebration.
 
 Throughout each playthrough, the player encounters optional interactions indicated by a flashing white outline. These interactions influence subsequent events and potentially alter the destiny of the city. The player is not informed whether an interaction will have positive or negative consequences.
+
+Press **E** near an outlined interaction to open its choices. Moving into close range also opens them.
 
 Additionally, not every playthrough reaches one of the three main destinies. Certain decisions, environmental hazards and careless movements may prematurely end the run.
 
@@ -257,7 +259,7 @@ The three destinies should emerge from interconnected events rather than simply 
 
 All narrative information should be communicated through graphics, animations and audio.
 
-- **Current objective:** Flashing white outline around the walnut.
+- **Current objective:** The walnut has a flashing white outline on the Play screen. During the chase, a brief lilac sparkle orbits it periodically while it is on the ground.
 - **Available interaction:** White outline around an environmental object.
 - **Upcoming danger:** Visible obstacles, movement, shadows and sound cues.
 - **Immediate consequences:** Character reactions and brief camera movements.
