@@ -105,6 +105,7 @@ func setup(owner_street: Node2D) -> void:
 	for glow in paint_lights:
 		glow.color = PAINT
 		glow.energy = 1.0
+	_light_storefronts()
 	_dim_street()
 	set_shade(STREET_SHADE)
 	set_mood(&"ordinary")
@@ -163,6 +164,19 @@ func sewer(dark: bool, seconds: float) -> void:
 
 func beam(on: bool, seconds: float) -> void:
 	create_tween().tween_property(sewer_light, "energy", 2.5 if on else 0.0, seconds)
+
+
+func _light_storefronts() -> void:
+	var storefronts := street.get_node_or_null("StorefrontLights")
+	if storefronts == null:
+		return
+	for window: Marker2D in storefronts.get_children():
+		var pool := _point(window, Vector2.ZERO, window.get_meta(&"pool_radius", 155.0), soft, SCENERY_LAYER)
+		pool.color = Color("#ffdaa4")
+		pool.energy = 0.44
+		var rim := _point(window, Vector2.ZERO, 105.0, rings, ACTOR_LAYER)
+		rim.color = pool.color
+		rim.energy = 0.78
 
 
 func _dim_street() -> void:

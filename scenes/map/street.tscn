@@ -753,6 +753,15 @@ hframes = 32
 script = ExtResource("strip")
 fps = 12.0
 
+[node name="StorefrontLights" type="Node2D" parent="."]
+
+[node name="ApartmentWindow" type="Marker2D" parent="StorefrontLights"]
+position = Vector2(1428, 152)
+
+[node name="CornerShopWindow" type="Marker2D" parent="StorefrontLights"]
+position = Vector2(1860, 167)
+metadata/pool_radius = 195.0
+
 [node name="Ground" type="Node2D" parent="."]
 
 [node name="wc_ground" type="Sprite2D" parent="Ground"]
