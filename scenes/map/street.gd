@@ -4,7 +4,7 @@ extends Node2D
 const GROUND := 224.0                # sidewalk line
 const RIDE_SPEED := 55.0
 const LEAVE_SPEED := 90.0
-const ROAD := Vector2(1200, GROUND)  # where the cat's push leaves the walnut, on the pavement
+const ROAD := Vector2(960, GROUND)   # where the cat's push leaves the walnut, on the pavement
 const PECKS_TO_DROP := 3             # the third peck at the bag makes the rider brake and lose the walnut
 const BAG_SPEED := 30.0              # the rider cycles slowly while the walnut is on the bag, so the crow can catch up
 const JOLT_SPEED := 100.0            # the rider's burst of speed each time the bag is pecked
@@ -27,29 +27,35 @@ const DOG_SPEED := 80.0
 const PECK_REACH := 16.0             # horizontal distance at which a low crow pecks the dropped walnut on
 const PECK_HOP := 160.0              # how far one peck sends it
 const ANIMALS := "res://assets/city/animals/"
+const CONSEQUENCES := "res://assets/consequences/"  # the animation brief's sheets
+const DOG_SMALL := 0.55               # scale of the brief's 40x32 dog sheets next to the 64 px ones
 const CAT_SCALE := 0.4               # the cat sheets are 64 px cells
 const CAT_FEET := 27.0               # paws, in sheet pixels below the cell centre
 const CENTRE := Vector2(-12, -12)    # walnut cell offsets for centre and ground pivots
 const BASE := Vector2(-12, -21)
-const CART_STOP := 1664.0            # the walnut rolls up against the balloon cart's front wheel
+const CART_STOP := 1036.0            # the walnut rolls up against the balloon cart's front wheel
 const CART_REACH := 120.0
 const CURB_X := 1928.0               # end of the pavement at the crossroad
 const CROSS_SIGHT := 120.0           # how near the crow must be before the walnut tips into the cross road
-const SEWER := Vector2(2240, 226)    # grate in the cross road
-const UNDER := Vector2(2240, 482)    # walnut on the sewer ledge below the grate
+const SEWER := Vector2(2156, 243)    # the winter map's sewer grate, at the kerb past the side street
+const UNDER := Vector2(2156, 482)    # walnut on the sewer ledge below the grate
 const HORIZON := 150.0               # vanishing line of the cross road, as in tools/gen_crossroad_art.py
-const VANISH_X := 2072.0
+const VANISH_X := 1975.0             # the middle of the winter map's side street
 const BUS_F := 74.0                  # at depth 1 the bus's tyres are on the GROUND line
-const CREST := 176.0                 # brow of the rise the cross road comes over, as in tools/gen_crossroad_art.py
+const CREST := 189.0                 # the back street at the end of the side street, the brow the bus comes over
 const CREST_DIP := 3.0               # how fast the bus sinks behind the brow with distance
 const BUS_FAR := 5.5                 # depth where it starts, still hidden behind the brow
 const BUS_GONE := 0.25               # depth where it has passed the camera
 const BUS_SPEED := 1.2               # depth per second
 const BUS_GROW := 1.6 / 74.0         # bus scale per pixel below the horizon, 1.6 on the crow's line
-const BUS_DRIFT := 1.224             # pixels left per pixel down, so it keeps to its lane
+const BUS_DRIFT := 0.0               # the side street runs straight back, so the bus comes straight down it
 const LANE_X := VANISH_X - BUS_DRIFT * (GROUND - HORIZON)  # the bus lane where it crosses the crow's line
-const PIGEON_PERCHES: Array[Vector2] = [  # feet points: lamp head, bookshop roof, cream house roof
-	Vector2(2421, 151), Vector2(2575, 57), Vector2(2690, 38)]
+const PIGEON_PERCHES: Array[Vector2] = [  # feet points over the town square, ending on the last roof
+	Vector2(2248, 170), Vector2(2444, 125), Vector2(2596, 170), Vector2(2630, 83),
+	Vector2(2756, 170), Vector2(3165, 16), Vector2(3262, 49)]
+const PIGEON_CELL := Vector2i(32, 32)
+## The power cable at the crossroad, from the far corner's light pole to the blue house (top-left of power_cable).
+const POWER_CABLE := Vector2(2005, 140)
 const PIGEON_SCALE := 0.75
 const PIGEON_FEET := Vector2(-16, -27)  # sprite cell offset so the position is the feet
 const PIGEON_BEAK := Vector2(10, -16)   # beak from the feet, facing right, at cell scale
@@ -67,8 +73,8 @@ const FLY_DIRS: Array[String] = [     # by steering angle, clockwise from right
 	"fly_dir_5_left", "fly_dir_4_up_left", "fly_dir_3_up", "fly_dir_2_up_right"]
 const FLY_LEFT: Array[String] = ["fly_dir_4_up_left", "fly_dir_5_left", "fly_dir_6_down_left"]
 const CAT_REACH := 120.0
-const LEFT := -308.0
-const RIGHT := 2748.0
+const LEFT := -222.0
+const RIGHT := 3354.0
 const TOP := 12.0
 const WALNUT_GROUND_ANIMATIONS := [
 	&"rolling_right", &"bouncing_on_pavement", &"gradually_stopping", &"being_pushed", &"fast_rolling",
@@ -126,6 +132,15 @@ var at_light := false   # the rider is stopped at the red light, out of the bus'
 var light_started := false
 var tugging := false    # the balloon choice or tug is playing out
 var cat_anim: Tween         # steps the cat sprite through its sheet
+var rider_busy := false     # a one-shot consequence sheet is playing on the rider
+var rider_next := ""        # what he goes back to after it
+var rider_balloon := false  # he bought a balloon and tied it to his bag
+var _balloon_prop: Sprite2D # that balloon, for the sheets that do not draw it
+var power_cable: Sprite2D
+const BUS_BRAKE := preload("res://assets/consequences/bus_brake.png")
+const BUS_SKID := preload("res://assets/consequences/bus_skid.png")
+var bus_frame := 0           # 64 px column of the bus sheet being shown
+var skid_marks: Sprite2D
 
 
 func _ready() -> void:
@@ -139,6 +154,11 @@ func _ready() -> void:
 	cat.show()
 	_make_arrow()
 	_make_pigeon()
+	power_cable = Sprite2D.new()
+	power_cable.centered = false
+	power_cable.position = POWER_CABLE
+	$Props.add_child(power_cable)
+	dominoes._still(power_cable, "power_cable")
 	_lamp(&"Green")
 	RenderingServer.frame_pre_draw.connect(_attach)
 	_story()
@@ -190,16 +210,76 @@ func _load_sprites() -> void:
 		else:  # on foot, played once each time
 			_add(foot, key, "res://assets/delivery_man/%s.png" % key, Vector2i(48, 64), 18, false)
 	_add(bike, "bike_parked", "res://assets/delivery_man/bike_parked.png", Vector2i(96, 80), 1, false)
+	for sheet in ["rider_ring_bell", "rider_pizza_box_falls", "rider_buy_balloon"]:  # the consequence sheets
+		_add(bike, sheet, CONSEQUENCES + sheet + ".png", Vector2i(96, 80), 12, false)
+	for sheet in ["rider_pedal_hard", "rider_cycling_with_balloon"]:
+		_add(bike, sheet, CONSEQUENCES + sheet + ".png", Vector2i(96, 80), 14, true)
 	biker.sprite_frames = bike
 	rider.sprite_frames = foot
+	biker.animation_changed.connect(_rider_balloon_shown)
 
 	var dog := SpriteFrames.new()
 	dog.remove_animation("default")
 	_add(dog, "sit", ANIMALS + "dog/dog_idle.png", Vector2i(64, 64), 6, true)
 	_add(dog, "look", ANIMALS + "dog/dog_notice.png", Vector2i(64, 64), 6, true, 11)  # head up, tail wagging
 	_add(dog, "run", ANIMALS + "dog/dog_walk.png", Vector2i(64, 64), 16, true)
+	_add(dog, "hide", CONSEQUENCES + "dog_hide.png", Vector2i(40, 32), 6, true)
+	_add(dog, "jump", CONSEQUENCES + "dog_jump_at_balloon.png", Vector2i(40, 32), 12, true)
+	_add(dog, "swipe", CONSEQUENCES + "dog_swipe_walnut.png", Vector2i(40, 32), 10, false)
+	_add(dog, "front", CONSEQUENCES + "dog_run_front.png", Vector2i(40, 32), 12, true)
 	$Props/Dog.sprite_frames = dog
+	$Props/Dog.animation_changed.connect(_dog_size)
 	$Props/Dog.play("sit")
+
+
+## The brief's dog sheets are 40x32 cells drawn smaller: keep the dog the same size, paws on the same line.
+func _dog_size() -> void:
+	var dog: AnimatedSprite2D = $Props/Dog
+	var small := String(dog.animation) in ["hide", "jump", "swipe", "front"]
+	dog.scale = Vector2.ONE * (DOG_SMALL if small else 0.5)
+	dog.offset = Vector2(0, 14.0 / DOG_SMALL - 16.0) if small else Vector2.ZERO
+
+
+## Plays the cycling state the story asks for. With the bought balloon on the bag every cycling loop is
+## rider_cycling_with_balloon; while a one-shot consequence sheet plays, the change waits for it.
+func _bike(anim: String) -> void:
+	if rider_balloon and anim in ["13_cycling_normal", "14_cycling_quickly", "15_cycling_slowly"]:
+		anim = "rider_cycling_with_balloon"
+	if rider_busy:
+		rider_next = anim
+		return
+	biker.play(anim)
+
+
+## A one-shot rider sheet from a consequence (ring the bell, lose the pizza box, buy a balloon).
+func rider_once(anim: String) -> void:
+	while rider_busy:
+		await biker.animation_finished
+	rider_next = String(biker.animation)
+	rider_busy = true
+	biker.play(anim)
+	await biker.animation_finished
+	rider_busy = false
+	_bike(rider_next)
+
+
+func set_rider_balloon(on: bool) -> void:
+	rider_balloon = on
+	if on and not _balloon_prop:
+		_balloon_prop = Sprite2D.new()
+		_balloon_prop.texture = load("res://assets/city/destiny/balloon_single.png")
+		_balloon_prop.hframes = 2
+		_balloon_prop.scale = Vector2.ONE * 0.5 / biker.scale.x
+		_balloon_prop.position = BAG / biker.scale.x + Vector2(0, -34)
+		biker.add_child(_balloon_prop)
+	if not on and String(biker.animation) == "rider_cycling_with_balloon":
+		biker.play("13_cycling_normal")
+	_rider_balloon_shown()
+
+
+func _rider_balloon_shown() -> void:
+	if _balloon_prop:
+		_balloon_prop.visible = rider_balloon and not String(biker.animation) in ["rider_cycling_with_balloon", "rider_buy_balloon"]
 
 
 ## Walnut sheets; fills `pivot_names` with each sheet's pivot name.
@@ -473,7 +553,7 @@ func _bag_event() -> bool:
 	if jolt:
 		jolt.kill()
 	ride_speed = RIDE_SPEED  # the chance has passed; he rides on at his usual pace
-	biker.play("13_cycling_normal")
+	_bike("13_cycling_normal")
 	_cat_arrives(false)
 	return false
 
@@ -497,11 +577,11 @@ func _peck_jolt() -> void:
 	_bump(2.0)
 	if jolt:
 		jolt.kill()
-	biker.play("14_cycling_quickly")
+	_bike("14_cycling_quickly")
 	ride_speed = JOLT_SPEED
 	jolt = create_tween()
 	jolt.tween_property(self, "ride_speed", BAG_SPEED, 1.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
-	jolt.tween_callback(biker.play.bind("15_cycling_slowly"))
+	jolt.tween_callback(_bike.bind("15_cycling_slowly"))
 	var hop := create_tween()  # the walnut jumps on the bag
 	hop.tween_property(self, "nut_at", BAG + Vector2(0, -4), 0.1).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	hop.tween_property(self, "nut_at", BAG, 0.15).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
@@ -525,7 +605,7 @@ func _peck_bag() -> void:
 	_bird("fly_dir_1_right", MID)
 	await _move(crow, biker.position + BAG + Vector2(-11, 0), 0.35, Tween.TRANS_SINE, Tween.EASE_OUT)
 	_bird("22_pecking_delivery_bag", MID)
-	biker.play("17_braking_suddenly_RAW")
+	_bike("17_braking_suddenly_RAW")
 	Audio.sfx(&"bike_brake")
 	_bump(2.0)
 	await crow.animation_finished
@@ -608,20 +688,20 @@ func _peck_along() -> void:
 func _rider_wonders() -> void:
 	if biker.is_playing() and not biker.sprite_frames.get_animation_loop(biker.animation):
 		await biker.animation_finished
-	biker.play("22_getting_off_bicycle")
+	_bike("22_getting_off_bicycle")
 	await biker.animation_finished
-	biker.play("bike_parked")
+	_bike("bike_parked")
 	rider.position = biker.position + STAND
 	rider.show()
 	for i in 2:
 		rider.play("37_confused")
 		await rider.animation_finished
 	rider.hide()
-	biker.play("26_getting_on_bicycle")
+	_bike("26_getting_on_bicycle")
 	await biker.animation_finished
-	biker.play("21_resuming_cycling")
+	_bike("21_resuming_cycling")
 	await biker.animation_finished
-	biker.play("13_cycling_normal")
+	_bike("13_cycling_normal")
 	ride_speed = LEAVE_SPEED
 	ride_to = RIGHT + 200.0  # past the camera limit
 
@@ -740,7 +820,7 @@ func walnut_rest() -> float:
 
 
 ## Puts the crow down on the pavement at `x`, facing right.
-func _land(x: float, key := "19_landing", seconds := 0.3) -> void:
+func _land(x: float, key := "19_landing", seconds := 0.3, y := GROUND) -> void:
 	control = false
 	if airborne:
 		crow.position += PIVOT_STEP
@@ -748,7 +828,7 @@ func _land(x: float, key := "19_landing", seconds := 0.3) -> void:
 	perched = false
 	crow.flip_h = false
 	_bird(key)
-	await _move(crow, Vector2(x, GROUND), seconds, Tween.TRANS_SINE, Tween.EASE_OUT)
+	await _move(crow, Vector2(x, y), seconds, Tween.TRANS_SINE, Tween.EASE_OUT)
 
 
 ## The walnut rests against the balloon cart. When the crow comes down to it the choice to tug a
@@ -786,7 +866,7 @@ func _tug_balloon() -> void:
 	await _land(CART_STOP - 10)  # beside the cart; on the Leave path the walnut is still on the bag
 	_bird("24_interacting_with_balloons")
 	await _until_frame(crow, 10)
-	balloon.position = cart.position + Vector2(36, 18)
+	balloon.position = cart.position + Vector2(52, 14)  # pulled out of the cart's bunch
 	balloon.show()
 	Audio.sfx(&"balloon_squeak")
 	var wobble := create_tween()
@@ -808,10 +888,8 @@ func _tug_balloon() -> void:
 	dog.play("look")
 	Audio.sfx(&"dog_bark")
 	await _wait(0.5)
-	var perk := create_tween()
-	perk.tween_property(dog, "position:y", dog.position.y - 4.0, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	perk.tween_property(dog, "position:y", dog.position.y, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	await perk.finished
+	dog.play("jump")  # leaps up at it, then runs after it
+	await _wait(0.5)
 	_chase_balloon(dog, balloon)
 	if crow.is_playing():
 		await crow.animation_finished
@@ -828,7 +906,7 @@ func _chase_balloon(dog: AnimatedSprite2D, balloon: Sprite2D) -> void:
 			dog.position.x += heading * minf(absf(gap), DOG_SPEED * get_process_delta_time())
 			dog.play("run")
 		else:
-			dog.play("look")
+			dog.play("jump")  # right under it: jumping up at the string
 		await ticked
 	dog.flip_h = heading < 0.0
 	dog.play("run")
@@ -863,17 +941,17 @@ func _run_the_light() -> void:
 		if biker.position.x >= APPROACH_X - 0.5 and not stopped:
 			stopped = true
 			_waiting(true)
-			biker.play("16_stopping_at_intersection")
+			_bike("16_stopping_at_intersection")
 		elif stopped and not biker.is_playing():
-			biker.play("27_stationary_on_bicycle")
+			_bike("27_stationary_on_bicycle")
 		await ticked
 	_waiting(false)
 	light_started = true
 	_lamp(&"Amber")
 	if stopped:
-		biker.play("21_resuming_cycling")
+		_bike("21_resuming_cycling")
 		await _wait(0.3)
-	biker.play("14_cycling_quickly")
+	_bike("14_cycling_quickly")
 	ride_speed = 80.0
 	ride_to = STOPPIE_X
 	while biker.position.x < STOPPIE_X - 40.0:
@@ -889,7 +967,7 @@ func _stoppie() -> void:
 	at_light = true
 	ride_speed = 0.0  # holds him while the bike tips around its front tyre
 	riding = false
-	biker.play("17_braking_suddenly_RAW")
+	_bike("17_braking_suddenly_RAW")
 	Audio.sfx(&"bike_brake")
 	var base := biker.position
 	var pivot := base + FRONT_WHEEL
@@ -909,7 +987,7 @@ func _stoppie() -> void:
 	biker.position = base
 	ride_to = base.x
 	ride_speed = RIDE_SPEED
-	biker.play("27_stationary_on_bicycle")
+	_bike("27_stationary_on_bicycle")
 	await walnut.animation_finished
 	_nut("gradually_stopping")
 
@@ -964,15 +1042,24 @@ func _bus_pass() -> bool:
 		# behind the rise its tyres are below the brow; only what rises above the brow is drawn
 		var foot := ahead if ahead >= CREST else CREST + (CREST - ahead) * CREST_DIP
 		var shown := 72.0 if ahead >= CREST else clampf((CREST - foot) / size + 70.0, 0.0, 72.0)
-		bus.region_rect = Rect2(0, 0, 64, shown)
+		bus.region_rect = Rect2(bus_frame * 64, 0, 64, shown)
 		for lamp: Sprite2D in bus.get_children():
 			lamp.visible = shown > 52.0  # headlight rows
 		bus.scale = Vector2.ONE * size
 		bus.position = Vector2(VANISH_X - BUS_DRIFT * (ahead - HORIZON), foot)
-		if dominoes.bus_skids and depth < 2.2:  # it slides on the glowing paint
+		if dominoes.bus_skids and depth < 2.2:  # it slides on the glowing paint: bus_skid, tilted 5 then 8 degrees
 			var slide := clampf((2.2 - depth) / 1.5, 0.0, 1.0)
-			bus.rotation = sin(depth * 14.0) * 0.1 * slide
-			bus.position.x += slide * 14.0 * sin(depth * 5.0)
+			if bus.texture != BUS_SKID:
+				bus.texture = BUS_SKID
+			var sway := sin(depth * 5.0)
+			bus_frame = 0 if slide < 0.5 else 1
+			bus.flip_h = sway < 0.0
+			bus.position.x += slide * 14.0 * sway
+			if not skid_marks and foot > GROUND - 6.0:
+				skid_marks = Sprite2D.new()
+				dominoes._still(skid_marks, "glow_skid_marks")
+				skid_marks.position = Vector2(LANE_X + 6.0, GROUND + 10.0)
+				$Ground.add_child(skid_marks)
 		Audio.volume(&"bus_engine", clampf(1.5 / depth, 0.15, 1.0))  # swells as it comes closer
 		bus.z_index = 5 if foot > GROUND + 2.0 else 0  # in front of the crow once past its line
 		camera.offset = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * clampf((foot - 190.0) / 40.0, 0.0, 2.0) * dominoes.bus_shake
@@ -988,6 +1075,9 @@ func _bus_pass() -> bool:
 		await ticked
 	bus.hide()
 	bus.rotation = 0.0
+	bus.flip_h = false
+	bus.texture = BUS_BRAKE
+	bus_frame = 0
 	Audio.loop(&"bus_engine", false)
 	camera.offset = Vector2.ZERO
 	_lamp(&"Green")
@@ -999,6 +1089,7 @@ func _bus_pass() -> bool:
 func _brake_for_dog() -> void:
 	var brake := create_tween()
 	brake.tween_property(self, "bus_k", 0.03, 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	brake.parallel().tween_property(self, "bus_frame", 2, 0.3)  # bus_brake: the nose dips, the headlights flare
 	Audio.sfx(&"bike_brake")  # PLACEHOLDER bus brakes
 	await brake.finished
 	Audio.sfx(&"bus_horn")
@@ -1008,34 +1099,33 @@ func _brake_for_dog() -> void:
 	dog.z_index = 6
 	dog.position = Vector2(LANE_X - 50.0, GROUND + 2.0)
 	dog.flip_h = false
-	dog.play("run")
-	await _move(dog, Vector2(LANE_X - 4.0, GROUND + 2.0), 0.6)
+	dog.play("front")  # running across in front of the bus, seen at an angle
+	await _move(dog, Vector2(LANE_X - 12.0, GROUND + 2.0), 0.6)
 	if not walnut_flicked and not sunk:
 		walnut_flicked = true
-		_flick()  # a swipe of the paw sends it to the grate
+		dog.play("swipe")  # a swipe of the paw sends it to the grate
+		await dog.animation_finished
+		_flick()
+	dog.play("front")
 	await _move(dog, Vector2(SEWER.x + 40.0, GROUND + 2.0), 1.0)
 	dog.hide()
+	bus_frame = 0
 	var go := create_tween()
 	go.tween_property(self, "bus_k", 1.0, 0.8).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 
 
 ## Apocalypse: the skidding bus clips the corner light pole and the overhead power line snaps in sparks.
+## The cable snaps at the pole and whips down (cable_snap); its cut end fizzes on the pavement (cable_spark_end).
 func _snap_power_line() -> void:
-	var pole: Vector2 = $Props/traffic_light.position + Vector2(16, 0)
-	dominoes._sparks(pole)
+	dominoes._sparks(POWER_CABLE + Vector2(2, 4))
 	Audio.sfx(&"glass_shatter")  # PLACEHOLDER snap
-	var cable := Line2D.new()  # PLACEHOLDER cable
-	cable.width = 0.8
-	cable.default_color = Color(0.1, 0.1, 0.12)
-	cable.z_index = 6
-	cable.points = PackedVector2Array([pole, pole + Vector2(120, -10)])
-	add_child(cable)
-	var fall := create_tween()
-	fall.tween_method(func(k: float): cable.set_point_position(1, pole + Vector2(120, -10).lerp(Vector2(60, 70), k)), 0.0, 1.0, 0.5).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
-	await fall.finished
-	for i in 4:
-		dominoes._sparks(cable.get_point_position(1), Color(0.8, 0.7, 1.0), 8)
-		await _wait(0.5)
+	power_cable.z_index = 6
+	await dominoes._sheet(power_cable, "cable_snap", 14.0).finished
+	var end := Sprite2D.new()
+	end.position = POWER_CABLE + Vector2(12, 56)
+	end.z_index = 6
+	add_child(end)
+	dominoes._sheet(end, "cable_spark_end", 12.0)
 
 
 ## A hazard knocks the crow down for a moment: it tumbles to the pavement and shakes it off.
@@ -1051,9 +1141,9 @@ func stun() -> void:
 ## The bus's draught sends the walnut spinning to the far curb, where it drops through the grate.
 func _flick() -> void:
 	_waiting(false)
-	await _hop(Vector2(SEWER.x - 24, GROUND), 26.0, 0.6)
+	await _hop(Vector2(SEWER.x - 24, SEWER.y), 26.0, 0.6)  # down off the kerb onto the road
 	_nut("fast_rolling")
-	await _move(walnut, Vector2(SEWER.x - 8, GROUND), 0.3)
+	await _move(walnut, Vector2(SEWER.x - 8, SEWER.y), 0.3)
 	_nut("falling_through_sewer_grate")
 	_move(walnut, SEWER + Vector2(0, 5), 0.6)
 	await _until_frame(walnut, 11)
@@ -1118,14 +1208,14 @@ func _disturb_cat() -> void:
 	await crow.animation_finished
 	Audio.sfx(&"cat_meow")
 	await _cat_play("cat_lie_down", 16.0, false, true).finished  # jumps up
-	await _move(cat, Vector2($PaintCans.position.x, cat.position.y), 0.7)
+	dominoes.cat_small(cat)  # and bolts (cat_bolt) straight through the paint cans
+	await _move(cat, Vector2($PaintCans.position.x, cat.position.y), 0.4)
 	$PaintCans.rotation = PI / 2
 	$PaintCans.position.y += 2
 	$PaintSplatter.show()
 	Audio.sfx(&"paint_spill")
 	_puff($PaintCans.position)
-	await _move(cat, Vector2(cat.position.x + 260, cat.position.y), 2.8)
-	cat.hide()
+	dominoes.cat_flees(cat)  # on down the street, up the alley ladder to the cafe balcony
 
 
 func _story() -> void:
@@ -1149,7 +1239,7 @@ func _story() -> void:
 	walnut.speed_scale = 1.0 / INTRO_PACE
 	biker.speed_scale = 1.0 / INTRO_PACE
 	biker.position = Vector2(meet - 360.0 * INTRO_PACE - ride_speed * intro, RIDE_Y)  # room for three pecks
-	biker.play("13_cycling_normal")
+	_bike("13_cycling_normal")
 	ride_to = meet
 	await _wait(intro_delay)
 	_bird("06_looking_down")
@@ -1196,7 +1286,7 @@ func _story() -> void:
 	await walnut.animation_finished
 	_nut("wobbling_on_bicycle")
 	ride_speed = BAG_SPEED
-	biker.play("15_cycling_slowly")
+	_bike("15_cycling_slowly")
 	await _wait(BAG_FOLLOW_SECONDS)
 	await _pan_to_crow()
 	crow.speed_scale = 1.0
@@ -1242,7 +1332,7 @@ func _story() -> void:
 	while absf(crow.position.x - SEWER.x) > 30.0 or crow.position.y < GROUND - 40.0:
 		await ticked
 	grate.material.set_shader_parameter("active", false)
-	await _land(SEWER.x - 10, "25_landing_on_sewer_grate", 0.6)
+	await _land(SEWER.x - 10, "25_landing_on_sewer_grate", 0.6, SEWER.y + 6.0)
 	if crow.is_playing():
 		await crow.animation_finished
 	_bird("26_looking_into_sewer_grate")
@@ -1280,17 +1370,17 @@ func _make_pigeon() -> void:
 	add_child(pigeon)
 
 
-## Placeholder flight for the static pigeon: a quick wing-beat squash and a tilt along an arc.
+## The pigeon flies along an arc (pigeon_fly, or pigeon_carry_walnut with the walnut in its beak) and
+## settles into pigeon_perched_idle.
 func _fly_pigeon(to: Vector2, lift := 24.0) -> void:
 	var from := pigeon.position
 	pigeon.flip_h = to.x < from.x
 	pigeon.rotation = 0.0
 	Audio.sfx(&"crow_flap")
-	var beat := create_tween().set_loops()
-	beat.tween_property(pigeon, "scale:y", PIGEON_SCALE * 0.7, 0.07)
-	beat.tween_property(pigeon, "scale:y", PIGEON_SCALE, 0.07)
+	dominoes._sheet(pigeon, "pigeon_carry_walnut" if pigeon_carry else "pigeon_fly", 12.0)
+	walnut.visible = not pigeon_carry  # the carry sheet draws the walnut in its beak
 	var seconds := maxf(from.distance_to(to) / PIGEON_SPEED, 0.4)
-	var tilt := -0.25 if to.y < from.y else 0.15
+	var tilt := -0.12 if to.y < from.y else 0.08
 	if pigeon.flip_h:
 		tilt = -tilt
 	var arc := create_tween()
@@ -1298,22 +1388,20 @@ func _fly_pigeon(to: Vector2, lift := 24.0) -> void:
 		pigeon.position = from.lerp(to, k) + Vector2(0, -lift * 4.0 * k * (1.0 - k))
 		pigeon.rotation = tilt * sin(k * PI), 0.0, 1.0, seconds).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	await arc.finished
-	beat.kill()
-	pigeon.scale = Vector2.ONE * PIGEON_SCALE
 	pigeon.rotation = 0.0
+	walnut.visible = true
+	dominoes._sheet(pigeon, "pigeon_perched_idle", 6.0)
 
 
-## The pigeon flutters down through the grate, grabs the walnut off the ledge and flies back up with it.
-## The camera rises with it to the street, where the crow is still standing on the grate.
+## The pigeon flutters down through the grate, lands by the walnut and snatches it (pigeon_grab_walnut,
+## which draws its own walnut), then flies back up with it. The camera rises with it to the street.
 func _pigeon_steals() -> void:
 	pigeon.position = SEWER + Vector2(0, -40)
 	pigeon.show()
-	await _fly_pigeon(UNDER + Vector2(-8, 0), 6.0)
-	await _wait(0.25)
-	var peck := create_tween()  # placeholder grab: a dip to the walnut and back
-	peck.tween_property(pigeon, "rotation", 0.35, 0.1)
-	peck.tween_property(pigeon, "rotation", 0.0, 0.1)
-	await peck.finished
+	await _fly_pigeon(UNDER + Vector2(-12, 0), 6.0)
+	walnut.visible = false
+	pigeon.flip_h = false
+	await dominoes._sheet(pigeon, "pigeon_grab_walnut", 12.0).finished
 	_nut("carried_by_flying_crow")
 	pigeon_carry = true
 	walnut.modulate = Color.WHITE
@@ -1329,23 +1417,16 @@ func _pigeon_steals() -> void:
 	control = true
 
 
-## The pigeon hops perch to perch towards the rooftops, waiting each time until the crow comes close.
+## The pigeon hops perch to perch over the square towards the rooftops, waiting each time until the crow comes close.
 func _chase_pigeon() -> void:
 	dominoes.at_chase()
 	_waiting(true)
 	for i in PIGEON_PERCHES.size():
 		await _fly_pigeon(PIGEON_PERCHES[i])
-		pigeon.flip_h = crow.position.x < pigeon.position.x  # keeps an eye on the crow
-		var idle := create_tween().set_loops()
-		idle.tween_property(pigeon, "offset:y", PIGEON_FEET.y + 1.0, 0.25)
-		idle.tween_property(pigeon, "offset:y", PIGEON_FEET.y, 0.25)
 		while _crow_centre().distance_to(pigeon.position + Vector2(0, -6)) > PIGEON_SPOOK:
-			pigeon.flip_h = crow.position.x < pigeon.position.x
+			pigeon.flip_h = crow.position.x < pigeon.position.x  # keeps an eye on the crow
 			await ticked
-		idle.kill()
-		pigeon.offset = PIGEON_FEET
 	_waiting(false)
-
 
 ## On the last roof the cornered pigeon drops the walnut and bolts. The crow lands, takes the walnut,
 ## looks out over the city, and the end credits take over.
@@ -1379,5 +1460,6 @@ func _rooftop() -> void:
 
 
 func _pigeon_flees() -> void:
+	await dominoes._sheet(pigeon, "pigeon_takeoff", 12.0).finished
 	await _fly_pigeon(Vector2(RIGHT + 80.0, -30.0), 0.0)
 	pigeon.hide()
