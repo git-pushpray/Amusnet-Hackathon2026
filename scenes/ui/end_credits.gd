@@ -241,8 +241,7 @@ func _add_sprite(texture: Texture2D, at: Vector2, depth: int) -> Sprite2D:
 	return sprite
 
 
-## Apocalypse and Miracle: their sky fades in over the street's. Miracle also gets one small firework
-## now and then.
+## Apocalypse and Miracle: their sky fades in over the street's. Miracle also gets a fireworks show.
 func _add_destiny_sky(destiny: StringName, grade: Tween) -> void:
 	var sky := _add_sprite(load(CITY + "L1_sky_%s.png" % destiny), Vector2(0, -60), 0)
 	var tint: Color = CITIES[destiny].sky
@@ -252,15 +251,79 @@ func _add_destiny_sky(destiny: StringName, grade: Tween) -> void:
 	_add_city_layer("L2_hills_%s.png" % destiny, Vector2(0, 140), tint, 0, grade)
 	if destiny != &"miracle":
 		return
-	var burst := _add_sprite(FIREWORK, FIREWORK_AT, 0)
+	for i in FIREWORK_SPOTS.size():
+		_launcher(i)
+
+
+## Miracle: a fireworks show over the city. Each launch point fires shells one after another (the
+## sheets draw the rocket rising, then the burst), in turn with the others, so the sky is never empty
+## for long. Shells vary in colour, sheet, size and where exactly they go up; the near ones are bigger.
+const FIREWORK_COOL := preload("res://assets/city/fx/firework_burst_cool_32f.png")
+const FIREWORK_SPOTS: Array[Vector2] = [FIREWORK_AT, Vector2(62, 52), Vector2(446, 104), Vector2(30, 112),
+	Vector2(356, 30), Vector2(118, 26), Vector2(240, 18), Vector2(300, 78)]
+const FIREWORK_TINTS: Array[Color] = [Color.WHITE, Color("#ffd27a"), Color("#ff8fb8"), Color("#9fe0ff"),
+	Color("#b8ff9a"), Color("#d6a8ff")]
+
+
+func _launcher(index: int) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7919 * (index + 1)
+	await get_tree().create_timer(0.6 + index * 0.55, false).timeout
+	while is_instance_valid(_shot):
+		_shell(FIREWORK_SPOTS[index] + Vector2(rng.randf_range(-14, 14), rng.randf_range(-8, 8)), rng)
+		if rng.randf() < 0.3:  # now and then a quick second shell beside the first
+			await get_tree().create_timer(0.25, false).timeout
+			if not is_instance_valid(_shot):
+				return
+			_shell(FIREWORK_SPOTS[index] + Vector2(rng.randf_range(-24, 24), rng.randf_range(-12, 6)), rng)
+		await get_tree().create_timer(rng.randf_range(1.6, 3.4), false).timeout
+
+
+func _shell(at: Vector2, rng: RandomNumberGenerator) -> void:
+	var burst := _add_sprite(FIREWORK if rng.randf() < 0.55 else FIREWORK_COOL, at.round(), 0)
 	burst.hframes = 32
 	burst.centered = true
-	burst.hide()
-	var play_burst := burst.create_tween().set_loops()
-	play_burst.tween_interval(2.5)
-	play_burst.tween_callback(burst.show)
-	play_burst.tween_property(burst, "frame", 31, 1.6).from(0)
-	play_burst.tween_callback(burst.hide)
+	var size_roll := rng.randf()
+	burst.scale = Vector2.ONE * (1.0 if size_roll < 0.25 else (3.0 if size_roll > 0.9 else 2.0))  # whole pixels only
+	burst.flip_h = rng.randf() < 0.5
+	var tint: Color = FIREWORK_TINTS[rng.randi() % FIREWORK_TINTS.size()]
+	burst.modulate = tint
+	var seconds := rng.randf_range(1.4, 1.9)
+	var play := burst.create_tween()
+	play.tween_property(burst, "frame", 31, seconds).from(0)
+	play.tween_callback(burst.queue_free)
+	# a soft flash of its colour lights the sky as it bursts (the sheet's rocket rises for the first third)
+	var flash := _add_sprite(_flash_texture(), at.round(), 0)
+	flash.centered = true
+	flash.scale = burst.scale * 1.3
+	flash.modulate = Color(tint, 0.0)
+	var add := CanvasItemMaterial.new()
+	add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	flash.material = add
+	var light := flash.create_tween()
+	light.tween_interval(seconds * 0.34)
+	light.tween_property(flash, "modulate:a", 0.75, 0.08)
+	light.tween_property(flash, "modulate:a", 0.0, seconds * 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	light.tween_callback(flash.queue_free)
+	if burst.scale.x > 1.0 or rng.randf() < 0.35:  # the big ones and some others are heard, not every shell
+		Audio.sfx(&"firework_pop")
+
+
+var _flash: GradientTexture2D
+
+
+func _flash_texture() -> GradientTexture2D:
+	if _flash == null:
+		_flash = GradientTexture2D.new()
+		_flash.fill = GradientTexture2D.FILL_RADIAL
+		_flash.fill_from = Vector2(0.5, 0.5)
+		_flash.fill_to = Vector2(1.0, 0.5)
+		_flash.width = 48
+		_flash.height = 48
+		var ramp := Gradient.new()
+		ramp.colors = PackedColorArray([Color(1, 1, 1, 0.55), Color(1, 1, 1, 0.0)])
+		_flash.gradient = ramp
+	return _flash
 
 
 func _add_skyline_backing(layers: Array[Sprite2D], dusk_color: Color, grade: Tween) -> void:
