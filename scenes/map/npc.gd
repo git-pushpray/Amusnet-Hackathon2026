@@ -17,12 +17,12 @@ var _beat := 0.0  # counts down to the next glance or hop
 var _glance := 0.0  # seconds left looking over the shoulder
 
 
-## `name` picks assets/city/npc/<name>_walk.png (8 frames) and <name>_idle.png.
+## `name` picks assets/city/npc/<name>_walk.png (16 or 17 frames, one stride) and <name>_idle.png.
 func setup(npc_name: String, start: float, end: float, speed: float) -> void:
 	var frames := SpriteFrames.new()
 	frames.remove_animation("default")
 	frames.add_animation("walk")
-	frames.set_animation_speed("walk", 10.0)
+	frames.set_animation_speed("walk", 20.0)
 	var walk: Texture2D = load("res://assets/city/npc/%s_walk.png" % npc_name)
 	for i in int(walk.get_width() / CELL.x):
 		var atlas := AtlasTexture.new()
