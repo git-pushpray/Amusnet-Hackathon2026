@@ -11,9 +11,9 @@ const JOLT_SPEED := 100.0            # the rider's burst of speed each time the 
 const APPROACH_X := 1700.0           # left alone, the rider waits here until the crow catches up
 const LIGHT_SIGHT := 160.0           # how near the crow must be before the corner light changes
 const STOPPIE_X := 1896.0            # the rider's hard stop at the red light, short of the bus lane
-const FRONT_WHEEL := Vector2(12, 0) * 1.2  # front tyre's ground point from the rider's wheels' point
+const FRONT_WHEEL := Vector2(12, 0) * BIKE  # front tyre's ground point from the rider's wheels' point
 const RIDE_Y := GROUND               # the rider's wheels, on the pavement
-const BIKE := 1.2                    # biker is drawn at 0.6; the anchors below were authored at 0.5
+const BIKE := 1.56                   # biker is drawn at 0.78; the anchors below were authored at 0.5
 const HEAD := Vector2(-1, -30) * BIKE       # walnut on the rider's head, from the wheels' ground point
 const BAG := Vector2(-8.5, -22.5) * BIKE    # walnut on top of the delivery bag
 const BAG_AIR := BAG + Vector2(0, -3.25 * BIKE)  # first frame of the bag bounce, as a centre-pivot position
@@ -21,6 +21,19 @@ const INTRO_PACE := 0.7               # the opening runs 30% faster
 const BAG_FOLLOW_SECONDS := 2.5 * INTRO_PACE
 const CROW_CAMERA_RETURN_SECONDS := 1.6 * INTRO_PACE
 const STAND := Vector2(-10, 2)       # standing rider's feet beside the parked bike
+const DOOR := Vector2(44, 118)       # door_opening overlay inside house_brick.png
+const BIKE_OFFSET := Vector2(-48, -75)    # biker cell offset so the position is the wheels' ground point
+const CRASH_OFFSET := Vector2(-48, -95)   # the same for the 184x100 crash cells, ground row 95
+const CRASH_SHEETS := ["41_hit_by_walnut_crash", "44_getting_up"]
+const CRASH_HIT := 8                 # crash frame the walnut meets his helmet; his head snaps down on 9
+const CRASH_DOWN := 33               # crash frame he lies still, the walnut landing on his bag
+const DOORSTEP := Vector2(7, 38)     # rider's feet at the door, from the door's top-left: on the top step
+const DOORSTEP_SCALE := 0.4          # smaller on the top step, further back than the kerb
+const FOOT_FEET := Vector2(-24, -62)      # 48x64 on-foot cell offset so the position is the feet
+const BACK_FEET := Vector2(-34, -65)      # 68x68 back-view cell offset, the same
+const PIZZA_SIGHT := 240.0           # how near the crow must be before the door opens
+const DOOR_OPENING := preload("res://assets/city/buildings/house_brick/door_opening.png")
+const DOOR_CLOSING := preload("res://assets/city/buildings/house_brick/door_closing.png")
 const BAG_REACH := 108.0
 const CAT_SPEED := 55.0
 const DOG_SPEED := 80.0
@@ -135,6 +148,8 @@ var cat_anim: Tween         # steps the cat sprite through its sheet
 var rider_busy := false     # a one-shot consequence sheet is playing on the rider
 var rider_next := ""        # what he goes back to after it
 var rider_balloon := false  # he bought a balloon and tied it to his bag
+var bag_tops := {}          # biker sheet -> per-frame top of the delivery bag, in cell pixels
+var on_bag := false         # the walnut follows the bag frame by frame (the crash and getting back on)
 var _balloon_prop: Sprite2D # that balloon, for the sheets that do not draw it
 var power_cable: Sprite2D
 const BUS_BRAKE := preload("res://assets/consequences/bus_brake.png")
@@ -213,14 +228,23 @@ func _load_sprites() -> void:
 			_add(bike, key, "res://assets/delivery_man/%s.png" % key, Vector2i(96, 80), 18, a.loop)
 		else:  # on foot, played once each time
 			_add(foot, key, "res://assets/delivery_man/%s.png" % key, Vector2i(48, 64), 18, false)
+	_add(foot, "43_walking_away_back_view", "res://assets/delivery_man/43_walking_away_back_view.png", Vector2i(68, 68), 18, true)
+	_add(foot, "43_back_view_standing", "res://assets/delivery_man/43_back_view_standing.png", Vector2i(68, 68), 1, false)
 	_add(bike, "bike_parked", "res://assets/delivery_man/bike_parked.png", Vector2i(96, 80), 1, false)
 	for sheet in ["rider_ring_bell", "rider_pizza_box_falls", "rider_buy_balloon"]:  # the consequence sheets
 		_add(bike, sheet, CONSEQUENCES + sheet + ".png", Vector2i(96, 80), 12, false)
 	for sheet in ["rider_pedal_hard", "rider_cycling_with_balloon"]:
 		_add(bike, sheet, CONSEQUENCES + sheet + ".png", Vector2i(96, 80), 14, true)
+	for sheet in CRASH_SHEETS:  # tools/gen_getting_up.py makes the getting-up sheet and the bag tops
+		_add(bike, sheet, "res://assets/delivery_man/%s.png" % sheet, Vector2i(184, 100), 18, false)
+	_add(foot, "24_walking", "res://assets/delivery_man/24_walking.png", Vector2i(48, 64), 18, true)
+	var tops := _json("res://assets/delivery_man/bag_tops.json")
+	for sheet in tops:
+		bag_tops[sheet] = tops[sheet].map(func(p: Array) -> Vector2: return Vector2(p[0], p[1]))
 	biker.sprite_frames = bike
 	rider.sprite_frames = foot
 	biker.animation_changed.connect(_rider_balloon_shown)
+	biker.animation_changed.connect(func(): biker.offset = CRASH_OFFSET if String(biker.animation) in CRASH_SHEETS else BIKE_OFFSET)
 
 	var dog := SpriteFrames.new()
 	dog.remove_animation("default")
@@ -348,6 +372,8 @@ func _attach() -> void:
 			point.x = 48 - point.x
 		walnut.position = crow.position + (crow.offset + point) * crow.scale
 	if riding:
+		if on_bag and bag_tops.has(String(biker.animation)):
+			nut_at = (bag_tops[String(biker.animation)][biker.frame] + biker.offset) * biker.scale
 		walnut.position = biker.position + nut_at
 	if pigeon_carry:
 		var beak := PIGEON_BEAK * PIGEON_SCALE
@@ -710,6 +736,79 @@ func _rider_wonders() -> void:
 	ride_to = RIGHT + 200.0  # past the camera limit
 
 
+## After the bus, the rider crosses to the brick house on the corner, parks and walks up to the door with
+## the pizza, seen from behind. Once the crow is near the door opens; after a moment he turns back to his
+## bike and rides away as the door closes. Returns once the door has closed.
+func _deliver_pizza() -> void:
+	var house: Sprite2D = $Buildings/wc_house_brick_corner
+	var step := house.position + DOOR + DOORSTEP
+	var park := step.x - 30.0 - STAND.x  # bike x so he walks up and a little right to the door
+	_bike("21_resuming_cycling")
+	await biker.animation_finished
+	_bike("13_cycling_normal")
+	ride_speed = RIDE_SPEED
+	ride_to = park
+	while biker.position.x < park - 0.5:
+		await ticked
+	_bike("16_stopping_at_intersection")
+	await biker.animation_finished
+	_bike("22_getting_off_bicycle")
+	await biker.animation_finished
+	_bike("bike_parked")
+	var kerb := biker.position + STAND
+	rider.position = kerb
+	rider.flip_h = false
+	rider.offset = BACK_FEET
+	rider.show()
+	await _walk_rider(step, DOORSTEP_SCALE, "43_walking_away_back_view")
+	rider.play("43_back_view_standing")
+	while absf(crow.position.x - step.x) > PIZZA_SIGHT:
+		await ticked
+	var door := Sprite2D.new()
+	door.centered = false
+	door.position = DOOR
+	door.texture = DOOR_OPENING
+	door.hframes = 32
+	house.add_child(door)
+	var swing := create_tween()
+	swing.tween_property(door, "frame", 31, 32 / 20.0)
+	await swing.finished
+	await _wait(1.2)  # the pizza changes hands in the doorway
+	_ride_off(kerb)
+	door.texture = DOOR_CLOSING
+	door.frame = 0
+	swing = create_tween()
+	swing.tween_property(door, "frame", 31, 32 / 20.0)
+	swing.tween_callback(door.queue_free)  # its last frame is the house's own closed door
+	await swing.finished
+
+
+## Back down the steps to the bike, on again and away down the street.
+func _ride_off(kerb: Vector2) -> void:
+	rider.offset = FOOT_FEET
+	rider.flip_h = true
+	await _walk_rider(kerb, 0.65, "24_walking")
+	rider.flip_h = false
+	rider.hide()
+	_bike("26_getting_on_bicycle")
+	await biker.animation_finished
+	_bike("21_resuming_cycling")
+	await biker.animation_finished
+	_bike("13_cycling_normal")
+	ride_speed = LEAVE_SPEED
+	ride_to = RIGHT + 200.0  # past the camera limit
+
+
+## Walks the rider on foot to `to`, shrinking or growing to `size` with the depth.
+func _walk_rider(to: Vector2, size: float, sheet: String) -> void:
+	rider.play(sheet)
+	var seconds := rider.position.distance_to(to) / 22.0
+	var walk := create_tween().set_parallel()
+	walk.tween_property(rider, "position", to, seconds)
+	walk.tween_property(rider, "scale", Vector2.ONE * size, seconds)
+	await walk.finished
+
+
 ## A small dip of the rider, for a knock on the helmet or the bag.
 func _bump(pixels: float) -> void:
 	var dip := create_tween()
@@ -1065,7 +1164,7 @@ func _bus_pass() -> bool:
 				skid_marks.position = Vector2(LANE_X + 6.0, GROUND + 10.0)
 				$Ground.add_child(skid_marks)
 		Audio.volume(&"bus_engine", clampf(1.5 / depth, 0.15, 1.0))  # swells as it comes closer
-		bus.z_index = 5 if foot > GROUND + 2.0 else 0  # in front of the crow once past its line
+		bus.z_index = 9 if foot > GROUND + 2.0 else 0  # in front of the crow and the street lamps (8) once past its line
 		camera.offset = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * clampf((foot - 190.0) / 40.0, 0.0, 2.0) * dominoes.bus_shake
 		if foot > GROUND - 4.0 and foot < GROUND + 24.0:
 			var body := Rect2(bus.position + Vector2(-30, -68) * bus.scale, Vector2(60, 68) * bus.scale)
@@ -1274,21 +1373,35 @@ func _story() -> void:
 	_nut("falling")
 	await _move(walnut, Vector2(BRANCH.x, RIDE_Y + HEAD.y), fall, Tween.TRANS_QUAD, Tween.EASE_IN)
 
-	# 3. a knock on the helmet, a spinning hop back onto the bag, and away
-	ride_to = APPROACH_X
+	# 3. the walnut knocks him off his bike and lands on his bag as he hits the snow. He picks himself
+	#    up, climbs back on, looks back startled and pedals off slowly with the walnut on the bag.
+	ride_speed = 0.0
+	ride_to = biker.position.x
 	nut_at = HEAD
 	riding = true
-	_bump(2.0)
+	_bike("41_hit_by_walnut_crash")
+	biker.frame = CRASH_HIT
 	_bird("30_surprised_reaction")
+	_puff(walnut.position)
 	_nut("spinning_midair")
+	var crash_fps: float = biker.sprite_frames.get_animation_speed("41_hit_by_walnut_crash") * biker.speed_scale
+	var lying_top: Vector2 = (bag_tops["41_hit_by_walnut_crash"][CRASH_DOWN] + CRASH_OFFSET) * biker.scale
 	var arc := create_tween()
-	arc.tween_method(func(k: float): nut_at = HEAD.lerp(BAG_AIR, k) + Vector2(0, -8.0 * 4.0 * k * (1.0 - k)), 0.0, 1.0, 0.45 * INTRO_PACE)
+	arc.tween_method(func(k: float): nut_at = HEAD.lerp(lying_top, k) + Vector2(0, -40.0 * 4.0 * k * (1.0 - k)), 0.0, 1.0, (CRASH_DOWN - CRASH_HIT) / crash_fps)
 	await arc.finished
-	nut_at = BAG
+	on_bag = true
 	_nut("bounce_on_delivery_bag")
-	_bump(1.0)
-	await walnut.animation_finished
+	await biker.animation_finished
+	_nut("sitting_on_delivery_bag")
+	for sheet in ["44_getting_up", "26_getting_on_bicycle", "19_looking_back_after_peck"]:
+		_bike(sheet)
+		await biker.animation_finished
 	_nut("wobbling_on_bicycle")
+	_bike("21_resuming_cycling")
+	await biker.animation_finished
+	on_bag = false
+	nut_at = BAG
+	ride_to = APPROACH_X
 	ride_speed = BAG_SPEED
 	_bike("15_cycling_slowly")
 	await _wait(BAG_FOLLOW_SECONDS)
@@ -1326,7 +1439,7 @@ func _story() -> void:
 	if not await _bus_pass():
 		return
 	if at_light:
-		_rider_wonders()  # the light is green again; he looks round for what flew off and rides on
+		await _deliver_pizza()  # the light is green again; he crosses to the brick house on the corner with the pizza
 	while not sunk:
 		await ticked
 
