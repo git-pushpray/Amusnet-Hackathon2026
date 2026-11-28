@@ -618,12 +618,22 @@ func _puff(at: Vector2) -> void:
 	$Particles.hide()
 
 
+## What the ring shows for the three original choices, [leave, act]; `label` stays the id dominoes.CHOICES
+## keys on. The ROADMAP choices (which pass a choice_id and reuse "Peck") keep "Leave" and their label.
+## Neither side may hint which option is the good one (docs/GAME_DESIGN.md).
+const CHOICE_TEXT := {
+	"Peck": ["Let him pedal", "Peck that bag!"],
+	"Wake": ["Let her snooze", "Boop the cat"],
+	"Pull": ["Fly on by", "Grab a balloon"],
+}
+
+
 ## Freezes the crow, outlines the target and returns 0 (leave, or time ran out) or 1.
 ## The new choices pass their id from dominoes.LABELS (ROADMAP 1.1), since their labels repeat.
 func _offer(target: CanvasItem, label: String, choice_id: StringName = &"") -> int:
 	control = false
 	target.material.set_shader_parameter("active", true)
-	ring.ask(["Leave", label], 0)
+	ring.ask(CHOICE_TEXT[label] if choice_id == &"" and CHOICE_TEXT.has(label) else ["Leave", label], 0)
 	var timed_out: bool = await ring.hud.decision_ended
 	var pick: int = 0 if timed_out else await ring.chosen
 	_ring_closed_frame = Engine.get_process_frames()
