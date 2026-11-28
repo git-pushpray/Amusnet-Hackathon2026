@@ -210,6 +210,13 @@
 
 [ext_resource type="Texture2D" path="res://assets/city/props/bench_snow_front.png" id="wc_56"]
 
+[ext_resource type="Texture2D" path="res://assets/city/props/park_bench_clear_seat.png" id="park_bench_clear_seat"]
+
+[ext_resource type="Shader" path="res://scenes/map/shaders/tree_snow_edge.gdshader" id="tree_snow_edge"]
+
+[sub_resource type="ShaderMaterial" id="tree_snow_edge_mat"]
+shader = ExtResource("tree_snow_edge")
+
 [sub_resource type="CanvasItemMaterial" id="tree_christmas_unshaded"]
 light_mode = 1
 
@@ -769,6 +776,11 @@ position = Vector2(-234, -148)
 texture = ExtResource("wc_0")
 centered = false
 
+[node name="wc_grass_tufts_2" type="Sprite2D" parent="Ground"]
+position = Vector2(34, 127)
+texture = ExtResource("wc_14")
+centered = false
+
 [node name="wc_sewer_steam_1" type="Sprite2D" parent="Ground"]
 position = Vector2(1957, 162)
 texture = ExtResource("36")
@@ -855,6 +867,7 @@ texture = SubResource("glow")
 [node name="Buildings" type="Node2D" parent="."]
 
 [node name="walnut_tree_sway43" type="Sprite2D" parent="Buildings"]
+material = SubResource("tree_snow_edge_mat")
 position = Vector2(0, 6)
 texture = ExtResource("9")
 centered = false
@@ -864,6 +877,18 @@ hframes = 25
 material = SubResource("tree_christmas_unshaded")
 texture = ExtResource("tree_christmas_lights")
 centered = false
+
+[node name="TreeAccentLamp" type="Sprite2D" parent="Buildings/walnut_tree_sway43"]
+position = Vector2(111, 100)
+texture = ExtResource("accent_tree")
+centered = false
+metadata/accent_lamp = true
+
+[node name="wc_bird_feeder_1" type="Sprite2D" parent="Buildings/walnut_tree_sway43"]
+position = Vector2(53, 98)
+texture = ExtResource("wc_15")
+centered = false
+scale = Vector2(0.75, 0.75)
 
 [node name="SettingsCarving" type="Sprite2D" parent="Buildings"]
 texture_filter = 1
@@ -1142,11 +1167,6 @@ position = Vector2(-174, 129)
 texture = ExtResource("wc_14")
 centered = false
 
-[node name="wc_grass_tufts_2" type="Sprite2D" parent="Props"]
-position = Vector2(34, 127)
-texture = ExtResource("wc_14")
-centered = false
-
 [node name="wc_snow_mound_sprig_1" type="Sprite2D" parent="Props"]
 position = Vector2(-227, 140)
 texture = ExtResource("27")
@@ -1157,17 +1177,21 @@ position = Vector2(2, 128)
 texture = ExtResource("32")
 centered = false
 
-[node name="wc_bird_feeder_1" type="Sprite2D" parent="Props"]
-position = Vector2(110, 178.5)
-texture = ExtResource("wc_15")
+[node name="wc_bench_snow_1" type="Sprite2D" parent="Props"]
+position = Vector2(159, 184.5)
+texture = ExtResource("park_bench_clear_seat")
 centered = false
 scale = Vector2(0.5, 0.5)
 
-[node name="wc_bench_snow_1" type="Sprite2D" parent="Props"]
-position = Vector2(159, 184.5)
-texture = ExtResource("wc_56")
-centered = false
-scale = Vector2(0.5, 0.5)
+[node name="LeftFootShadow" type="Polygon2D" parent="Props/wc_bench_snow_1"]
+show_behind_parent = true
+color = Color(0.27, 0.25, 0.36, 0.30)
+polygon = PackedVector2Array(0, 61, 4, 58, 11, 58, 14, 60, 10, 62, 2, 63)
+
+[node name="RightFootShadow" type="Polygon2D" parent="Props/wc_bench_snow_1"]
+show_behind_parent = true
+color = Color(0.27, 0.25, 0.36, 0.30)
+polygon = PackedVector2Array(51, 60, 53, 58, 61, 58, 64, 60, 62, 62, 53, 63)
 
 [node name="wc_berry_bush_1" type="Sprite2D" parent="Props"]
 position = Vector2(298.8, 169.6)
@@ -1410,12 +1434,6 @@ centered = false
 hframes = 24
 script = ExtResource("strip")
 fps = 10.0
-
-[node name="TreeAccentLamp" type="Sprite2D" parent="Props"]
-position = Vector2(114, 99)
-texture = ExtResource("accent_tree")
-centered = false
-metadata/accent_lamp = true
 
 [node name="CatAccentLamp" type="Sprite2D" parent="Props"]
 position = Vector2(738, 170)
