@@ -1,67 +1,208 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/map/street.gd" id="main"]
+
 [ext_resource type="Script" path="res://scenes/map/walnut_sparkle.gd" id="walnut_sparkle"]
+
 [ext_resource type="Script" path="res://scenes/map/wingtip_fan.gd" id="wingtip_fan"]
+
 [ext_resource type="Texture2D" path="res://art/ui/wingtip_fan.png" id="wingtip_fan_art"]
+
 [ext_resource type="Script" path="res://scenes/map/strip.gd" id="strip"]
-[ext_resource type="Texture2D" path="res://assets/city/parallax/L1_sky_evening.png" id="1"]
-[ext_resource type="Texture2D" path="res://assets/city/parallax/L1b_clouds_dusk.png" id="2"]
-[ext_resource type="Texture2D" path="res://assets/city/parallax/L2_hills_dusk.png" id="3"]
-[ext_resource type="Texture2D" path="res://assets/city/parallax/L3a_far_towers_dusk.png" id="4"]
-[ext_resource type="Texture2D" path="res://assets/city/parallax/L3b_distant_town_dusk.png" id="5"]
-[ext_resource type="Texture2D" path="res://assets/city/parallax/L4_midground_dusk.png" id="6"]
-[ext_resource type="Texture2D" path="res://assets/city/ground/road_tile_128x48.png" id="7"]
-[ext_resource type="Texture2D" path="res://assets/city/ground/sidewalk_tile_128x32.png" id="8"]
+
 [ext_resource type="Texture2D" path="res://assets/city/anim/walnut_tree_sway.png" id="9"]
+
 [ext_resource type="Texture2D" path="res://art/ui/settings_carving.png" id="settings_carving"]
+
 [ext_resource type="Texture2D" path="res://art/ui/settings_carving_hover.png" id="settings_carving_hover"]
+
 [ext_resource type="Texture2D" path="res://art/ui/movement_hint.png" id="movement_hint"]
+
 [ext_resource type="Texture2D" path="res://art/ui/interact_key.png" id="interact_key"]
+
 [ext_resource type="FontFile" path="res://art/fonts/VT323-Regular.ttf" id="hint_font"]
+
 [ext_resource type="Texture2D" path="res://assets/city/buildings/house_wooden/house_wooden.png" id="10"]
+
 [ext_resource type="Texture2D" path="res://assets/city/buildings/bakery/bakery.png" id="11"]
+
 [ext_resource type="Texture2D" path="res://assets/city/buildings/house_brick/house_brick.png" id="12"]
+
 [ext_resource type="Texture2D" path="res://assets/city/buildings/bookshop/bookshop.png" id="13"]
+
 [ext_resource type="Texture2D" path="res://assets/city/buildings/cafe/cafe.png" id="14"]
+
 [ext_resource type="Texture2D" path="res://assets/city/buildings/house_cream/house_cream.png" id="15"]
+
 [ext_resource type="Texture2D" path="res://assets/city/buildings/grocery/grocery.png" id="16"]
+
 [ext_resource type="Texture2D" path="res://assets/city/buildings/apartment_fire_escape/apartment_fire_escape.png" id="17"]
+
 [ext_resource type="Texture2D" path="res://assets/city/buildings/town_hall/town_hall.png" id="18"]
+
 [ext_resource type="Texture2D" path="res://assets/city/buildings/pizza/pizza.png" id="19"]
+
 [ext_resource type="Texture2D" path="res://assets/city/buildings/house_bluegray/house_bluegray.png" id="20"]
+
 [ext_resource type="Texture2D" path="res://assets/city/buildings/flowershop/flowershop.png" id="21"]
+
 [ext_resource type="Texture2D" path="res://assets/city/buildings/cornershop/cornershop.png" id="22"]
+
 [ext_resource type="Texture2D" path="res://assets/city/buildings/house_narrow_burgundy/house_narrow_burgundy.png" id="23"]
-[ext_resource type="Texture2D" path="res://assets/city/buildings/alley_wall/alley_wall.png" id="24"]
-[ext_resource type="Texture2D" path="res://assets/city/props/bench_snow_front.png" id="26"]
+
 [ext_resource type="Texture2D" path="res://assets/city/vegetation/snow_mound_sprig.png" id="27"]
+
 [ext_resource type="Texture2D" path="res://assets/city/props/street_lamp.png" id="28"]
+
 [ext_resource type="Texture2D" path="res://assets/city/props/post_box.png" id="29"]
+
 [ext_resource type="Texture2D" path="res://assets/city/props/bicycle_forgotten.png" id="30"]
+
 [ext_resource type="Texture2D" path="res://assets/city/props/cafe_table_chairs.png" id="31"]
+
 [ext_resource type="Texture2D" path="res://assets/city/vegetation/pine_small.png" id="32"]
-[ext_resource type="Texture2D" path="res://assets/city/props/crates_stack.png" id="33"]
+
 [ext_resource type="Texture2D" path="res://assets/city/props/trash_can.png" id="34"]
-[ext_resource type="Texture2D" path="res://assets/city/details/curb_drain.png" id="35"]
+
 [ext_resource type="Texture2D" path="res://assets/city/fx/sewer_steam_32f.png" id="36"]
+
 [ext_resource type="Texture2D" path="res://assets/walnut/walnut_shadow_12x4.png" id="37"]
+
 [ext_resource type="Texture2D" path="res://assets/city/fx/snowfall_distant_32f.png" id="38"]
+
 [ext_resource type="Texture2D" path="res://assets/city/fx/snowfall_mid_32f.png" id="39"]
+
 [ext_resource type="Texture2D" path="res://assets/city/props/traffic_light.png" id="traffic"]
-[ext_resource type="PackedScene" path="res://scenes/map/park.tscn" id="park"]
-[ext_resource type="Texture2D" path="res://assets/city/details/cat_sleeping.png" id="cat"]
+
+[ext_resource type="Texture2D" path="res://assets/city/animals/cat/cat_sleep.png" id="cat"]
+
 [ext_resource type="Texture2D" path="res://assets/city/details/paint_supplies.png" id="paint"]
+
 [ext_resource type="Texture2D" path="res://assets/city/destiny/paint_splatter_glow.png" id="splatter"]
+
 [ext_resource type="Shader" path="res://scenes/map/outline.gdshader" id="outline"]
+
 [ext_resource type="Texture2D" path="res://assets/city/props/crossing_sign.png" id="crossing"]
-[ext_resource type="Texture2D" path="res://assets/city/crossroad/cross_road.png" id="cross_road"]
-[ext_resource type="Texture2D" path="res://assets/city/crossroad/bus_front.png" id="bus_front"]
+
 [ext_resource type="Texture2D" path="res://assets/city/crossroad/sewer_ledge.png" id="ledge"]
-[ext_resource type="Texture2D" path="res://assets/city/large/balloon_cart.png" id="cart"]
+
 [ext_resource type="Texture2D" path="res://assets/city/destiny/balloon_single.png" id="balloon"]
+
 [ext_resource type="Texture2D" path="res://assets/city/destiny/footprints_glow.png" id="prints"]
+
 [ext_resource type="Texture2D" path="res://assets/city/details/sewer_grate.png" id="grate"]
+
+[ext_resource type="Texture2D" path="res://assets/city/winter_city/ordinary/09_ground.png" id="wc_0"]
+
+[ext_resource type="Texture2D" path="res://assets/city/fx/frozen_puddle_ripple_24f.png" id="wc_1"]
+
+[ext_resource type="Texture2D" path="res://assets/city/fx/warm_window_reflection_24f.png" id="wc_2"]
+
+[ext_resource type="Texture2D" path="res://assets/city/winter_city/ordinary/08_back_row_street.png" id="wc_3"]
+
+[ext_resource type="Texture2D" path="res://assets/city/buildings/alley_passage/alley_passage.png" id="wc_4"]
+
+[ext_resource type="Texture2D" path="res://assets/city/buildings/house_blue/house_blue.png" id="wc_5"]
+
+[ext_resource type="Texture2D" path="res://assets/city/buildings/house_rose/house_rose.png" id="wc_6"]
+
+[ext_resource type="Texture2D" path="res://assets/city/fx/chimney_smoke_32f.png" id="wc_7"]
+
+[ext_resource type="Texture2D" path="res://assets/city/fx/cafe_steam_24f.png" id="wc_8"]
+
+[ext_resource type="Texture2D" path="res://assets/city/anim/sign_sway_24f.png" id="wc_9"]
+
+[ext_resource type="Texture2D" path="res://assets/city/anim/awning_sway_24f.png" id="wc_10"]
+
+[ext_resource type="Texture2D" path="res://assets/city/anim/curtains_sway_24f.png" id="wc_11"]
+
+[ext_resource type="Texture2D" path="res://assets/city/fx/bakery_vent_steam_24f.png" id="wc_12"]
+
+[ext_resource type="Texture2D" path="res://assets/city/fx/icicle_drip_24f.png" id="wc_13"]
+
+[ext_resource type="Texture2D" path="res://assets/city/vegetation/grass_tufts.png" id="wc_14"]
+
+[ext_resource type="Texture2D" path="res://assets/city/details/bird_feeder.png" id="wc_15"]
+
+[ext_resource type="Texture2D" path="res://assets/city/props/bench_snow.png" id="wc_16"]
+
+[ext_resource type="Texture2D" path="res://assets/city/vegetation/berry_bush.png" id="wc_17"]
+
+[ext_resource type="Texture2D" path="res://assets/city/vegetation/picket_fence.png" id="wc_18"]
+
+[ext_resource type="Texture2D" path="res://assets/city/props/firewood_pile.png" id="wc_19"]
+
+[ext_resource type="Texture2D" path="res://assets/city/vegetation/birch_bare.png" id="wc_20"]
+
+[ext_resource type="Texture2D" path="res://assets/city/details/snowman.png" id="wc_21"]
+
+[ext_resource type="Texture2D" path="res://assets/city/details/sled.png" id="wc_22"]
+
+[ext_resource type="Texture2D" path="res://assets/city/props/shovel_broom.png" id="wc_23"]
+
+[ext_resource type="Texture2D" path="res://assets/city/vegetation/rosebush_burlap.png" id="wc_24"]
+
+[ext_resource type="Texture2D" path="res://assets/city/vegetation/hedge_snow.png" id="wc_25"]
+
+[ext_resource type="Texture2D" path="res://assets/city/details/pigeon.png" id="wc_26"]
+
+[ext_resource type="Texture2D" path="res://assets/city/props/cardboard_boxes.png" id="wc_27"]
+
+[ext_resource type="Texture2D" path="res://assets/city/props/newspaper_box.png" id="wc_28"]
+
+[ext_resource type="Texture2D" path="res://assets/city/details/fire_hydrant.png" id="wc_29"]
+
+[ext_resource type="Texture2D" path="res://assets/city/props/bike_rack.png" id="wc_30"]
+
+[ext_resource type="Texture2D" path="res://assets/city/vegetation/sidewalk_tree_grate.png" id="wc_31"]
+
+[ext_resource type="Texture2D" path="res://assets/city/details/newspaper_snow.png" id="wc_32"]
+
+[ext_resource type="Texture2D" path="res://assets/city/details/snowbank_small.png" id="wc_33"]
+
+[ext_resource type="Texture2D" path="res://assets/city/props/flower_pots.png" id="wc_34"]
+
+[ext_resource type="Texture2D" path="res://assets/city/vegetation/planter_evergreen.png" id="wc_35"]
+
+[ext_resource type="Texture2D" path="res://assets/city/details/milk_crate.png" id="wc_36"]
+
+[ext_resource type="Texture2D" path="res://assets/city/large/utility_pole.png" id="wc_37"]
+
+[ext_resource type="Texture2D" path="res://assets/city/props/bus_stop_sign.png" id="wc_38"]
+
+[ext_resource type="Texture2D" path="res://assets/city/details/parking_meter.png" id="wc_39"]
+
+[ext_resource type="Texture2D" path="res://assets/city/large/fountain_frozen.png" id="wc_40"]
+
+[ext_resource type="Texture2D" path="res://assets/city/details/top_hat_coins.png" id="wc_41"]
+
+[ext_resource type="Texture2D" path="res://assets/city/details/barrel_snow.png" id="wc_42"]
+
+[ext_resource type="Texture2D" path="res://assets/city/vegetation/snowbank_large.png" id="wc_43"]
+
+[ext_resource type="Texture2D" path="res://assets/city/anim/fir_sway_24f.png" id="wc_44"]
+
+[ext_resource type="Texture2D" path="res://assets/city/fx/bus_shelter_light_flicker_24f.png" id="wc_45"]
+
+[ext_resource type="Texture2D" path="res://assets/city/fx/overhead_cables_sway_24f.png" id="wc_46"]
+
+[ext_resource type="Texture2D" path="res://assets/city/winter_city/ordinary/13_foreground_silhouettes.png" id="wc_47"]
+
+[ext_resource type="Texture2D" path="res://assets/consequences/bus_brake.png" id="wc_48"]
+
+[ext_resource type="Texture2D" path="res://assets/city/winter_city/ordinary/01_sky.png" id="wc_49"]
+
+[ext_resource type="Texture2D" path="res://assets/city/winter_city/ordinary/03_clouds.png" id="wc_50"]
+
+[ext_resource type="Texture2D" path="res://assets/city/winter_city/ordinary/04_hills.png" id="wc_51"]
+
+[ext_resource type="Texture2D" path="res://assets/city/winter_city/ordinary/05_far_towers.png" id="wc_52"]
+
+[ext_resource type="Texture2D" path="res://assets/city/winter_city/ordinary/06_distant_town.png" id="wc_53"]
+
+[ext_resource type="Texture2D" path="res://assets/city/winter_city/ordinary/07_midground.png" id="wc_54"]
+
+[ext_resource type="Texture2D" path="res://assets/consequences/cart_roll.png" id="wc_55"]
 
 [sub_resource type="LabelSettings" id="TutorialLabel"]
 font = ExtResource("hint_font")
@@ -106,18 +247,18 @@ script = ExtResource("main")
 scroll_scale = Vector2(0, 1)
 
 [node name="L1_sky_evening1" type="Sprite2D" parent="SkyLayer"]
-position = Vector2(0, -175)
-texture = ExtResource("1")
+position = Vector2(0, -148)
+texture = ExtResource("wc_49")
 centered = false
 
 [node name="Clouds" type="Parallax2D" parent="."]
-scroll_scale = Vector2(0.08, 1)
+scroll_scale = Vector2(0.05, 1)
 repeat_size = Vector2(256, 0)
-repeat_times = 3
+repeat_times = 6
 
 [node name="L1b_clouds_dusk2" type="Sprite2D" parent="Clouds"]
-position = Vector2(0, 8)
-texture = ExtResource("2")
+position = Vector2(0, -12)
+texture = ExtResource("wc_50")
 centered = false
 
 [node name="Hills" type="Parallax2D" parent="."]
@@ -126,8 +267,8 @@ repeat_size = Vector2(1280, 0)
 repeat_times = 3
 
 [node name="L2_hills_dusk3" type="Sprite2D" parent="Hills"]
-position = Vector2(0, 64)
-texture = ExtResource("3")
+position = Vector2(0, 60)
+texture = ExtResource("wc_51")
 centered = false
 
 [node name="FarTowers" type="Parallax2D" parent="."]
@@ -136,28 +277,28 @@ repeat_size = Vector2(1024, 0)
 repeat_times = 3
 
 [node name="L3a_far_towers_dusk4" type="Sprite2D" parent="FarTowers"]
-position = Vector2(0, 98)
-texture = ExtResource("4")
+position = Vector2(0, 107)
+texture = ExtResource("wc_52")
 centered = false
 
 [node name="Town" type="Parallax2D" parent="."]
-scroll_scale = Vector2(0.4, 1)
+scroll_scale = Vector2(0.35, 1)
 repeat_size = Vector2(1024, 0)
 repeat_times = 3
 
 [node name="L3b_distant_town_dusk5" type="Sprite2D" parent="Town"]
-position = Vector2(0, 80)
-texture = ExtResource("5")
+position = Vector2(0, 82)
+texture = ExtResource("wc_53")
 centered = false
 
 [node name="Midground" type="Parallax2D" parent="."]
-scroll_scale = Vector2(0.65, 1)
+scroll_scale = Vector2(0.55, 1)
 repeat_size = Vector2(512, 0)
-repeat_times = 3
+repeat_times = 4
 
 [node name="L4_midground_dusk6" type="Sprite2D" parent="Midground"]
-position = Vector2(0, 80)
-texture = ExtResource("6")
+position = Vector2(0, 93)
+texture = ExtResource("wc_54")
 centered = false
 
 [node name="Snow" type="Parallax2D" parent="."]
@@ -605,255 +746,93 @@ fps = 12.0
 
 [node name="Ground" type="Node2D" parent="."]
 
-[node name="road_tile_128x487" type="Sprite2D" parent="Ground"]
-position = Vector2(0, 230)
-texture = ExtResource("7")
+[node name="wc_ground" type="Sprite2D" parent="Ground"]
+position = Vector2(-234, -148)
+texture = ExtResource("wc_0")
 centered = false
 
-[node name="sidewalk_tile_128x328" type="Sprite2D" parent="Ground"]
-position = Vector2(0, 200)
-texture = ExtResource("8")
+[node name="wc_sewer_steam_1" type="Sprite2D" parent="Ground"]
+position = Vector2(1957, 162)
+texture = ExtResource("36")
 centered = false
+hframes = 32
+script = ExtResource("strip")
+fps = 10.0
 
-[node name="road_tile_128x489" type="Sprite2D" parent="Ground"]
-position = Vector2(128, 230)
-texture = ExtResource("7")
+[node name="wc_frozen_puddle_ripple_1" type="Sprite2D" parent="Ground"]
+position = Vector2(1841, 232)
+texture = ExtResource("wc_1")
 centered = false
+hframes = 24
+script = ExtResource("strip")
+fps = 10.0
 
-[node name="sidewalk_tile_128x3210" type="Sprite2D" parent="Ground"]
-position = Vector2(128, 200)
-texture = ExtResource("8")
+[node name="wc_warm_window_reflection_1" type="Sprite2D" parent="Ground"]
+position = Vector2(1118, 240)
+texture = ExtResource("wc_2")
 centered = false
+hframes = 24
+script = ExtResource("strip")
+fps = 10.0
 
-[node name="road_tile_128x4811" type="Sprite2D" parent="Ground"]
-position = Vector2(256, 230)
-texture = ExtResource("7")
+[node name="wc_warm_window_reflection_2" type="Sprite2D" parent="Ground"]
+position = Vector2(1325, 242)
+texture = ExtResource("wc_2")
 centered = false
+hframes = 24
+script = ExtResource("strip")
+fps = 10.0
 
-[node name="sidewalk_tile_128x3212" type="Sprite2D" parent="Ground"]
-position = Vector2(256, 200)
-texture = ExtResource("8")
+[node name="wc_warm_window_reflection_3" type="Sprite2D" parent="Ground"]
+position = Vector2(1538, 240)
+texture = ExtResource("wc_2")
 centered = false
+hframes = 24
+script = ExtResource("strip")
+fps = 10.0
 
-[node name="road_tile_128x4813" type="Sprite2D" parent="Ground"]
-position = Vector2(384, 230)
-texture = ExtResource("7")
+[node name="wc_warm_window_reflection_4" type="Sprite2D" parent="Ground"]
+position = Vector2(1868, 242)
+texture = ExtResource("wc_2")
 centered = false
+hframes = 24
+script = ExtResource("strip")
+fps = 10.0
 
-[node name="sidewalk_tile_128x3214" type="Sprite2D" parent="Ground"]
-position = Vector2(384, 200)
-texture = ExtResource("8")
-centered = false
-
-[node name="road_tile_128x4815" type="Sprite2D" parent="Ground"]
-position = Vector2(512, 230)
-texture = ExtResource("7")
-centered = false
-
-[node name="sidewalk_tile_128x3216" type="Sprite2D" parent="Ground"]
-position = Vector2(512, 200)
-texture = ExtResource("8")
-centered = false
-
-[node name="road_tile_128x4817" type="Sprite2D" parent="Ground"]
-position = Vector2(640, 230)
-texture = ExtResource("7")
-centered = false
-
-[node name="sidewalk_tile_128x3218" type="Sprite2D" parent="Ground"]
-position = Vector2(640, 200)
-texture = ExtResource("8")
-centered = false
-
-[node name="road_tile_128x4819" type="Sprite2D" parent="Ground"]
-position = Vector2(768, 230)
-texture = ExtResource("7")
-centered = false
-
-[node name="sidewalk_tile_128x3220" type="Sprite2D" parent="Ground"]
-position = Vector2(768, 200)
-texture = ExtResource("8")
-centered = false
-
-[node name="road_tile_128x4821" type="Sprite2D" parent="Ground"]
-position = Vector2(896, 230)
-texture = ExtResource("7")
-centered = false
-
-[node name="sidewalk_tile_128x3222" type="Sprite2D" parent="Ground"]
-position = Vector2(896, 200)
-texture = ExtResource("8")
-centered = false
-
-[node name="road_tile_128x4823" type="Sprite2D" parent="Ground"]
-position = Vector2(1024, 230)
-texture = ExtResource("7")
-centered = false
-
-[node name="sidewalk_tile_128x3224" type="Sprite2D" parent="Ground"]
-position = Vector2(1024, 200)
-texture = ExtResource("8")
-centered = false
-
-[node name="road_tile_128x4825" type="Sprite2D" parent="Ground"]
-position = Vector2(1152, 230)
-texture = ExtResource("7")
-centered = false
-
-[node name="sidewalk_tile_128x3226" type="Sprite2D" parent="Ground"]
-position = Vector2(1152, 200)
-texture = ExtResource("8")
-centered = false
-
-[node name="road_tile_128x4827" type="Sprite2D" parent="Ground"]
-position = Vector2(1280, 230)
-texture = ExtResource("7")
-centered = false
-
-[node name="sidewalk_tile_128x3228" type="Sprite2D" parent="Ground"]
-position = Vector2(1280, 200)
-texture = ExtResource("8")
-centered = false
-
-[node name="road_tile_128x4829" type="Sprite2D" parent="Ground"]
-position = Vector2(1408, 230)
-texture = ExtResource("7")
-centered = false
-
-[node name="sidewalk_tile_128x3230" type="Sprite2D" parent="Ground"]
-position = Vector2(1408, 200)
-texture = ExtResource("8")
-centered = false
-
-[node name="road_tile_128x4831" type="Sprite2D" parent="Ground"]
-position = Vector2(1536, 230)
-texture = ExtResource("7")
-centered = false
-
-[node name="sidewalk_tile_128x3232" type="Sprite2D" parent="Ground"]
-position = Vector2(1536, 200)
-texture = ExtResource("8")
-centered = false
-
-[node name="road_tile_128x4833" type="Sprite2D" parent="Ground"]
-position = Vector2(1664, 230)
-texture = ExtResource("7")
-centered = false
-
-[node name="sidewalk_tile_128x3234" type="Sprite2D" parent="Ground"]
-position = Vector2(1664, 200)
-texture = ExtResource("8")
-centered = false
-
-[node name="road_tile_128x4835" type="Sprite2D" parent="Ground"]
-position = Vector2(1792, 230)
-texture = ExtResource("7")
-centered = false
-
-[node name="sidewalk_tile_128x3236" type="Sprite2D" parent="Ground"]
-position = Vector2(1792, 200)
-texture = ExtResource("8")
-centered = false
-
-[node name="road_tile_128x4837" type="Sprite2D" parent="Ground"]
-position = Vector2(1920, 230)
-texture = ExtResource("7")
-centered = false
-
-[node name="sidewalk_tile_128x3238" type="Sprite2D" parent="Ground"]
-position = Vector2(1920, 200)
-texture = ExtResource("8")
-centered = false
-
-[node name="road_tile_128x4839" type="Sprite2D" parent="Ground"]
-position = Vector2(2048, 230)
-texture = ExtResource("7")
-centered = false
-
-[node name="sidewalk_tile_128x3240" type="Sprite2D" parent="Ground"]
-position = Vector2(2048, 200)
-texture = ExtResource("8")
-centered = false
-
-[node name="road_tile_128x4841" type="Sprite2D" parent="Ground"]
-position = Vector2(2176, 230)
-texture = ExtResource("7")
-centered = false
-
-[node name="sidewalk_tile_128x3242" type="Sprite2D" parent="Ground"]
-position = Vector2(2176, 200)
-texture = ExtResource("8")
-centered = false
-
-[node name="road_e2304" type="Sprite2D" parent="Ground"]
-position = Vector2(2304, 230)
-texture = ExtResource("7")
-centered = false
-
-[node name="sidewalk_e2304" type="Sprite2D" parent="Ground"]
-position = Vector2(2304, 200)
-texture = ExtResource("8")
-centered = false
-
-[node name="road_e2432" type="Sprite2D" parent="Ground"]
-position = Vector2(2432, 230)
-texture = ExtResource("7")
-centered = false
-
-[node name="sidewalk_e2432" type="Sprite2D" parent="Ground"]
-position = Vector2(2432, 200)
-texture = ExtResource("8")
-centered = false
-
-[node name="road_e2560" type="Sprite2D" parent="Ground"]
-position = Vector2(2560, 230)
-texture = ExtResource("7")
-centered = false
-
-[node name="sidewalk_e2560" type="Sprite2D" parent="Ground"]
-position = Vector2(2560, 200)
-texture = ExtResource("8")
-centered = false
-
-[node name="road_e2688" type="Sprite2D" parent="Ground"]
-position = Vector2(2688, 230)
-texture = ExtResource("7")
-centered = false
-
-[node name="sidewalk_e2688" type="Sprite2D" parent="Ground"]
-position = Vector2(2688, 200)
-texture = ExtResource("8")
-centered = false
-
-[node name="road_e2816" type="Sprite2D" parent="Ground"]
-position = Vector2(2816, 230)
-texture = ExtResource("7")
-centered = false
-
-[node name="sidewalk_e2816" type="Sprite2D" parent="Ground"]
-position = Vector2(2816, 200)
-texture = ExtResource("8")
-centered = false
-
-[node name="CrossRoad" type="Sprite2D" parent="Ground"]
-editor_description = "Generated by tools/gen_crossroad_art.py; its top-left must stay at the script's ORIGIN_X, HORIZON."
-position = Vector2(1840, 150)
-texture = ExtResource("cross_road")
+[node name="wc_back_row" type="Sprite2D" parent="Ground"]
+position = Vector2(-234, -148)
+texture = ExtResource("wc_3")
 centered = false
 
 [node name="Grate" type="Sprite2D" parent="Ground"]
 material = SubResource("grate_mat")
-position = Vector2(2240, 226)
-scale = Vector2(0.5, 0.5)
+position = Vector2(2156.0, 243.0)
+scale = Vector2(1, 1)
 texture = ExtResource("grate")
 
 [node name="GlowPrints" type="Sprite2D" parent="Ground"]
 visible = false
-position = Vector2(2040, 218)
+position = Vector2(1890, 218)
 texture = ExtResource("prints")
 scale = Vector2(0.75, 0.5)
 
-[node name="Park" parent="." instance=ExtResource("park")]
+[node name="Bus" type="Sprite2D" parent="."]
+visible = false
+texture = ExtResource("wc_48")
+centered = false
+offset = Vector2(-32, -70)
+region_enabled = true
+region_rect = Rect2(0, 0, 64, 72)
+
+[node name="LampL" type="Sprite2D" parent="Bus"]
+material = SubResource("add")
+position = Vector2(-19, -20)
+texture = SubResource("glow")
+
+[node name="LampR" type="Sprite2D" parent="Bus"]
+material = SubResource("add")
+position = Vector2(18, -20)
+texture = SubResource("glow")
 
 [node name="Buildings" type="Node2D" parent="."]
 
@@ -875,236 +854,631 @@ visible = false
 texture = ExtResource("settings_carving_hover")
 centered = false
 
-[node name="house_wooden44" type="Sprite2D" parent="Buildings"]
-position = Vector2(220.0, 95.0)
-texture = ExtResource("10")
+[node name="wc_alley" type="Sprite2D" parent="Buildings"]
+position = Vector2(993, 68)
+texture = ExtResource("wc_4")
 centered = false
-scale = Vector2(1.0, 1.0)
 
-[node name="bakery45" type="Sprite2D" parent="Buildings"]
-position = Vector2(335, 58.0)
-texture = ExtResource("11")
-centered = false
-scale = Vector2(1.0, 1.0)
-
-[node name="house_brick46" type="Sprite2D" parent="Buildings"]
-position = Vector2(446, 42.0)
-texture = ExtResource("12")
-centered = false
-scale = Vector2(1.0, 1.0)
-
-[node name="bookshop47" type="Sprite2D" parent="Buildings"]
-position = Vector2(550, 44.0)
-texture = ExtResource("13")
-centered = false
-scale = Vector2(1.0, 1.0)
-
-[node name="cafe48" type="Sprite2D" parent="Buildings"]
-position = Vector2(650, 45.0)
-texture = ExtResource("14")
-centered = false
-scale = Vector2(1.0, 1.0)
-
-[node name="house_cream49" type="Sprite2D" parent="Buildings"]
-position = Vector2(769, 26.0)
-texture = ExtResource("15")
-centered = false
-scale = Vector2(1.0, 1.0)
-
-[node name="grocery50" type="Sprite2D" parent="Buildings"]
-position = Vector2(886, 67.0)
-texture = ExtResource("16")
-centered = false
-scale = Vector2(1.0, 1.0)
-
-[node name="apartment_fire_escape51" type="Sprite2D" parent="Buildings"]
-position = Vector2(1004, 10.0)
-texture = ExtResource("17")
-centered = false
-scale = Vector2(1.0, 1.0)
-
-[node name="town_hall52" type="Sprite2D" parent="Buildings"]
-position = Vector2(1141, 5.0)
+[node name="wc_town_hall" type="Sprite2D" parent="Buildings"]
+position = Vector2(2605, -1)
 texture = ExtResource("18")
 centered = false
-scale = Vector2(1.0, 1.0)
 
-[node name="pizza53" type="Sprite2D" parent="Buildings"]
-position = Vector2(1308, 56.0)
-texture = ExtResource("19")
-centered = false
-scale = Vector2(1.0, 1.0)
-
-[node name="house_bluegray54" type="Sprite2D" parent="Buildings"]
-position = Vector2(1417, 37.0)
-texture = ExtResource("20")
-centered = false
-scale = Vector2(1.0, 1.0)
-
-[node name="flowershop55" type="Sprite2D" parent="Buildings"]
-position = Vector2(1514, 64.0)
-texture = ExtResource("21")
-centered = false
-scale = Vector2(1.0, 1.0)
-
-[node name="cornershop56" type="Sprite2D" parent="Buildings"]
-position = Vector2(1618, 71.0)
-texture = ExtResource("22")
-centered = false
-scale = Vector2(1.0, 1.0)
-
-[node name="house_narrow_burgundy57" type="Sprite2D" parent="Buildings"]
-position = Vector2(1829, 39.0)
-texture = ExtResource("23")
-centered = false
-scale = Vector2(1.0, 1.0)
-
-[node name="alley_wall58" type="Sprite2D" parent="Buildings"]
-position = Vector2(1717, 29.0)
-texture = ExtResource("24")
-centered = false
-scale = Vector2(1.0, 1.0)
-
-[node name="cornershop_e" type="Sprite2D" parent="Buildings"]
-position = Vector2(2216, 71)
-texture = ExtResource("22")
+[node name="wc_apartment" type="Sprite2D" parent="Buildings"]
+position = Vector2(3107, 4)
+texture = ExtResource("17")
 centered = false
 
-[node name="bakery_e" type="Sprite2D" parent="Buildings"]
-position = Vector2(2316, 58)
-texture = ExtResource("11")
-centered = false
-
-[node name="house_brick_e" type="Sprite2D" parent="Buildings"]
-position = Vector2(2428, 42)
-texture = ExtResource("12")
-centered = false
-
-[node name="bookshop_e" type="Sprite2D" parent="Buildings"]
-position = Vector2(2533, 44)
-texture = ExtResource("13")
-centered = false
-
-[node name="house_cream_e" type="Sprite2D" parent="Buildings"]
-position = Vector2(2634, 26)
+[node name="wc_house_cream" type="Sprite2D" parent="Buildings"]
+position = Vector2(618, 20)
 texture = ExtResource("15")
 centered = false
 
-[node name="Props" type="Node2D" parent="."]
-
-[node name="bench_snow60" type="Sprite2D" parent="Props"]
-position = Vector2(176.0, 181.0)
-texture = ExtResource("26")
+[node name="wc_house_blue" type="Sprite2D" parent="Buildings"]
+position = Vector2(2025, 20)
+texture = ExtResource("wc_5")
 centered = false
-scale = Vector2(0.5, 0.5)
 
-[node name="snow_mound_sprig61" type="Sprite2D" parent="Props"]
-position = Vector2(147.5, 182.0)
-texture = ExtResource("27")
+[node name="wc_house_bluegray" type="Sprite2D" parent="Buildings"]
+position = Vector2(727, 31)
+texture = ExtResource("20")
 centered = false
-scale = Vector2(0.5, 0.5)
 
-[node name="street_lamp62" type="Sprite2D" parent="Props"]
-position = Vector2(302.0, 150.0)
-texture = ExtResource("28")
+[node name="wc_house_rose" type="Sprite2D" parent="Buildings"]
+position = Vector2(2134, 31)
+texture = ExtResource("wc_6")
 centered = false
-scale = Vector2(1.0, 1.0)
 
-[node name="street_lamp63" type="Sprite2D" parent="Props"]
-position = Vector2(414, 150.0)
-texture = ExtResource("28")
+[node name="wc_house_narrow_burgundy" type="Sprite2D" parent="Buildings"]
+position = Vector2(929, 33)
+texture = ExtResource("23")
 centered = false
-scale = Vector2(1.0, 1.0)
 
-[node name="street_lamp64" type="Sprite2D" parent="Props"]
-position = Vector2(854, 150.0)
-texture = ExtResource("28")
+[node name="wc_house_brick" type="Sprite2D" parent="Buildings"]
+position = Vector2(523, 36)
+texture = ExtResource("12")
 centered = false
-scale = Vector2(1.0, 1.0)
 
-[node name="street_lamp65" type="Sprite2D" parent="Props"]
-position = Vector2(1098, 150.0)
-texture = ExtResource("28")
+[node name="wc_house_brick_end" type="Sprite2D" parent="Buildings"]
+position = Vector2(3210, 36)
+texture = ExtResource("12")
 centered = false
-scale = Vector2(1.0, 1.0)
 
-[node name="street_lamp66" type="Sprite2D" parent="Props"]
-position = Vector2(1482, 150.0)
-texture = ExtResource("28")
+[node name="wc_bookshop" type="Sprite2D" parent="Buildings"]
+position = Vector2(1692, 38)
+texture = ExtResource("13")
 centered = false
-scale = Vector2(1.0, 1.0)
 
-[node name="street_lamp67" type="Sprite2D" parent="Props"]
-position = Vector2(1830, 150.0)
-texture = ExtResource("28")
+[node name="wc_cafe" type="Sprite2D" parent="Buildings"]
+position = Vector2(1087, 39)
+texture = ExtResource("14")
 centered = false
-scale = Vector2(1.0, 1.0)
 
-[node name="post_box68" type="Sprite2D" parent="Props"]
-position = Vector2(510, 182.0)
-texture = ExtResource("29")
+[node name="wc_pizza" type="Sprite2D" parent="Buildings"]
+position = Vector2(1282, 50)
+texture = ExtResource("19")
 centered = false
-scale = Vector2(0.5, 0.5)
 
-[node name="bicycle_forgotten69" type="Sprite2D" parent="Props"]
-position = Vector2(742, 181.0)
-texture = ExtResource("30")
+[node name="wc_bakery" type="Sprite2D" parent="Buildings"]
+position = Vector2(1181, 52)
+texture = ExtResource("11")
 centered = false
-scale = Vector2(0.5, 0.5)
 
-[node name="cafe_table_chairs70" type="Sprite2D" parent="Props"]
-position = Vector2(1330, 182.0)
-texture = ExtResource("31")
+[node name="wc_flowershop" type="Sprite2D" parent="Buildings"]
+position = Vector2(1600, 58)
+texture = ExtResource("21")
 centered = false
-scale = Vector2(0.5, 0.5)
 
-[node name="pine_small71" type="Sprite2D" parent="Props"]
-position = Vector2(1264, 153.0)
-texture = ExtResource("32")
+[node name="wc_grocery" type="Sprite2D" parent="Buildings"]
+position = Vector2(1496, 61)
+texture = ExtResource("16")
 centered = false
-scale = Vector2(1.0, 1.0)
 
-[node name="crates_stack72" type="Sprite2D" parent="Props"]
-position = Vector2(1582.5, 181.5)
-texture = ExtResource("33")
+[node name="wc_cornershop" type="Sprite2D" parent="Buildings"]
+position = Vector2(1824, 65)
+texture = ExtResource("22")
 centered = false
-scale = Vector2(0.5, 0.5)
 
-[node name="trash_can73" type="Sprite2D" parent="Props"]
-position = Vector2(1790, 182.0)
-texture = ExtResource("34")
+[node name="wc_cottage" type="Sprite2D" parent="Buildings"]
+position = Vector2(345, 89)
+texture = ExtResource("10")
 centered = false
-scale = Vector2(0.5, 0.5)
 
-[node name="curb_drain74" type="Sprite2D" parent="Props"]
-position = Vector2(1412, 221)
-texture = ExtResource("35")
-centered = false
-scale = Vector2(0.5, 0.5)
-
-[node name="sewer_steam_32f75" type="Sprite2D" parent="Props"]
-position = Vector2(1408, 201)
-texture = ExtResource("36")
+[node name="wc_chimney_smoke_1" type="Sprite2D" parent="Buildings"]
+position = Vector2(3181, -65)
+texture = ExtResource("wc_7")
 centered = false
 hframes = 32
 script = ExtResource("strip")
 fps = 10.0
-modulate = Color(1, 1, 1, 0.6)
-scale = Vector2(0.5, 0.5)
+
+[node name="wc_chimney_smoke_2" type="Sprite2D" parent="Buildings"]
+position = Vector2(621, -56)
+texture = ExtResource("wc_7")
+centered = false
+hframes = 32
+script = ExtResource("strip")
+fps = 10.0
+
+[node name="wc_chimney_smoke_3" type="Sprite2D" parent="Buildings"]
+position = Vector2(695, -56)
+texture = ExtResource("wc_7")
+centered = false
+hframes = 32
+script = ExtResource("strip")
+fps = 10.0
+
+[node name="wc_chimney_smoke_4" type="Sprite2D" parent="Buildings"]
+position = Vector2(2028, -56)
+texture = ExtResource("wc_7")
+centered = false
+hframes = 32
+script = ExtResource("strip")
+fps = 10.0
+
+[node name="wc_chimney_smoke_5" type="Sprite2D" parent="Buildings"]
+position = Vector2(2102, -56)
+texture = ExtResource("wc_7")
+centered = false
+hframes = 32
+script = ExtResource("strip")
+fps = 10.0
+
+[node name="wc_chimney_smoke_6" type="Sprite2D" parent="Buildings"]
+position = Vector2(731, -37)
+texture = ExtResource("wc_7")
+centered = false
+hframes = 32
+script = ExtResource("strip")
+fps = 10.0
+
+[node name="wc_chimney_smoke_7" type="Sprite2D" parent="Buildings"]
+position = Vector2(2138, -37)
+texture = ExtResource("wc_7")
+centered = false
+hframes = 32
+script = ExtResource("strip")
+fps = 10.0
+
+[node name="wc_chimney_smoke_8" type="Sprite2D" parent="Buildings"]
+position = Vector2(586, -40)
+texture = ExtResource("wc_7")
+centered = false
+hframes = 32
+script = ExtResource("strip")
+fps = 10.0
+
+[node name="wc_chimney_smoke_9" type="Sprite2D" parent="Buildings"]
+position = Vector2(3273, -40)
+texture = ExtResource("wc_7")
+centered = false
+hframes = 32
+script = ExtResource("strip")
+fps = 10.0
+
+[node name="wc_chimney_smoke_10" type="Sprite2D" parent="Buildings"]
+position = Vector2(1747, -36)
+texture = ExtResource("wc_7")
+centered = false
+hframes = 32
+script = ExtResource("strip")
+fps = 10.0
+
+[node name="wc_chimney_smoke_11" type="Sprite2D" parent="Buildings"]
+position = Vector2(1166, -35)
+texture = ExtResource("wc_7")
+centered = false
+hframes = 32
+script = ExtResource("strip")
+fps = 10.0
+
+[node name="wc_chimney_smoke_12" type="Sprite2D" parent="Buildings"]
+position = Vector2(1362, -26)
+texture = ExtResource("wc_7")
+centered = false
+hframes = 32
+script = ExtResource("strip")
+fps = 10.0
+
+[node name="wc_chimney_smoke_13" type="Sprite2D" parent="Buildings"]
+position = Vector2(1253, -24)
+texture = ExtResource("wc_7")
+centered = false
+hframes = 32
+script = ExtResource("strip")
+fps = 10.0
+
+[node name="wc_chimney_smoke_14" type="Sprite2D" parent="Buildings"]
+position = Vector2(1668, -19)
+texture = ExtResource("wc_7")
+centered = false
+hframes = 32
+script = ExtResource("strip")
+fps = 10.0
+
+[node name="wc_chimney_smoke_15" type="Sprite2D" parent="Buildings"]
+position = Vector2(1575, -16)
+texture = ExtResource("wc_7")
+centered = false
+hframes = 32
+script = ExtResource("strip")
+fps = 10.0
+
+[node name="wc_chimney_smoke_16" type="Sprite2D" parent="Buildings"]
+position = Vector2(403, 12)
+texture = ExtResource("wc_7")
+centered = false
+hframes = 32
+script = ExtResource("strip")
+fps = 10.0
+
+[node name="wc_cafe_steam_1" type="Sprite2D" parent="Buildings"]
+position = Vector2(1140, 159)
+texture = ExtResource("wc_8")
+centered = false
+hframes = 24
+script = ExtResource("strip")
+fps = 10.0
+
+[node name="wc_sign_sway_1" type="Sprite2D" parent="Buildings"]
+position = Vector2(998, 98)
+texture = ExtResource("wc_9")
+centered = false
+hframes = 24
+script = ExtResource("strip")
+fps = 10.0
+
+[node name="wc_awning_sway_1" type="Sprite2D" parent="Buildings"]
+position = Vector2(1499, 131)
+texture = ExtResource("wc_10")
+centered = false
+hframes = 24
+script = ExtResource("strip")
+fps = 10.0
+
+[node name="wc_curtains_sway_1" type="Sprite2D" parent="Buildings"]
+position = Vector2(739, 81)
+texture = ExtResource("wc_11")
+centered = false
+hframes = 24
+script = ExtResource("strip")
+fps = 8.0
+
+[node name="wc_bakery_vent_steam_1" type="Sprite2D" parent="Buildings"]
+position = Vector2(1187, 138)
+texture = ExtResource("wc_12")
+centered = false
+hframes = 24
+script = ExtResource("strip")
+fps = 10.0
+
+[node name="wc_icicle_drip_1" type="Sprite2D" parent="Buildings"]
+position = Vector2(537, 96)
+texture = ExtResource("wc_13")
+centered = false
+hframes = 24
+script = ExtResource("strip")
+fps = 12.0
+
+[node name="Props" type="Node2D" parent="."]
+
+[node name="wc_grass_tufts_1" type="Sprite2D" parent="Props"]
+position = Vector2(-174, 129)
+texture = ExtResource("wc_14")
+centered = false
+
+[node name="wc_grass_tufts_2" type="Sprite2D" parent="Props"]
+position = Vector2(34, 127)
+texture = ExtResource("wc_14")
+centered = false
+
+[node name="wc_snow_mound_sprig_1" type="Sprite2D" parent="Props"]
+position = Vector2(-227, 140)
+texture = ExtResource("27")
+centered = false
+
+[node name="wc_pine_small_1" type="Sprite2D" parent="Props"]
+position = Vector2(2, 128)
+texture = ExtResource("32")
+centered = false
+
+[node name="wc_bird_feeder_1" type="Sprite2D" parent="Props"]
+position = Vector2(102, 164)
+texture = ExtResource("wc_15")
+centered = false
+
+[node name="wc_bench_snow_1" type="Sprite2D" parent="Props"]
+position = Vector2(143, 155)
+texture = ExtResource("wc_16")
+centered = false
+
+[node name="wc_berry_bush_1" type="Sprite2D" parent="Props"]
+position = Vector2(286, 146)
+texture = ExtResource("wc_17")
+centered = false
+
+[node name="wc_picket_fence_1" type="Sprite2D" parent="Props"]
+position = Vector2(232, 159)
+texture = ExtResource("wc_18")
+centered = false
+
+[node name="wc_picket_fence_2" type="Sprite2D" parent="Props"]
+position = Vector2(293, 159)
+texture = ExtResource("wc_18")
+centered = false
+
+[node name="wc_firewood_pile_1" type="Sprite2D" parent="Props"]
+position = Vector2(424, 145)
+texture = ExtResource("wc_19")
+centered = false
+
+[node name="wc_birch_bare_1" type="Sprite2D" parent="Props"]
+position = Vector2(463, 144)
+texture = ExtResource("wc_20")
+centered = false
+
+[node name="wc_snowman_1" type="Sprite2D" parent="Props"]
+position = Vector2(460, 189)
+texture = ExtResource("wc_21")
+centered = false
+
+[node name="wc_sled_1" type="Sprite2D" parent="Props"]
+position = Vector2(483, 191)
+texture = ExtResource("wc_22")
+centered = false
+
+[node name="wc_shovel_broom_1" type="Sprite2D" parent="Props"]
+position = Vector2(501, 142)
+texture = ExtResource("wc_23")
+centered = false
+
+[node name="wc_rosebush_burlap_1" type="Sprite2D" parent="Props"]
+position = Vector2(670, 145)
+texture = ExtResource("wc_24")
+centered = false
+
+[node name="wc_trash_can_1" type="Sprite2D" parent="Props"]
+position = Vector2(775, 147)
+texture = ExtResource("34")
+centered = false
+
+[node name="wc_birch_bare_2" type="Sprite2D" parent="Props"]
+position = Vector2(881, 144)
+texture = ExtResource("wc_20")
+centered = false
+
+[node name="wc_berry_bush_2" type="Sprite2D" parent="Props"]
+position = Vector2(841, 146)
+texture = ExtResource("wc_17")
+centered = false
+
+[node name="wc_bench_snow_2" type="Sprite2D" parent="Props"]
+position = Vector2(847, 155)
+texture = ExtResource("wc_16")
+centered = false
+
+[node name="wc_hedge_snow_1" type="Sprite2D" parent="Props"]
+position = Vector2(801, 159)
+texture = ExtResource("wc_25")
+centered = false
+
+[node name="wc_pigeon_1" type="Sprite2D" parent="Props"]
+position = Vector2(905, 191)
+texture = ExtResource("wc_26")
+centered = false
+
+[node name="wc_cardboard_boxes_1" type="Sprite2D" parent="Props"]
+position = Vector2(977, 145)
+texture = ExtResource("wc_27")
+centered = false
+
+[node name="wc_cafe_table_chairs_1" type="Sprite2D" parent="Props"]
+position = Vector2(1122, 157)
+texture = ExtResource("31")
+centered = false
+
+[node name="wc_newspaper_box_1" type="Sprite2D" parent="Props"]
+position = Vector2(1263, 146)
+texture = ExtResource("wc_28")
+centered = false
+
+[node name="wc_bicycle_forgotten_1" type="Sprite2D" parent="Props"]
+position = Vector2(1339, 145)
+texture = ExtResource("30")
+centered = false
+
+[node name="wc_bike_rack_1" type="Sprite2D" parent="Props"]
+position = Vector2(1388, 146)
+texture = ExtResource("wc_30")
+centered = false
+
+[node name="wc_newspaper_snow_1" type="Sprite2D" parent="Props"]
+position = Vector2(1389, 193)
+texture = ExtResource("wc_32")
+centered = false
+
+[node name="wc_flower_pots_1" type="Sprite2D" parent="Props"]
+position = Vector2(1647, 143)
+texture = ExtResource("wc_34")
+centered = false
+
+[node name="wc_planter_evergreen_1" type="Sprite2D" parent="Props"]
+position = Vector2(1739, 146)
+texture = ExtResource("wc_35")
+centered = false
+
+[node name="wc_bench_snow_3" type="Sprite2D" parent="Props"]
+position = Vector2(1693, 155)
+texture = ExtResource("wc_16")
+centered = false
+
+[node name="wc_trash_can_2" type="Sprite2D" parent="Props"]
+position = Vector2(1768, 147)
+texture = ExtResource("34")
+centered = false
+
+[node name="wc_milk_crate_1" type="Sprite2D" parent="Props"]
+position = Vector2(1800, 176)
+texture = ExtResource("wc_36")
+centered = false
+
+[node name="wc_post_box_1" type="Sprite2D" parent="Props"]
+position = Vector2(2009, 147)
+texture = ExtResource("29")
+centered = false
+
+[node name="wc_hedge_snow_2" type="Sprite2D" parent="Props"]
+position = Vector2(2216, 149)
+texture = ExtResource("wc_25")
+centered = false
+
+[node name="wc_fountain_frozen_1" type="Sprite2D" parent="Props"]
+position = Vector2(2383, 106)
+texture = ExtResource("wc_40")
+centered = false
+
+[node name="wc_bench_snow_4" type="Sprite2D" parent="Props"]
+position = Vector2(2504, 155)
+texture = ExtResource("wc_16")
+centered = false
+
+[node name="wc_bench_snow_5" type="Sprite2D" parent="Props"]
+position = Vector2(2812, 155)
+texture = ExtResource("wc_16")
+centered = false
+
+[node name="wc_top_hat_coins_1" type="Sprite2D" parent="Props"]
+position = Vector2(3015, 189)
+texture = ExtResource("wc_41")
+centered = false
+
+[node name="wc_hedge_snow_3" type="Sprite2D" parent="Props"]
+position = Vector2(3046, 149)
+texture = ExtResource("wc_25")
+centered = false
+
+[node name="wc_trash_can_3" type="Sprite2D" parent="Props"]
+position = Vector2(3100, 147)
+texture = ExtResource("34")
+centered = false
+
+[node name="wc_barrel_snow_1" type="Sprite2D" parent="Props"]
+position = Vector2(3285, 175)
+texture = ExtResource("wc_42")
+centered = false
+
+[node name="wc_pine_small_2" type="Sprite2D" parent="Props"]
+position = Vector2(3316, 147)
+texture = ExtResource("32")
+centered = false
+
+[node name="wc_fir_sway_1" type="Sprite2D" parent="Props"]
+position = Vector2(218, 137)
+texture = ExtResource("wc_44")
+centered = false
+hframes = 24
+script = ExtResource("strip")
+fps = 10.0
+
+[node name="wc_fir_sway_2" type="Sprite2D" parent="Props"]
+position = Vector2(805, 137)
+texture = ExtResource("wc_44")
+centered = false
+hframes = 24
+script = ExtResource("strip")
+fps = 10.0
+
+[node name="wc_fir_sway_3" type="Sprite2D" parent="Props"]
+position = Vector2(2538, 137)
+texture = ExtResource("wc_44")
+centered = false
+hframes = 24
+script = ExtResource("strip")
+fps = 10.0
+
+[node name="wc_fir_sway_4" type="Sprite2D" parent="Props"]
+position = Vector2(2750, 137)
+texture = ExtResource("wc_44")
+centered = false
+hframes = 24
+script = ExtResource("strip")
+fps = 10.0
+
+[node name="wc_street_lamp_1" type="Sprite2D" parent="Props"]
+position = Vector2(186, 169)
+texture = ExtResource("28")
+centered = false
+
+[node name="wc_street_lamp_2" type="Sprite2D" parent="Props"]
+position = Vector2(593, 169)
+texture = ExtResource("28")
+centered = false
+
+[node name="wc_street_lamp_3" type="Sprite2D" parent="Props"]
+position = Vector2(911, 169)
+texture = ExtResource("28")
+centered = false
+
+[node name="wc_street_lamp_4" type="Sprite2D" parent="Props"]
+position = Vector2(1175, 169)
+texture = ExtResource("28")
+centered = false
+
+[node name="wc_street_lamp_5" type="Sprite2D" parent="Props"]
+position = Vector2(1569, 169)
+texture = ExtResource("28")
+centered = false
+
+[node name="wc_street_lamp_6" type="Sprite2D" parent="Props"]
+position = Vector2(2216, 169)
+texture = ExtResource("28")
+centered = false
+
+[node name="wc_street_lamp_7" type="Sprite2D" parent="Props"]
+position = Vector2(2564, 169)
+texture = ExtResource("28")
+centered = false
+
+[node name="wc_street_lamp_8" type="Sprite2D" parent="Props"]
+position = Vector2(2724, 169)
+texture = ExtResource("28")
+centered = false
+
+[node name="wc_street_lamp_9" type="Sprite2D" parent="Props"]
+position = Vector2(3143, 169)
+texture = ExtResource("28")
+centered = false
+
+[node name="wc_fire_hydrant_1" type="Sprite2D" parent="Props"]
+position = Vector2(1320, 200)
+texture = ExtResource("wc_29")
+centered = false
+
+[node name="wc_sidewalk_tree_grate_1" type="Sprite2D" parent="Props"]
+position = Vector2(1431, 168)
+texture = ExtResource("wc_31")
+centered = false
+
+[node name="wc_snowbank_small_1" type="Sprite2D" parent="Props"]
+position = Vector2(1475, 204)
+texture = ExtResource("wc_33")
+centered = false
+
+[node name="wc_traffic_light_1" type="Sprite2D" parent="Props"]
+position = Vector2(1996, 166)
+texture = ExtResource("traffic")
+centered = false
+flip_h = true
+
+[node name="wc_crossing_sign_1" type="Sprite2D" parent="Props"]
+position = Vector2(2012, 168)
+texture = ExtResource("crossing")
+centered = false
+
+[node name="wc_utility_pole_1" type="Sprite2D" parent="Props"]
+position = Vector2(1990, 104)
+texture = ExtResource("wc_37")
+centered = false
+
+[node name="wc_utility_pole_2" type="Sprite2D" parent="Props"]
+position = Vector2(2149, 104)
+texture = ExtResource("wc_37")
+centered = false
+
+[node name="wc_bus_stop_sign_1" type="Sprite2D" parent="Props"]
+position = Vector2(2183, 168)
+texture = ExtResource("wc_38")
+centered = false
+
+[node name="wc_parking_meter_1" type="Sprite2D" parent="Props"]
+position = Vector2(2245, 199)
+texture = ExtResource("wc_39")
+centered = false
+
+[node name="wc_snowbank_large_1" type="Sprite2D" parent="Props"]
+position = Vector2(3300, 171)
+texture = ExtResource("wc_43")
+centered = false
+
+[node name="wc_bus_shelter_light_flicker_1" type="Sprite2D" parent="Props"]
+position = Vector2(2084, 114)
+texture = ExtResource("wc_45")
+centered = false
+hframes = 24
+script = ExtResource("strip")
+fps = 12.0
+
+[node name="wc_overhead_cables_sway_1" type="Sprite2D" parent="Props"]
+position = Vector2(2068, 110)
+texture = ExtResource("wc_46")
+centered = false
+hframes = 24
+script = ExtResource("strip")
+fps = 8.0
 
 [node name="traffic_light" type="Sprite2D" parent="Props"]
-position = Vector2(1870, 148)
+position = Vector2(1889, 166)
 texture = ExtResource("traffic")
-centered = false
-
-[node name="intersection_light" type="Sprite2D" parent="Props"]
-position = Vector2(1228, 148)
-texture = ExtResource("traffic")
-centered = false
-
-[node name="intersection_sign" type="Sprite2D" parent="Props"]
-position = Vector2(1130, 148)
-texture = ExtResource("crossing")
 centered = false
 
 [node name="Red" type="Sprite2D" parent="Props/traffic_light"]
@@ -1131,36 +1505,17 @@ position = Vector2(26, 27)
 scale = Vector2(0.3, 0.3)
 texture = SubResource("glow")
 
-[node name="far_light" type="Sprite2D" parent="Props"]
-position = Vector2(2226, 148)
-texture = ExtResource("traffic")
-centered = false
-
-[node name="far_sign" type="Sprite2D" parent="Props"]
-position = Vector2(2290, 148)
-texture = ExtResource("crossing")
-centered = false
-
-[node name="street_lamp_e2390" type="Sprite2D" parent="Props"]
-position = Vector2(2390, 150)
-texture = ExtResource("28")
-centered = false
-
-[node name="street_lamp_e2660" type="Sprite2D" parent="Props"]
-position = Vector2(2660, 150)
-texture = ExtResource("28")
-centered = false
-
 [node name="Dog" type="AnimatedSprite2D" parent="Props"]
-position = Vector2(1560, 212)
-scale = Vector2(0.75, 0.75)
+position = Vector2(938, 210)
+scale = Vector2(0.5, 0.5)
 
 [node name="BalloonCart" type="Sprite2D" parent="Props"]
 material = SubResource("cart_mat")
-position = Vector2(1648, 168)
-scale = Vector2(0.5, 0.5)
-texture = ExtResource("cart")
+position = Vector2(1026, 160)
+scale = Vector2(1, 1)
+texture = ExtResource("wc_55")
 centered = false
+hframes = 4
 
 [node name="Balloon" type="Sprite2D" parent="Props"]
 visible = false
@@ -1171,15 +1526,15 @@ texture = ExtResource("balloon")
 [node name="Sewer" type="Node2D" parent="."]
 
 [node name="Dark" type="ColorRect" parent="Sewer"]
-offset_left = 1700.0
-offset_top = 276.0
-offset_right = 2800.0
+offset_left = 1616.0
+offset_top = 284.0
+offset_right = 2716.0
 offset_bottom = 560.0
 color = Color(0.03, 0.03, 0.05, 1)
 
 [node name="Ledge" type="Sprite2D" parent="Sewer"]
 modulate = Color(0, 0, 0, 1)
-position = Vector2(2160, 478)
+position = Vector2(2076.0, 478)
 texture = ExtResource("ledge")
 centered = false
 
@@ -1187,26 +1542,8 @@ centered = false
 modulate = Color(1, 1, 1, 0)
 material = SubResource("add")
 color = Color(1, 0.92, 0.75, 1)
-polygon = PackedVector2Array(2235, 278, 2245, 278, 2276, 490, 2204, 490)
+polygon = PackedVector2Array(2151.0, 284, 2161.0, 284, 2192.0, 490, 2120.0, 490)
 vertex_colors = PackedColorArray(1, 0.92, 0.75, 0.55, 1, 0.92, 0.75, 0.55, 1, 0.92, 0.75, 0.08, 1, 0.92, 0.75, 0.08)
-
-[node name="Bus" type="Sprite2D" parent="."]
-visible = false
-texture = ExtResource("bus_front")
-centered = false
-offset = Vector2(-32, -70)
-region_enabled = true
-region_rect = Rect2(0, 0, 64, 72)
-
-[node name="LampL" type="Sprite2D" parent="Bus"]
-material = SubResource("add")
-position = Vector2(-19, -20)
-texture = SubResource("glow")
-
-[node name="LampR" type="Sprite2D" parent="Bus"]
-material = SubResource("add")
-position = Vector2(18, -20)
-texture = SubResource("glow")
 
 [node name="PaintSplatter" type="Sprite2D" parent="."]
 visible = false
@@ -1223,9 +1560,10 @@ texture = ExtResource("paint")
 visible = false
 z_index = 1
 material = SubResource("outline_mat")
-position = Vector2(800, 216)
-scale = Vector2(0.5, 0.5)
+position = Vector2(800, 213.2)
+scale = Vector2(0.4, 0.4)
 texture = ExtResource("cat")
+hframes = 8
 
 [node name="Biker" type="AnimatedSprite2D" parent="."]
 material = SubResource("bag_mat")
@@ -1312,11 +1650,16 @@ visible = false
 centered = false
 offset = Vector2(-12, -21)
 
+[node name="wc_foreground" type="Sprite2D" parent="."]
+position = Vector2(-234, -148)
+texture = ExtResource("wc_47")
+centered = false
+
 [node name="Camera" type="Camera2D" parent="."]
 position = Vector2(240, 135)
-limit_left = -320
+limit_left = -234
 limit_top = 0
-limit_right = 2760
+limit_right = 3366
 limit_bottom = 270
 position_smoothing_enabled = true
 position_smoothing_speed = 4.0

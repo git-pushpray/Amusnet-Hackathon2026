@@ -11,7 +11,8 @@ const ACTOR_LAYER := 1 << 1          # characters: rim light from every light
 const HEADLIGHT_LAYER := 1 << 2      # every actor but the bus, so it is not lit by its own lamps
 const AMBIENT := Color(0.58, 0.56, 0.72)  # dusk: everything that is not a light source
 const LAMP_ART := ["street_lamp.png"]
-const TOWN_ART := ["L3b_distant_town_dusk.png", "L4_midground_dusk.png"]  # background houses
+const TOWN_ART := ["L3b_distant_town_dusk.png", "L4_midground_dusk.png",
+	"06_distant_town.png", "07_midground.png"]  # background houses
 const PANE := Color8(191, 168, 142)  # the midground's dull window panes, lit up at dusk
 const PANE_GLOW := Color8(255, 212, 140)
 const HALO := Color(1.0, 0.75, 0.45, 0.35)  # very subtle window glow
@@ -30,7 +31,10 @@ const SEWER_SHADE := Color(0.5, 0.5, 0.6)
 const HEADLIGHT := Color(0.85, 0.9, 1.0)
 const BEAM := Color("#ffe2b0")
 const PAINT := Color(0.75, 0.45, 1.0)
-const SEWER_TOP := Vector2(2240, 282)  # where the beam comes through the grate
+const BACK_ROW_ART := ["08_back_row_street.png"]  # the winter map's row of houses behind the street
+const GLOWING_FX := ["warm_window_reflection_24f.png"]  # lit windows reflected on the snow
+const FLICKER_ART := preload("res://assets/consequences/lamp_flicker.png")
+const FLICKER_LEVEL := [1.0, 0.5, 0.0, 1.0]
 
 var street: Node2D
 var lamps := {}       # lamp sprite -> [rim light, pool light]
@@ -42,6 +46,7 @@ var glow_add := CanvasItemMaterial.new()  # unshaded and added on top, for the w
 var dusk := CanvasModulate.new()
 var rings := _rings()
 var soft := _soft()
+var fairy_bulbs: Texture2D
 var sewer_light: PointLight2D
 var paint_lights: Array[PointLight2D] = []
 var mood: StringName = &"ordinary"
@@ -60,22 +65,29 @@ func setup(owner_street: Node2D) -> void:
 	actors.append_array(street.npcs)
 	for actor in actors:
 		add_actor(actor)
-	var glass := {}  # lamp art -> [its lit glass, the glass centre]
+	var glass := {}  # lamp art -> [its lit glass, the glass centre, the flicker glass]
 	for node in street.find_children("*", "Sprite2D", true, false):
 		var art: String = node.texture.resource_path if node.texture else ""
 		if art.get_file() in LAMP_ART:  # street lamps on the street and in the park
 			if not art in glass:
 				glass[art] = _glass(node.texture)
+				glass[art].append(_flicker_glass(glass[art][0]))
 			var centre: Vector2 = glass[art][1]
 			lamps[node] = [_point(node, centre, LAMP_RADIUS, rings, ACTOR_LAYER),
 				_point(node, centre, POOL_RADIUS, soft, SCENERY_LAYER)]
 			_overlay(node, glass[art][0])
+			var flicker := _overlay(node, glass[art][2], "FlickerGlass")
+			flicker.hframes = FLICKER_LEVEL.size()
+			flicker.hide()
+			node.frame_changed.connect(_update_lamp.bind(node))
 	street.bus.light_mask &= ~HEADLIGHT_LAYER
 	for key in ["LampL", "LampR"]:
 		var lamp := _point(street.bus.get_node(key), Vector2.ZERO, 60.0, rings, HEADLIGHT_LAYER)
 		lamp.color = HEADLIGHT
 		lamp.energy = 1.0
-	sewer_light = _point(street, SEWER_TOP, 260.0, rings, ACTOR_LAYER)
+	var sewer_beam := street.get_node("Sewer/Beam") as Polygon2D
+	var beam_top := (sewer_beam.polygon[0] + sewer_beam.polygon[1]) * 0.5
+	sewer_light = _point(street, street.to_local(sewer_beam.to_global(beam_top)), 260.0, rings, ACTOR_LAYER)
 	sewer_light.color = BEAM
 	var splat: Vector2 = street.get_node("PaintSplatter").position + Vector2(0, -6)
 	paint_lights = [_point(street, splat, 70.0, rings, ACTOR_LAYER), _point(street, splat, 60.0, soft, SCENERY_LAYER)]
@@ -106,6 +118,17 @@ func keep_bright(node: CanvasItem) -> void:
 	node.material = bright
 	for child in node.find_children("*", "CanvasItem", true, false):
 		child.use_parent_material = true
+
+
+func keep_fx_bright(sprite: Sprite2D, sheet: String) -> void:
+	match sheet:
+		"spark_burst", "cable_spark_end", "glow_footprint", "glow_pawprints", "glow_art_splats", "glow_skid_marks":
+			keep_bright(sprite)
+		"fairy_lights_blink":
+			if not sprite.has_node("Bright"):
+				if fairy_bulbs == null:
+					fairy_bulbs = _glass(sprite.texture, true)[0]
+				_strip_overlay(sprite, fairy_bulbs)
 
 
 func set_mood(destiny: StringName) -> void:
@@ -152,21 +175,46 @@ func _dim_street() -> void:
 				sprite.light_mask = 0
 				if sprite is Sprite2D and sprite.texture and sprite.texture.resource_path.get_file() in TOWN_ART:
 					_halo(_overlay(sprite, _town_windows(sprite.texture)), TOWN_HALO)
+	for sprite in street.find_children("*", "Sprite2D", true, false):
+		var art: String = sprite.texture.resource_path.get_file() if sprite.texture else ""
+		if art in BACK_ROW_ART:
+			_halo(_overlay(sprite, _town_windows(sprite.texture)), HALO)
+		elif art in ["09_ground.png", "bus_shelter_light_flicker_24f.png"]:
+			# only the painted reflections and shelter glass are full bright
+			_strip_overlay(sprite, _glass(sprite.texture)[0])
+		elif art in GLOWING_FX:
+			keep_bright(sprite)
+		elif art.begins_with("13_foreground"):
+			sprite.light_mask = 0  # dark silhouettes in front of the camera; the lamp pools stay off them
 
 
 func _process(delta: float) -> void:
 	_clock += delta
 	for lamp: Sprite2D in lamps:
-		var on: bool = lamp.is_visible_in_tree() and lamp.modulate.v > 0.6  # the blackout dims lamps to 0.35
-		for glow: PointLight2D in lamps[lamp]:
-			glow.enabled = on
-		lamp.get_node("Bright").visible = on
-		if mood == &"apocalypse":
-			lamps[lamp][0].energy = MOODS[mood][1] * (0.85 + 0.15 * sin(_clock * 9.0 + lamp.position.x))
+		_update_lamp(lamp)
 	for building: Sprite2D in windows:
 		windows[building].visible = not building.texture.resource_path.ends_with("_unlit.png")
 	for glow in paint_lights:
 		glow.enabled = street.get_node("PaintSplatter").visible
+
+
+func _update_lamp(lamp: Sprite2D) -> void:
+	var flickering := lamp.texture == FLICKER_ART
+	var level: float = FLICKER_LEVEL[lamp.frame] if flickering else 1.0
+	if not lamp.is_visible_in_tree() or lamp.modulate.v < 0.6:
+		level = 0.0
+	var rim: PointLight2D = lamps[lamp][0]
+	var pool: PointLight2D = lamps[lamp][1]
+	rim.enabled = level > 0.0
+	pool.enabled = level > 0.0
+	var wobble := 0.85 + 0.15 * sin(_clock * 9.0 + lamp.position.x) if mood == &"apocalypse" else 1.0
+	rim.energy = MOODS[mood][1] * level * wobble
+	pool.energy = POOL_ENERGY * level
+	lamp.get_node("Bright").visible = not flickering and level > 0.0
+	var glass := lamp.get_node("FlickerGlass") as Sprite2D
+	glass.visible = flickering and level > 0.0
+	if flickering:
+		glass.frame = lamp.frame
 
 
 func _point(parent: Node, at: Vector2, radius: float, texture: Texture2D, layer: int) -> PointLight2D:
@@ -181,9 +229,9 @@ func _point(parent: Node, at: Vector2, radius: float, texture: Texture2D, layer:
 
 
 ## A full-bright copy of `texture` over `sprite`, for its light-giving pixels.
-func _overlay(sprite: Sprite2D, texture: Texture2D) -> Sprite2D:
+func _overlay(sprite: Sprite2D, texture: Texture2D, layer_name := "Bright") -> Sprite2D:
 	var layer := Sprite2D.new()
-	layer.name = "Bright"
+	layer.name = layer_name
 	layer.texture = texture
 	layer.centered = sprite.centered
 	layer.offset = sprite.offset
@@ -191,6 +239,14 @@ func _overlay(sprite: Sprite2D, texture: Texture2D) -> Sprite2D:
 	layer.material = bright
 	sprite.add_child(layer)
 	return layer
+
+
+func _strip_overlay(sprite: Sprite2D, texture: Texture2D) -> void:
+	var layer := _overlay(sprite, texture)
+	if sprite.hframes > 1:
+		layer.hframes = sprite.hframes
+		layer.frame = sprite.frame
+		sprite.frame_changed.connect(func(): layer.frame = sprite.frame)
 
 
 ## A faint warm glow spilling a pixel or two around lit windows: the window mask shrunk to a
@@ -213,7 +269,7 @@ func _halo(windows_layer: Sprite2D, strength := HALO) -> void:
 
 
 ## Only the lit glass of a lamp (its bright, warm pixels) and the middle of that glass.
-static func _glass(lamp: Texture2D) -> Array:
+static func _glass(lamp: Texture2D, colored_bulbs := false) -> Array:
 	var image := _image(lamp)
 	var glass := Image.create(image.get_width(), image.get_height(), false, Image.FORMAT_RGBA8)
 	var sum := Vector2.ZERO
@@ -221,11 +277,26 @@ static func _glass(lamp: Texture2D) -> Array:
 	for y in image.get_height():
 		for x in image.get_width():
 			var c := image.get_pixel(x, y)
-			if _warm(c):
+			if _warm(c) or (colored_bulbs and c.a > 0.5 and c.v > 0.67 and c.s > 0.32):
 				glass.set_pixel(x, y, c)
 				sum += Vector2(x, y) + Vector2(0.5, 0.5)
 				count += 1
 	return [ImageTexture.create_from_image(glass), sum / maxf(count, 1.0)]
+
+
+## The flicker strip uses the same glass silhouette on each frame, with a dimmer palette.
+static func _flicker_glass(glass: Texture2D) -> ImageTexture:
+	var mask := glass.get_image()
+	var source := _image(FLICKER_ART)
+	var result := Image.create(source.get_width(), source.get_height(), false, Image.FORMAT_RGBA8)
+	for y in mask.get_height():
+		for x in mask.get_width():
+			if mask.get_pixel(x, y).a > 0.0:
+				for frame in FLICKER_LEVEL.size():
+					if FLICKER_LEVEL[frame] > 0.0:
+						var offset := frame * mask.get_width() + x
+						result.set_pixel(offset, y, source.get_pixel(offset, y))
+	return ImageTexture.create_from_image(result)
 
 
 ## The background houses' windows: lit pixels kept, the midground's dull panes turned warm.
