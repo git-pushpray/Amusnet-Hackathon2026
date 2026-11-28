@@ -306,7 +306,7 @@ The fullest part of the destiny ring picks the ending (a tie at the top is Ordin
 
 - **Ordinary:** the violet, pink and coral Vice City sunset.
 - **Apocalypse:** a red sky over a town with a crashed bus and several houses on fire, their flames and smoke moving. The town is messy, not destroyed.
-- **Miracle:** a night sky over a calm festive town with lit windows, a few strings of lights, one decorated tree and an occasional firework.
+- **Miracle:** a night sky over a calm festive town with lit windows, a few strings of lights, one decorated tree and a fireworks show: shells from eight points across the sky, in turn, in several colours and sizes, each lighting the sky as it bursts, with a pop now and then.
 
 The Apocalypse and Miracle towns are in `assets/city/endings/`. In all three, the credits rise from behind the city skyline. The crow returns with the walnut, lands on the final orange S of **Coding Foxes**, and idles as the title carries it upward. Contributor credits follow, then a thank-you and a return to the main menu.
 

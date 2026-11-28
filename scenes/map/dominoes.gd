@@ -1429,15 +1429,24 @@ func _c_pull_cable_balloons(id: StringName) -> void:
 	_count(id)
 
 
+## Fireworks over the final roof: two volleys of shells across the sky, warm and cool, in turn.
 func _c_pull_fireworks(id: StringName) -> void:
-	for i in 3:
+	const TINTS: Array[Color] = [Color.WHITE, Color("#ffd27a"), Color("#ff8fb8"), Color("#9fe0ff"), Color("#b8ff9a")]
+	var glow := CanvasItemMaterial.new()
+	glow.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	for i in 9:
 		var burst := Sprite2D.new()
-		burst.texture = load("res://assets/city/fx/firework_burst_32f.png")
+		burst.texture = load("res://assets/city/fx/firework_burst%s_32f.png" % ("" if i % 2 == 0 else "_cool"))
 		burst.hframes = 32
-		burst.position = Vector2(3000 + i * 90, 40 + i * 10)
+		burst.position = Vector2(2960 + (i * 47) % 300, 26 + (i * 23) % 60)
+		burst.modulate = TINTS[i % TINTS.size()]
+		burst.material = glow
+		burst.visible = false
 		street.add_child(burst)
 		var play := burst.create_tween()
-		play.tween_interval(i * 0.4)
+		play.tween_interval(i * 0.45 + (1.2 if i >= 5 else 0.0))
+		play.tween_callback(burst.show)
+		play.tween_callback(Audio.sfx.bind(&"firework_pop"))
 		play.tween_property(burst, "frame", 31, 1.6)
 		play.tween_callback(burst.queue_free)
 	_count(id)
