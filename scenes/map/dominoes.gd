@@ -20,7 +20,7 @@ const STEPS := 16                 # ring steps for a full destiny ring
 const DO_NOTHING_STEPS := 4       # a timed-out choice: the world just goes on
 const AHEAD := 170.0              # a street consequence starts when the crow is this far from its spot
 const FIRST_GAP := 2.0            # seconds after the choice before the first street consequence
-const NEXT_GAP := 2.5             # and between each of the next ones, so they never land at once
+const NEXT_GAP := 1.5             # and between each of the next ones, so they never land at once
 
 ## Choices: the label on the ring -> choice id.
 const CHOICES := {"Peck": &"bag", "Wake": &"cat", "Pull": &"cart"}

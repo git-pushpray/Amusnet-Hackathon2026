@@ -61,7 +61,7 @@ const PIGEON_SCALE := 0.75
 const PIGEON_FEET := Vector2(-16, -27)  # sprite cell offset so the position is the feet
 const PIGEON_BEAK := Vector2(10, -16)   # beak from the feet, facing right, at cell scale
 const PIGEON_SPEED := 120.0
-const PIGEON_SPOOK := 56.0              # how near the crow gets before the pigeon flies on
+const PIGEON_SPOOK := 72.0              # how near the crow gets before the pigeon flies on
 const BRANCH := Vector2(124.5, 96.0) # walnut stem on the underside of the small branch
 const PERCH := Vector2(114, 104)     # crow feet on the branch, a beak's reach from the walnut
 const FEET := Vector2(-24, -42)      # crow cell offset, perched pivot
@@ -1376,15 +1376,15 @@ func _story() -> void:
 	_nut("resting_underground")
 	camera.limit_bottom = 560
 	var down := create_tween()
-	down.tween_property(camera, "position:y", UNDER.y - 75.0, 3.0).set_trans(Tween.TRANS_SINE)
+	down.tween_property(camera, "position:y", UNDER.y - 75.0, 2.0).set_trans(Tween.TRANS_SINE)
 	await down.finished
-	await _wait(1.0)  # nothing but dark
+	await _wait(0.4)  # nothing but dark
 	var light := create_tween().set_parallel()
 	light.tween_property($Sewer/Beam, "modulate:a", 1.0, 1.5)
 	light.tween_property($Sewer/Ledge, "modulate", Color(0.75, 0.72, 0.8), 1.5)
 	light.tween_property(walnut, "modulate", Color.WHITE, 1.5)
 	await light.finished
-	await _wait(0.8)
+	await _wait(0.4)
 
 	# 8. a pigeon drops through the grate, steals the walnut and flies it up over the rooftops
 	await _pigeon_steals()
