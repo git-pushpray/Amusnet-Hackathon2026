@@ -618,7 +618,7 @@ func _c_wake_flowerpot(id: StringName) -> void:
 
 ## The rider thumbs his bell in a panic; the sleeping cat's ears twitch and one eye opens.
 func _c_peck_bell(id: StringName) -> void:
-	await _wait(0.2)
+	await street.bag_pecked  # the first beak strike on the bag
 	street.rider_once("rider_ring_bell")
 	Audio.sfx(&"ui_choice_open")  # PLACEHOLDER bicycle bell
 	_count(id)
@@ -635,20 +635,28 @@ func _c_peck_bell(id: StringName) -> void:
 	street._cat_play("cat_sleep", 6.0, true)
 
 
-## The jolt slides the pizza box off the bag; it lands open by the kerb and pigeons glide down to it.
+## The second peck's jolt (or the brake, if that comes first) throws the pizza box off the bag: it leaves
+## the rider's sheet closed, tumbles to the kerb, bursts open, and pigeons glide down to the crumbs.
 func _c_peck_crumbs(id: StringName) -> void:
-	await _wait(0.6)
+	while street.bag_pecks < 2:
+		await street.ticked
 	await street.rider_once("rider_pizza_box_falls")
-	var at := Vector2(street.biker.position.x - 30.0, street.GROUND - 6.0)
-	var box := _anim_prop("pizza_box_open", at + Vector2(0, -10), 0.4)
-	await _leap(box, at, 6.0, 0.25)
+	var biker: AnimatedSprite2D = street.biker
+	var box := _prop(DETAILS + "pizza_box.png", biker.position + Vector2(-23, -15) * biker.scale.x / 0.6, 0.4, 0.0)
+	box.rotation = -0.6  # as the sheet's last frame leaves it, behind the bag
+	box.create_tween().tween_property(box, "rotation", 0.3, 0.35)
+	await _drop(box, street.GROUND - 6.0, -6.0)
+	box.rotation = 0.0
+	_still(box, "pizza_box_open")
 	street._puff(box.position + Vector2(0, 4))
-	_anim_prop("crumbs", at + Vector2(9, 5), 0.5, 10.0, street.get_node("Ground"))
+	var crumbs := _anim_prop("crumbs", box.position + Vector2(9, 5), 0.5, 10.0, street.get_node("Ground"))
 	_count(id)
 	await _wait(1.5)
+	const BEAK := 7.0  # pigeon_peck_ground's beak, ahead of its feet at 0.6
 	for i in 3:
-		var bird := _pigeon(Vector2(box.position.x - 140.0 - i * 30.0, 40.0 + i * 12.0))
-		var land := Vector2(box.position.x - 12.0 + i * 11.0, street.GROUND - 1.0)
+		var from_left := i != 1
+		var bird := _pigeon(Vector2(crumbs.position.x + (-140.0 - i * 30.0 if from_left else 140.0), 40.0 + i * 12.0))
+		var land := Vector2(crumbs.position.x + (-BEAK - 1.0 + i * 1.5 if from_left else BEAK), street.GROUND - 1.0)
 		_glide_and_peck(bird, land, 1.4 + i * 0.3)
 		_pigeons.append(bird)
 

@@ -21,7 +21,8 @@ const INTRO_PACE := 0.7               # the opening runs 30% faster
 const BAG_FOLLOW_SECONDS := 2.5 * INTRO_PACE
 const CROW_CAMERA_RETURN_SECONDS := 1.6 * INTRO_PACE
 const STAND := Vector2(-10, 2)       # standing rider's feet beside the parked bike
-const BAG_REACH := 108.0
+const BAG_REACH := 72.0              # outline and E range for the bag: outlined means E works
+const PECK_FLIGHT := 240.0           # px/s the crow closes in on the bag before a peck
 const CAT_SPEED := 55.0
 const DOG_SPEED := 80.0
 const PECK_REACH := 16.0             # horizontal distance at which a low crow pecks the dropped walnut on
@@ -90,6 +91,8 @@ const WALNUT_SOUNDS := {  # walnut animation -> one-shot sound when it starts
 signal ticked
 ## The cat has nudged the resting walnut.
 signal pushed
+## The beak meets the bag; count is how many pecks have landed so far.
+signal bag_pecked(count: int)
 signal started
 
 ## Hold the opening (crow perched, walnut on the branch) until start() is called.
@@ -128,6 +131,7 @@ var sunk := false       # the walnut has dropped through the crossroad grate
 var pigeon: Sprite2D    # placeholder: the static pigeon detail, flapping is faked with squash and tilt
 var pigeon_carry := false
 var jolt: Tween         # the rider's speed burst after a peck
+var bag_pecks := 0      # pecks that have landed on the bag (read by the rider's consequences)
 var at_light := false   # the rider is stopped at the red light, out of the bus's way
 var light_started := false
 var tugging := false    # the balloon choice or tug is playing out
@@ -261,7 +265,8 @@ func rider_once(anim: String) -> void:
 	biker.play(anim)
 	await biker.animation_finished
 	rider_busy = false
-	_bike(rider_next)
+	if biker.sprite_frames.get_animation_loop(rider_next):
+		_bike(rider_next)  # back to cycling; a finished one-shot (a brake) is not replayed
 
 
 func set_rider_balloon(on: bool) -> void:
@@ -572,8 +577,14 @@ func _near_cart() -> bool:
 	return _crow_centre().distance_to(cart.position + cart.get_rect().size * 0.5) < CART_REACH
 
 
-## A peck that misses its chance: the rider jolts forward with the walnut still on the bag.
-func _peck_jolt() -> void:
+## Where the crow hovers to peck the bag, wherever the bike has got to.
+func _bag_spot() -> Vector2:
+	return biker.position + BAG + Vector2(-11, 0)
+
+
+## Flies the crow to the moving bag at a visible speed and starts a peck; returns on the frame the beak
+## meets the bag. The crow stays on the bag until the peck animation is replaced.
+func _peck_contact() -> void:
 	control = false
 	if not airborne:
 		crow.position -= PIVOT_STEP
@@ -582,8 +593,27 @@ func _peck_jolt() -> void:
 	perched = false
 	crow.flip_h = false
 	_bird("fly_dir_1_right", MID)
-	await _move(crow, biker.position + BAG + Vector2(-11, 0), 0.2, Tween.TRANS_SINE, Tween.EASE_OUT)
+	var from := crow.position
+	var fly := create_tween()
+	fly.tween_method(func(k: float): crow.position = from.lerp(_bag_spot(), k), 0.0, 1.0,
+		clampf(from.distance_to(_bag_spot()) / PECK_FLIGHT, 0.08, 0.3)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	await fly.finished
 	_bird("22_pecking_delivery_bag", MID)
+	_stay_on_bag()
+	await _until_frame(crow, PECK_HIT)
+	bag_pecks += 1
+	bag_pecked.emit(bag_pecks)
+
+
+func _stay_on_bag() -> void:
+	while crow.animation == &"22_pecking_delivery_bag":
+		crow.position = _bag_spot()
+		await ticked
+
+
+## A peck that misses its chance: the rider jolts forward with the walnut still on the bag.
+func _peck_jolt() -> void:
+	await _peck_contact()
 	_bump(2.0)
 	if jolt:
 		jolt.kill()
@@ -601,20 +631,14 @@ func _peck_jolt() -> void:
 
 
 func _peck_bag() -> void:
-	ride_to = biker.position.x
 	if jolt:
 		jolt.kill()  # its last step would put him back to cycling over the brake
-	ride_speed = RIDE_SPEED
+	ride_speed = BAG_SPEED
 	control = false
-	if not airborne:
-		crow.position -= PIVOT_STEP
-		airborne = true
-		$CrowShadow.play("fly")
-	perched = false
-	crow.flip_h = false
-	_bird("fly_dir_1_right", MID)
-	await _move(crow, biker.position + BAG + Vector2(-11, 0), 0.35, Tween.TRANS_SINE, Tween.EASE_OUT)
-	_bird("22_pecking_delivery_bag", MID)
+	while rider_busy:  # a bell or pizza sheet still playing would swallow the brake
+		await ticked
+	await _peck_contact()
+	ride_to = biker.position.x
 	_bike("17_braking_suddenly_RAW")
 	Audio.sfx(&"bike_brake")
 	_bump(2.0)
@@ -697,6 +721,8 @@ func _peck_along() -> void:
 ## The rider stops, climbs off, looks around for whatever happened, climbs back on and rides away.
 func _rider_wonders() -> void:
 	if biker.is_playing() and not biker.sprite_frames.get_animation_loop(biker.animation):
+		await biker.animation_finished
+	while rider_busy:  # a consequence sheet (the pizza box) plays out first
 		await biker.animation_finished
 	_bike("22_getting_off_bicycle")
 	await biker.animation_finished
