@@ -1,5 +1,7 @@
 extends CanvasLayer
 
+const SIZE := 1.2  # the ring and its labels, 20% bigger than drawn
+
 signal chosen(index: int)
 
 @export var hud_path: NodePath = ^"../CharacterFrameHUD"
@@ -64,8 +66,6 @@ func confirm() -> void:
 	_open = false
 	Audio.sfx(&"ui_choice_pick")
 	hud.choose()
-	if pick == _leave:
-		hud.push_destiny(&"ordinary")
 	chosen.emit(pick)
 
 
@@ -98,7 +98,7 @@ func _process(delta: float) -> void:
 	_alpha = move_toward(_alpha, 1.0 if _open else 0.0, real_delta / fade_seconds)
 	var eased := smoothstep(0.0, 1.0, _alpha)
 	root.pivot_offset = root.size * 0.5
-	root.scale = Vector2.ONE * lerpf(0.92, 1.0, eased)
+	root.scale = Vector2.ONE * lerpf(0.92, 1.0, eased) * SIZE
 	root.modulate.a = eased
 	root.visible = _alpha > 0.0
 

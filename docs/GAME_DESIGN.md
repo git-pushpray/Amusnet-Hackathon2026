@@ -247,7 +247,7 @@ Interactions are optional and should appear insignificant at the moment they occ
 
 The player is never explicitly informed whether an action will produce a positive, negative or neutral consequence.
 
-Decisions are presented in a choice ring with one or two short labels. Time slows while an 8-second clock runs, and letting it run out counts as doing nothing and moves destiny one step toward Ordinary. Choosing to leave an object alone does the same.
+Decisions are presented in a choice ring with one or two short labels. Time slows while an 8-second clock runs, and letting it run out counts as doing nothing and moves destiny toward Ordinary. Choosing Leave is a real choice with its own consequences.
 
 The HUD ring shows progress toward each of the three destinies. There is no numeric morality score. Interactions also alter the state of the environment and influence subsequent events.
 
@@ -271,20 +271,9 @@ All narrative information should be communicated through graphics, animations an
 
 The player should be able to understand the general chain of consequences through observation alone.
 
-### Destiny Feedback
+### Consequences
 
-Each time the Apocalypse or Miracle chain grows, the city answers ahead of the crow. The Ordinary path (Leave or a timeout) changes nothing.
-
-1. **The sound comes first:** a faint off-screen sound plays before anything changes on screen: a distant rumble and siren for Apocalypse, a distant cheer and bells for Miracle.
-2. **A trail runs ahead:** glowing violet footprints spread from the spilled paint down the pavement (Apocalypse), or a confetti trail lies in the snow where the dog chased the balloon (Miracle).
-3. **Street lamps change like dominoes:** each lamp ahead bends into a flickering violet lamp, one after another and faster each time (Apocalypse), or red lanterns and fairy lights light up from lamp to lamp (Miracle).
-4. **The background changes from the horizon in:** one layer at a time, far layers first and the sky overhead last; red for Apocalypse, colourful for Miracle.
-5. **The rooftops ahead are dressed:** cracked roofs, floating debris, eerie purple windows and a crimson rift in the sky (Apocalypse); bunting, fairy lights, small festive trees and balloons rising past (Miracle).
-6. **The crossroad bus changes:** a red crack splits the crossroad and the bus comes faster with a harder screen shake (Apocalypse); balloons drift over the crossing and the bus brakes and honks at the dog crossing in front of it, giving the player more time (Miracle).
-7. **People react:** villagers walk faster, glance over their shoulder and some turn back (Apocalypse), or slow down, hop and drift towards the dog and balloons (Miracle).
-8. **The snow changes:** it slowly turns to grey ash with a few red embers (Apocalypse), or picks up soft confetti colours (Miracle).
-9. **A butterfly at every choice:** picking Disturb or Tug releases a tiny pixel butterfly that flutters from that spot to the first lamp the chain will reach. Leave or a timeout releases none.
-10. **Endings seen:** each ending reached leaves a small mark on the walnut tree in the main menu: a red crack (Apocalypse), a firework (Miracle) or a sunset (Ordinary), so players know there are other outcomes to find.
+Each choice has a good and an evil option; which is which is fixed and never shown. **Bag:** Peck is evil, Leave is good. **Cat:** Wake is evil, Leave is good. **Balloon cart:** Pull is good, Leave is evil. Every option sets off a fixed list of consequences (`scenes/map/dominoes.gd`). They play at five moments: at the choice, further down the street (staggered, at least 2 s apart), at the crossroad, during the pigeon chase, and on the final rooftop. Each adds one step to its ending in the HUD ring at the moment it appears. Letting the clock run out adds four steps to Ordinary and plays no consequences. The fullest ring wins, and a tie at the top is Ordinary. Some combinations change each other: a dog hiding from the woken cat means a pulled balloon pops instead of being chased, and the busker's crowd turns the spilled paint into art.
 
 ## Current Route to the Rooftop
 

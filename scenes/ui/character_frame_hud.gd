@@ -2,8 +2,6 @@ extends CanvasLayer
 
 signal decision_ready
 signal decision_ended(timed_out: bool)
-## One step of destiny was pushed; the street dresses the city to match.
-signal destiny_pushed(ending: StringName)
 
 @export var decision_seconds := 8.0
 @export var world_time_scale := 0.05
@@ -70,16 +68,13 @@ func choose() -> void:
 func push_destiny(ending: StringName) -> void:
 	add_destiny(ending, 1.0 / destiny_steps)
 	Audio.sfx(StringName("destiny_" + ending))
-	destiny_pushed.emit(ending)
 
 
-## The ending the city is heading for; ties go to Ordinary.
+## The ending the city is heading for: the fullest ring wins; any tie at the top is Ordinary.
 func leading_destiny() -> StringName:
-	var best: StringName = &"ordinary"
-	for ending: StringName in [&"apocalypse", &"miracle"]:
-		if _destiny[ending] > _destiny[best]:
-			best = ending
-	return best
+	var top: float = maxf(_destiny[&"ordinary"], maxf(_destiny[&"apocalypse"], _destiny[&"miracle"]))
+	var leaders := ENDINGS.filter(func(e: StringName): return is_equal_approx(_destiny[e], top))
+	return leaders[0] if leaders.size() == 1 else &"ordinary"
 
 
 func add_destiny(ending: StringName, amount: float) -> void:
@@ -126,8 +121,6 @@ func _end_decision(timed_out: bool) -> void:
 	_can_choose = false
 	_end_remaining = clampf(_time_left / decision_seconds, 0.0, 1.0)
 	viewport_box.position = Vector2.ZERO
-	if timed_out:
-		push_destiny(&"ordinary")
 	decision_ended.emit(timed_out)
 
 
