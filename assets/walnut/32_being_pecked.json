@@ -1,0 +1,145 @@
+{
+ "id": 32,
+ "name": "being_pecked",
+ "title": "Walnut being pecked",
+ "image": "32_being_pecked.png",
+ "frame_width": 24,
+ "frame_height": 24,
+ "frame_count": 16,
+ "layout": "horizontal strip, left to right",
+ "fps": 18,
+ "loop": true,
+ "pivot": "ground",
+ "ground_row": 20,
+ "frames": [
+  {
+   "index": 0,
+   "rotation_deg": 90,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 1,
+   "rotation_deg": 82,
+   "walnut_center": [
+    12.53,
+    12.85
+   ]
+  },
+  {
+   "index": 2,
+   "rotation_deg": 97,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 3,
+   "rotation_deg": 85,
+   "walnut_center": [
+    12.53,
+    14.85
+   ]
+  },
+  {
+   "index": 4,
+   "rotation_deg": 94,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 5,
+   "rotation_deg": 87,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 6,
+   "rotation_deg": 93,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 7,
+   "rotation_deg": 88,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 8,
+   "rotation_deg": 92,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 9,
+   "rotation_deg": 89,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 10,
+   "rotation_deg": 91,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 11,
+   "rotation_deg": 89.5,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 12,
+   "rotation_deg": 90.5,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 13,
+   "rotation_deg": 90,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 14,
+   "rotation_deg": 90,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 15,
+   "rotation_deg": 90,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  }
+ ],
+ "notes": "Peck on frame 1: jolt + hop, then vibration that dies away. The last frames rest so the loop can repeat for repeated pecks."
+}

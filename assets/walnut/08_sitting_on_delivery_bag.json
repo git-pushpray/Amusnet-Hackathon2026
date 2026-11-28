@@ -1,0 +1,24 @@
+{
+ "id": 8,
+ "name": "sitting_on_delivery_bag",
+ "title": "Walnut sitting on delivery bag",
+ "image": "08_sitting_on_delivery_bag.png",
+ "frame_width": 24,
+ "frame_height": 24,
+ "frame_count": 1,
+ "layout": "horizontal strip, left to right",
+ "fps": 18,
+ "loop": false,
+ "pivot": "ground",
+ "ground_row": 20,
+ "frames": [
+  {
+   "index": 0,
+   "rotation_deg": 90.0,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  }
+ ]
+}

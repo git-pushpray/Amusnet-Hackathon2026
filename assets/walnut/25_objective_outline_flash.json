@@ -1,0 +1,209 @@
+{
+ "id": 25,
+ "name": "objective_outline_flash",
+ "title": "Flashing white objective outline",
+ "image": "25_objective_outline_flash.png",
+ "frame_width": 24,
+ "frame_height": 24,
+ "frame_count": 24,
+ "layout": "horizontal strip, left to right",
+ "fps": 18,
+ "loop": true,
+ "pivot": "ground",
+ "ground_row": 20,
+ "frames": [
+  {
+   "index": 0,
+   "rotation_deg": 90.0,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 1,
+   "rotation_deg": 90.0,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 2,
+   "rotation_deg": 90.0,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 3,
+   "rotation_deg": 90.0,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 4,
+   "rotation_deg": 90.0,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 5,
+   "rotation_deg": 90.0,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 6,
+   "rotation_deg": 90.0,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 7,
+   "rotation_deg": 90.0,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 8,
+   "rotation_deg": 90.0,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 9,
+   "rotation_deg": 90.0,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 10,
+   "rotation_deg": 90.0,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 11,
+   "rotation_deg": 90.0,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 12,
+   "rotation_deg": 90.0,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 13,
+   "rotation_deg": 90.0,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 14,
+   "rotation_deg": 90.0,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 15,
+   "rotation_deg": 90.0,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 16,
+   "rotation_deg": 90.0,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 17,
+   "rotation_deg": 90.0,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 18,
+   "rotation_deg": 90.0,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 19,
+   "rotation_deg": 90.0,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 20,
+   "rotation_deg": 90.0,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 21,
+   "rotation_deg": 90.0,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 22,
+   "rotation_deg": 90.0,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 23,
+   "rotation_deg": 90.0,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  }
+ ],
+ "notes": "1-px outline on the exact silhouette; alpha steps 0->255->0. Frames 18-23 are the intentional pause between flashes. The walnut pixels never change. 25_objective_outline_overlay.png holds the outline alone for layering."
+}

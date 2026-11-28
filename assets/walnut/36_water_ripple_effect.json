@@ -1,0 +1,137 @@
+{
+ "id": 36,
+ "name": "water_ripple_effect",
+ "title": "Water ripple effect",
+ "image": "36_water_ripple_effect.png",
+ "frame_width": 24,
+ "frame_height": 24,
+ "frame_count": 24,
+ "layout": "horizontal strip, left to right",
+ "fps": 18,
+ "loop": true,
+ "pivot": "center",
+ "ground_row": 20,
+ "frames": [
+  {
+   "index": 0,
+   "rotation_deg": null,
+   "walnut_center": null
+  },
+  {
+   "index": 1,
+   "rotation_deg": null,
+   "walnut_center": null
+  },
+  {
+   "index": 2,
+   "rotation_deg": null,
+   "walnut_center": null
+  },
+  {
+   "index": 3,
+   "rotation_deg": null,
+   "walnut_center": null
+  },
+  {
+   "index": 4,
+   "rotation_deg": null,
+   "walnut_center": null
+  },
+  {
+   "index": 5,
+   "rotation_deg": null,
+   "walnut_center": null
+  },
+  {
+   "index": 6,
+   "rotation_deg": null,
+   "walnut_center": null
+  },
+  {
+   "index": 7,
+   "rotation_deg": null,
+   "walnut_center": null
+  },
+  {
+   "index": 8,
+   "rotation_deg": null,
+   "walnut_center": null
+  },
+  {
+   "index": 9,
+   "rotation_deg": null,
+   "walnut_center": null
+  },
+  {
+   "index": 10,
+   "rotation_deg": null,
+   "walnut_center": null
+  },
+  {
+   "index": 11,
+   "rotation_deg": null,
+   "walnut_center": null
+  },
+  {
+   "index": 12,
+   "rotation_deg": null,
+   "walnut_center": null
+  },
+  {
+   "index": 13,
+   "rotation_deg": null,
+   "walnut_center": null
+  },
+  {
+   "index": 14,
+   "rotation_deg": null,
+   "walnut_center": null
+  },
+  {
+   "index": 15,
+   "rotation_deg": null,
+   "walnut_center": null
+  },
+  {
+   "index": 16,
+   "rotation_deg": null,
+   "walnut_center": null
+  },
+  {
+   "index": 17,
+   "rotation_deg": null,
+   "walnut_center": null
+  },
+  {
+   "index": 18,
+   "rotation_deg": null,
+   "walnut_center": null
+  },
+  {
+   "index": 19,
+   "rotation_deg": null,
+   "walnut_center": null
+  },
+  {
+   "index": 20,
+   "rotation_deg": null,
+   "walnut_center": null
+  },
+  {
+   "index": 21,
+   "rotation_deg": null,
+   "walnut_center": null
+  },
+  {
+   "index": 22,
+   "rotation_deg": null,
+   "walnut_center": null
+  },
+  {
+   "index": 23,
+   "rotation_deg": null,
+   "walnut_center": null
+  }
+ ],
+ "notes": "Rings centred on x 12, row 14 = the water line of sheet 19. Draw behind the walnut (or split front arc on top)."
+}

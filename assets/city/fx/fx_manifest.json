@@ -1,0 +1,212 @@
+{
+ "snowfall_distant": {
+  "file": "snowfall_distant_32f.png",
+  "frame_w": 64,
+  "frame_h": 64,
+  "frames": 32,
+  "fps": 12,
+  "loop": true,
+  "note": "Layer A (far): 1px flakes, tile 64x64, falls 2px/frame with slight wind. Tile across the screen.",
+  "source": "procedural"
+ },
+ "snowfall_mid": {
+  "file": "snowfall_mid_32f.png",
+  "frame_w": 96,
+  "frame_h": 96,
+  "frames": 32,
+  "fps": 12,
+  "loop": true,
+  "note": "Layer B (mid): 1-2px flakes, tile 96x96, falls 3px/frame and sways.",
+  "source": "procedural"
+ },
+ "snowflakes_foreground": {
+  "file": "snowflakes_foreground_24f.png",
+  "frame_w": 192,
+  "frame_h": 192,
+  "frames": 24,
+  "fps": 12,
+  "loop": true,
+  "note": "Layer C (near camera): large 2-3px flakes, tile 192x192, 8px/frame.",
+  "source": "procedural"
+ },
+ "snowflake_gust_cluster": {
+  "file": "snowflake_gust_cluster_32f.png",
+  "frame_w": 128,
+  "frame_h": 128,
+  "frames": 32,
+  "fps": 12,
+  "loop": true,
+  "note": "Occasional wind gust cluster: diagonal drift, tile 128x128. Fade in/out in engine.",
+  "source": "procedural"
+ },
+ "chimney_smoke": {
+  "file": "chimney_smoke_32f.png",
+  "frame_w": 40,
+  "frame_h": 80,
+  "frames": 32,
+  "fps": 10,
+  "loop": true,
+  "note": "Emitter at bottom (x=16,y=78) - place on a chimney top. Sunset-lit right edges.",
+  "source": "procedural"
+ },
+ "cafe_steam": {
+  "file": "cafe_steam_24f.png",
+  "frame_w": 16,
+  "frame_h": 32,
+  "frames": 24,
+  "fps": 10,
+  "loop": true,
+  "note": "Thin steam from a cup or cafe vent, emitter at x=8,y=30.",
+  "source": "procedural"
+ },
+ "sewer_steam": {
+  "file": "sewer_steam_32f.png",
+  "frame_w": 48,
+  "frame_h": 64,
+  "frames": 32,
+  "fps": 10,
+  "loop": true,
+  "note": "Warm vapour rising through a street grate, emitter at bottom-centre.",
+  "source": "procedural"
+ },
+ "bakery_vent_steam": {
+  "file": "bakery_vent_steam_24f.png",
+  "frame_w": 24,
+  "frame_h": 40,
+  "frames": 24,
+  "fps": 10,
+  "loop": true,
+  "note": "Steam from the bakery wall vent, drifts right.",
+  "source": "procedural"
+ },
+ "cold_breath": {
+  "file": "cold_breath_20f.png",
+  "frame_w": 20,
+  "frame_h": 16,
+  "frames": 20,
+  "fps": 12,
+  "loop": false,
+  "note": "One-shot breath puff, emitted from a mouth at the left edge (x=2,y=10). Mirror for left-facing NPCs.",
+  "source": "procedural"
+ },
+ "icicle_drip": {
+  "file": "icicle_drip_24f.png",
+  "frame_w": 8,
+  "frame_h": 40,
+  "frames": 24,
+  "fps": 12,
+  "loop": true,
+  "note": "Droplet forms at the tip (frames 0-11) and falls out of frame. Pair with droplet_impact at ground level.",
+  "source": "procedural"
+ },
+ "droplet_impact": {
+  "file": "droplet_impact_16f.png",
+  "frame_w": 20,
+  "frame_h": 10,
+  "frames": 16,
+  "fps": 12,
+  "loop": false,
+  "note": "Droplet lands (x=10) and a ring spreads across the puddle surface.",
+  "source": "procedural"
+ },
+ "frozen_puddle_ripple": {
+  "file": "frozen_puddle_ripple_24f.png",
+  "frame_w": 40,
+  "frame_h": 12,
+  "frames": 24,
+  "fps": 10,
+  "loop": true,
+  "note": "Partially frozen puddle with slow seamless ripples.",
+  "source": "procedural"
+ },
+ "warm_window_reflection": {
+  "file": "warm_window_reflection_24f.png",
+  "frame_w": 32,
+  "frame_h": 14,
+  "frames": 24,
+  "fps": 10,
+  "loop": true,
+  "note": "Shimmering golden reflection of a lit window on wet/icy pavement. Place on the road below shop windows.",
+  "source": "procedural"
+ },
+ "falling_snow_pile": {
+  "file": "falling_snow_pile_24f.png",
+  "frame_w": 48,
+  "frame_h": 64,
+  "frames": 24,
+  "fps": 14,
+  "loop": false,
+  "note": "Rooftop snow slides right off a ledge at y~8 and breaks apart.",
+  "source": "procedural"
+ },
+ "snow_falling_from_branch": {
+  "file": "snow_falling_from_branch_24f.png",
+  "frame_w": 32,
+  "frame_h": 56,
+  "frames": 24,
+  "fps": 14,
+  "loop": false,
+  "note": "Clump drops from a branch (top-centre) and breaks into particles.",
+  "source": "procedural"
+ },
+ "overhead_cables_sway": {
+  "file": "overhead_cables_sway_24f.png",
+  "frame_w": 160,
+  "frame_h": 28,
+  "frames": 24,
+  "fps": 8,
+  "loop": true,
+  "note": "160px span between two poles (attach points at x=0 and x=159). Very subtle sway.",
+  "source": "procedural"
+ },
+ "winter_fog_drift": {
+  "file": "winter_fog_drift_32f.png",
+  "frame_w": 256,
+  "frame_h": 48,
+  "frames": 32,
+  "fps": 6,
+  "loop": true,
+  "note": "Dithered fog band for the distant skyline layer. Tiles horizontally; drifts 8px/frame.",
+  "source": "procedural"
+ },
+ "confetti_fall": {
+  "file": "confetti_fall_24f.png",
+  "frame_w": 96,
+  "frame_h": 96,
+  "frames": 24,
+  "fps": 12,
+  "loop": true,
+  "note": "Tiling confetti layer mixed with snowfall for Destiny III.",
+  "source": "procedural"
+ },
+ "firework_burst": {
+  "file": "firework_burst_32f.png",
+  "frame_w": 64,
+  "frame_h": 64,
+  "frames": 32,
+  "fps": 14,
+  "loop": false,
+  "note": "Distant firework: rocket rises then bursts. Place on the sky layer; vary scale-free by tinting.",
+  "source": "procedural"
+ },
+ "firework_burst_cool": {
+  "file": "firework_burst_cool_32f.png",
+  "frame_w": 64,
+  "frame_h": 64,
+  "frames": 32,
+  "fps": 14,
+  "loop": false,
+  "note": "Distant firework: rocket rises then bursts. Place on the sky layer; vary scale-free by tinting.",
+  "source": "procedural"
+ },
+ "anomaly_floating_particles": {
+  "file": "anomaly_floating_particles_32f.png",
+  "frame_w": 96,
+  "frame_h": 96,
+  "frames": 32,
+  "fps": 10,
+  "loop": true,
+  "note": "Destiny II: tiling layer of glowing violet/crimson motes drifting UPWARD.",
+  "source": "procedural"
+ }
+}

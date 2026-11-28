@@ -1,0 +1,214 @@
+{
+ "id": 20,
+ "name": "emerging_onto_street",
+ "title": "Wet walnut emerging onto street",
+ "image": "20_emerging_onto_street.png",
+ "frame_width": 24,
+ "frame_height": 24,
+ "frame_count": 24,
+ "layout": "horizontal strip, left to right",
+ "fps": 18,
+ "loop": false,
+ "pivot": "air->ground",
+ "ground_row": 20,
+ "frames": [
+  {
+   "index": 0,
+   "rotation_deg": 354,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 1,
+   "rotation_deg": 16.0,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 2,
+   "rotation_deg": 38.0,
+   "walnut_center": [
+    11.53,
+    12.85
+   ]
+  },
+  {
+   "index": 3,
+   "rotation_deg": 60.0,
+   "walnut_center": [
+    11.53,
+    11.85
+   ]
+  },
+  {
+   "index": 4,
+   "rotation_deg": 82.0,
+   "walnut_center": [
+    11.53,
+    10.85
+   ]
+  },
+  {
+   "index": 5,
+   "rotation_deg": 104.0,
+   "walnut_center": [
+    11.53,
+    10.85
+   ]
+  },
+  {
+   "index": 6,
+   "rotation_deg": 126.0,
+   "walnut_center": [
+    11.53,
+    9.85
+   ]
+  },
+  {
+   "index": 7,
+   "rotation_deg": 148.0,
+   "walnut_center": [
+    11.53,
+    9.85
+   ]
+  },
+  {
+   "index": 8,
+   "rotation_deg": 170.0,
+   "walnut_center": [
+    11.53,
+    9.85
+   ]
+  },
+  {
+   "index": 9,
+   "rotation_deg": 192.0,
+   "walnut_center": [
+    11.53,
+    9.85
+   ]
+  },
+  {
+   "index": 10,
+   "rotation_deg": 214.0,
+   "walnut_center": [
+    11.53,
+    10.85
+   ]
+  },
+  {
+   "index": 11,
+   "rotation_deg": 236.0,
+   "walnut_center": [
+    11.53,
+    11.85
+   ]
+  },
+  {
+   "index": 12,
+   "rotation_deg": 258.0,
+   "walnut_center": [
+    11.53,
+    12.85
+   ]
+  },
+  {
+   "index": 13,
+   "rotation_deg": 280.0,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 14,
+   "rotation_deg": 296.0,
+   "walnut_center": [
+    11.53,
+    12.85
+   ]
+  },
+  {
+   "index": 15,
+   "rotation_deg": 312.0,
+   "walnut_center": [
+    11.53,
+    11.85
+   ]
+  },
+  {
+   "index": 16,
+   "rotation_deg": 328.0,
+   "walnut_center": [
+    11.53,
+    11.85
+   ]
+  },
+  {
+   "index": 17,
+   "rotation_deg": 344.0,
+   "walnut_center": [
+    11.53,
+    11.85
+   ]
+  },
+  {
+   "index": 18,
+   "rotation_deg": 0.0,
+   "walnut_center": [
+    11.53,
+    12.85
+   ]
+  },
+  {
+   "index": 19,
+   "rotation_deg": 15.0,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 20,
+   "rotation_deg": 30.0,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 21,
+   "rotation_deg": 45.0,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 22,
+   "rotation_deg": 60.0,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 23,
+   "rotation_deg": 75,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  }
+ ],
+ "transitions": {
+  "next": "10_rolling_right",
+  "next_frame": 0,
+  "land_frame": 13
+ },
+ "notes": "Shoots up out of the sewer, peaks ~frame 8, lands frame 13, small bounce, rolls on frames 19-23 into rolling_right frame 0. Wet glints stay with the light, not the shell."
+}

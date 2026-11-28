@@ -1,0 +1,212 @@
+{
+ "id": 7,
+ "name": "bounce_on_delivery_bag",
+ "title": "Walnut bouncing on delivery bag",
+ "image": "07_bounce_on_delivery_bag.png",
+ "frame_width": 24,
+ "frame_height": 24,
+ "frame_count": 24,
+ "layout": "horizontal strip, left to right",
+ "fps": 18,
+ "loop": false,
+ "pivot": "ground",
+ "ground_row": 20,
+ "frames": [
+  {
+   "index": 0,
+   "rotation_deg": 290,
+   "walnut_center": [
+    11.53,
+    7.85
+   ]
+  },
+  {
+   "index": 1,
+   "rotation_deg": 272.5,
+   "walnut_center": [
+    11.53,
+    8.85
+   ]
+  },
+  {
+   "index": 2,
+   "rotation_deg": 255.0,
+   "walnut_center": [
+    11.53,
+    9.85
+   ]
+  },
+  {
+   "index": 3,
+   "rotation_deg": 237.5,
+   "walnut_center": [
+    11.53,
+    10.85
+   ]
+  },
+  {
+   "index": 4,
+   "rotation_deg": 220.0,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 5,
+   "rotation_deg": 210.0,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 6,
+   "rotation_deg": 200.0,
+   "walnut_center": [
+    11.53,
+    11.85
+   ]
+  },
+  {
+   "index": 7,
+   "rotation_deg": 190.0,
+   "walnut_center": [
+    11.53,
+    8.85
+   ]
+  },
+  {
+   "index": 8,
+   "rotation_deg": 180.0,
+   "walnut_center": [
+    11.53,
+    8.85
+   ]
+  },
+  {
+   "index": 9,
+   "rotation_deg": 170.0,
+   "walnut_center": [
+    11.53,
+    8.85
+   ]
+  },
+  {
+   "index": 10,
+   "rotation_deg": 160.0,
+   "walnut_center": [
+    11.53,
+    11.85
+   ]
+  },
+  {
+   "index": 11,
+   "rotation_deg": 150.0,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 12,
+   "rotation_deg": 142.4,
+   "walnut_center": [
+    11.53,
+    12.85
+   ]
+  },
+  {
+   "index": 13,
+   "rotation_deg": 134.8,
+   "walnut_center": [
+    11.53,
+    11.85
+   ]
+  },
+  {
+   "index": 14,
+   "rotation_deg": 127.2,
+   "walnut_center": [
+    11.53,
+    11.85
+   ]
+  },
+  {
+   "index": 15,
+   "rotation_deg": 119.6,
+   "walnut_center": [
+    11.53,
+    12.85
+   ]
+  },
+  {
+   "index": 16,
+   "rotation_deg": 112.0,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 17,
+   "rotation_deg": 107.0,
+   "walnut_center": [
+    11.53,
+    12.85
+   ]
+  },
+  {
+   "index": 18,
+   "rotation_deg": 102.0,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 19,
+   "rotation_deg": 97.0,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 20,
+   "rotation_deg": 86.0,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 21,
+   "rotation_deg": 93.0,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 22,
+   "rotation_deg": 88.5,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 23,
+   "rotation_deg": 90,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  }
+ ],
+ "transitions": {
+  "next": "08_sitting_on_delivery_bag"
+ },
+ "notes": "Soft bag: the walnut sinks 1 px on the first two contacts (frames 4 and 11). Bounces: medium (peak f8), small (f13-14), tiny (f17-18), settles on f23 = sheet 08."
+}

@@ -1,0 +1,182 @@
+{
+ "id": 33,
+ "name": "getting_stuck",
+ "title": "Walnut getting stuck",
+ "image": "33_getting_stuck.png",
+ "frame_width": 24,
+ "frame_height": 24,
+ "frame_count": 20,
+ "layout": "horizontal strip, left to right",
+ "fps": 18,
+ "loop": false,
+ "pivot": "ground",
+ "ground_row": 20,
+ "frames": [
+  {
+   "index": 0,
+   "rotation_deg": 30,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 1,
+   "rotation_deg": 45,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 2,
+   "rotation_deg": 60,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 3,
+   "rotation_deg": 75,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 4,
+   "rotation_deg": 90,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 5,
+   "rotation_deg": 105,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 6,
+   "rotation_deg": 110,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 7,
+   "rotation_deg": 102,
+   "walnut_center": [
+    10.53,
+    14.85
+   ]
+  },
+  {
+   "index": 8,
+   "rotation_deg": 95,
+   "walnut_center": [
+    10.53,
+    14.85
+   ]
+  },
+  {
+   "index": 9,
+   "rotation_deg": 92,
+   "walnut_center": [
+    10.53,
+    14.85
+   ]
+  },
+  {
+   "index": 10,
+   "rotation_deg": 95,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 11,
+   "rotation_deg": 102,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 12,
+   "rotation_deg": 106,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 13,
+   "rotation_deg": 103,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 14,
+   "rotation_deg": 99,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 15,
+   "rotation_deg": 98,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 16,
+   "rotation_deg": 100,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 17,
+   "rotation_deg": 101,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 18,
+   "rotation_deg": 100,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 19,
+   "rotation_deg": 100,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  }
+ ],
+ "transitions": {
+  "enter_from": "10_rolling_right",
+  "enter_after_frame": 19,
+  "impact_frame": 5
+ },
+ "notes": "Rolls into an obstacle on its right at frame 5, rebounds 1 px, rocks and settles leaning 10 degrees against it."
+}

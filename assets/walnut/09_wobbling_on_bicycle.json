@@ -1,0 +1,209 @@
+{
+ "id": 9,
+ "name": "wobbling_on_bicycle",
+ "title": "Walnut wobbling on moving bicycle",
+ "image": "09_wobbling_on_bicycle.png",
+ "frame_width": 24,
+ "frame_height": 24,
+ "frame_count": 24,
+ "layout": "horizontal strip, left to right",
+ "fps": 18,
+ "loop": true,
+ "pivot": "ground",
+ "ground_row": 20,
+ "frames": [
+  {
+   "index": 0,
+   "rotation_deg": 92.23,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 1,
+   "rotation_deg": 95.38,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 2,
+   "rotation_deg": 96.33,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 3,
+   "rotation_deg": 95.23,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 4,
+   "rotation_deg": 92.97,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 5,
+   "rotation_deg": 90.62,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 6,
+   "rotation_deg": 88.87,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 7,
+   "rotation_deg": 87.77,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 8,
+   "rotation_deg": 87.03,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 9,
+   "rotation_deg": 86.38,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 10,
+   "rotation_deg": 85.94,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 11,
+   "rotation_deg": 86.23,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 12,
+   "rotation_deg": 87.77,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 13,
+   "rotation_deg": 90.62,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 14,
+   "rotation_deg": 94.06,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 15,
+   "rotation_deg": 96.77,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 16,
+   "rotation_deg": 97.42,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 17,
+   "rotation_deg": 95.38,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 18,
+   "rotation_deg": 91.13,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 19,
+   "rotation_deg": 86.23,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 20,
+   "rotation_deg": 82.58,
+   "walnut_center": [
+    11.53,
+    12.85
+   ]
+  },
+  {
+   "index": 21,
+   "rotation_deg": 81.62,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 22,
+   "rotation_deg": 83.67,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 23,
+   "rotation_deg": 87.77,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  }
+ ],
+ "notes": "Rocking forward/back with small vibration hops on frames 4, 15, 20."
+}

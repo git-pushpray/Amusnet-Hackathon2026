@@ -1,0 +1,209 @@
+{
+ "id": 29,
+ "name": "slow_rolling",
+ "title": "Walnut slow rolling",
+ "image": "29_slow_rolling.png",
+ "frame_width": 24,
+ "frame_height": 24,
+ "frame_count": 24,
+ "layout": "horizontal strip, left to right",
+ "fps": 16,
+ "loop": true,
+ "pivot": "ground",
+ "ground_row": 20,
+ "frames": [
+  {
+   "index": 0,
+   "rotation_deg": 90.0,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 1,
+   "rotation_deg": 121.55,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 2,
+   "rotation_deg": 148.98,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 3,
+   "rotation_deg": 169.24,
+   "walnut_center": [
+    11.53,
+    12.85
+   ]
+  },
+  {
+   "index": 4,
+   "rotation_deg": 181.18,
+   "walnut_center": [
+    11.53,
+    12.85
+   ]
+  },
+  {
+   "index": 5,
+   "rotation_deg": 185.8,
+   "walnut_center": [
+    11.53,
+    12.85
+   ]
+  },
+  {
+   "index": 6,
+   "rotation_deg": 186.0,
+   "walnut_center": [
+    11.53,
+    12.85
+   ]
+  },
+  {
+   "index": 7,
+   "rotation_deg": 185.8,
+   "walnut_center": [
+    11.53,
+    12.85
+   ]
+  },
+  {
+   "index": 8,
+   "rotation_deg": 189.22,
+   "walnut_center": [
+    11.53,
+    12.85
+   ]
+  },
+  {
+   "index": 9,
+   "rotation_deg": 199.24,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 10,
+   "rotation_deg": 217.02,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 11,
+   "rotation_deg": 241.55,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 12,
+   "rotation_deg": 270.0,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 13,
+   "rotation_deg": 298.45,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 14,
+   "rotation_deg": 322.98,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 15,
+   "rotation_deg": 340.76,
+   "walnut_center": [
+    11.53,
+    12.85
+   ]
+  },
+  {
+   "index": 16,
+   "rotation_deg": 350.78,
+   "walnut_center": [
+    11.53,
+    12.85
+   ]
+  },
+  {
+   "index": 17,
+   "rotation_deg": 354.2,
+   "walnut_center": [
+    11.53,
+    12.85
+   ]
+  },
+  {
+   "index": 18,
+   "rotation_deg": 354.0,
+   "walnut_center": [
+    11.53,
+    12.85
+   ]
+  },
+  {
+   "index": 19,
+   "rotation_deg": 354.2,
+   "walnut_center": [
+    11.53,
+    12.85
+   ]
+  },
+  {
+   "index": 20,
+   "rotation_deg": 358.82,
+   "walnut_center": [
+    11.53,
+    12.85
+   ]
+  },
+  {
+   "index": 21,
+   "rotation_deg": 10.76,
+   "walnut_center": [
+    11.53,
+    12.85
+   ]
+  },
+  {
+   "index": 22,
+   "rotation_deg": 31.02,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 23,
+   "rotation_deg": 58.45,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  }
+ ],
+ "notes": "One turn per loop but the speed swings hard: it nearly stalls (even rocks back) each time the long axis stands up, then tips over quickly. Play at 16 fps and move it slower in engine than rolling_right."
+}

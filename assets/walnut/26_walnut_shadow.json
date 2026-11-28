@@ -1,0 +1,22 @@
+{
+ "id": 26,
+ "name": "walnut_shadow",
+ "title": "Walnut ground shadow",
+ "image": "26_walnut_shadow.png",
+ "frame_width": 24,
+ "frame_height": 24,
+ "frame_count": 1,
+ "layout": "horizontal strip, left to right",
+ "fps": 18,
+ "loop": false,
+ "pivot": "ground",
+ "ground_row": 20,
+ "frames": [
+  {
+   "index": 0,
+   "rotation_deg": null,
+   "walnut_center": null
+  }
+ ],
+ "notes": "12x4 stepped oval centred under a resting walnut (same cell origin as ground sheets). Semi-transparent so it tints any ground; tight crop in single/."
+}

@@ -1,0 +1,213 @@
+{
+ "id": 18,
+ "name": "dropped_by_mouse",
+ "title": "Walnut dropped by mouse",
+ "image": "18_dropped_by_mouse.png",
+ "frame_width": 24,
+ "frame_height": 24,
+ "frame_count": 24,
+ "layout": "horizontal strip, left to right",
+ "fps": 18,
+ "loop": false,
+ "pivot": "center->ground",
+ "ground_row": 20,
+ "frames": [
+  {
+   "index": 0,
+   "rotation_deg": 90,
+   "walnut_center": [
+    11.53,
+    11.85
+   ]
+  },
+  {
+   "index": 1,
+   "rotation_deg": 90,
+   "walnut_center": [
+    11.53,
+    11.85
+   ]
+  },
+  {
+   "index": 2,
+   "rotation_deg": 96,
+   "walnut_center": [
+    11.53,
+    12.85
+   ]
+  },
+  {
+   "index": 3,
+   "rotation_deg": 105,
+   "walnut_center": [
+    11.53,
+    11.85
+   ]
+  },
+  {
+   "index": 4,
+   "rotation_deg": 117,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 5,
+   "rotation_deg": 131,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 6,
+   "rotation_deg": 147.0,
+   "walnut_center": [
+    11.53,
+    12.85
+   ]
+  },
+  {
+   "index": 7,
+   "rotation_deg": 163.0,
+   "walnut_center": [
+    11.53,
+    12.85
+   ]
+  },
+  {
+   "index": 8,
+   "rotation_deg": 179.0,
+   "walnut_center": [
+    11.53,
+    12.85
+   ]
+  },
+  {
+   "index": 9,
+   "rotation_deg": 198.13,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 10,
+   "rotation_deg": 216.97,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 11,
+   "rotation_deg": 235.51,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 12,
+   "rotation_deg": 253.76,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 13,
+   "rotation_deg": 271.71,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 14,
+   "rotation_deg": 289.37,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 15,
+   "rotation_deg": 306.73,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 16,
+   "rotation_deg": 323.8,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 17,
+   "rotation_deg": 340.57,
+   "walnut_center": [
+    11.53,
+    12.85
+   ]
+  },
+  {
+   "index": 18,
+   "rotation_deg": 357.05,
+   "walnut_center": [
+    11.53,
+    12.85
+   ]
+  },
+  {
+   "index": 19,
+   "rotation_deg": 13.23,
+   "walnut_center": [
+    11.53,
+    12.85
+   ]
+  },
+  {
+   "index": 20,
+   "rotation_deg": 29.11,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 21,
+   "rotation_deg": 44.7,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 22,
+   "rotation_deg": 60.0,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 23,
+   "rotation_deg": 75.0,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  }
+ ],
+ "transitions": {
+  "next": "10_rolling_right",
+  "next_frame": 0
+ },
+ "notes": "Frames 0-1 match the carried pose, slips forward and drops (2-5), small bounce (6-8), rolls (9-23) straight into rolling_right frame 0."
+}

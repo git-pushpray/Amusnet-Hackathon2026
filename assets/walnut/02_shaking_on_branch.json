@@ -1,0 +1,145 @@
+{
+ "id": 2,
+ "name": "shaking_on_branch",
+ "title": "Walnut shaking on branch",
+ "image": "02_shaking_on_branch.png",
+ "frame_width": 24,
+ "frame_height": 24,
+ "frame_count": 16,
+ "layout": "horizontal strip, left to right",
+ "fps": 18,
+ "loop": true,
+ "pivot": "stem-top",
+ "ground_row": 20,
+ "frames": [
+  {
+   "index": 0,
+   "rotation_deg": 2.47,
+   "walnut_center": [
+    11.53,
+    10.85
+   ]
+  },
+  {
+   "index": 1,
+   "rotation_deg": 358.78,
+   "walnut_center": [
+    11.53,
+    10.85
+   ]
+  },
+  {
+   "index": 2,
+   "rotation_deg": 354.36,
+   "walnut_center": [
+    12.53,
+    10.85
+   ]
+  },
+  {
+   "index": 3,
+   "rotation_deg": 351.51,
+   "walnut_center": [
+    12.53,
+    10.85
+   ]
+  },
+  {
+   "index": 4,
+   "rotation_deg": 354.14,
+   "walnut_center": [
+    12.53,
+    10.85
+   ]
+  },
+  {
+   "index": 5,
+   "rotation_deg": 3.19,
+   "walnut_center": [
+    10.53,
+    10.85
+   ]
+  },
+  {
+   "index": 6,
+   "rotation_deg": 13.47,
+   "walnut_center": [
+    8.53,
+    10.85
+   ]
+  },
+  {
+   "index": 7,
+   "rotation_deg": 16.73,
+   "walnut_center": [
+    8.53,
+    10.85
+   ]
+  },
+  {
+   "index": 8,
+   "rotation_deg": 9.25,
+   "walnut_center": [
+    10.53,
+    10.85
+   ]
+  },
+  {
+   "index": 9,
+   "rotation_deg": 355.99,
+   "walnut_center": [
+    12.53,
+    10.85
+   ]
+  },
+  {
+   "index": 10,
+   "rotation_deg": 346.53,
+   "walnut_center": [
+    14.53,
+    10.85
+   ]
+  },
+  {
+   "index": 11,
+   "rotation_deg": 346.68,
+   "walnut_center": [
+    13.53,
+    10.85
+   ]
+  },
+  {
+   "index": 12,
+   "rotation_deg": 354.14,
+   "walnut_center": [
+    12.53,
+    10.85
+   ]
+  },
+  {
+   "index": 13,
+   "rotation_deg": 2.04,
+   "walnut_center": [
+    10.53,
+    10.85
+   ]
+  },
+  {
+   "index": 14,
+   "rotation_deg": 5.64,
+   "walnut_center": [
+    10.53,
+    10.85
+   ]
+  },
+  {
+   "index": 15,
+   "rotation_deg": 5.07,
+   "walnut_center": [
+    10.53,
+    10.85
+   ]
+  }
+ ],
+ "notes": "Pendulum about the stem's branch point; the walnut lags the stem so the stem bends. Amplitude grows (pecks) then eases so the loop is seamless."
+}

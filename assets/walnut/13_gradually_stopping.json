@@ -1,0 +1,213 @@
+{
+ "id": 13,
+ "name": "gradually_stopping",
+ "title": "Walnut gradually stopping",
+ "image": "13_gradually_stopping.png",
+ "frame_width": 24,
+ "frame_height": 24,
+ "frame_count": 24,
+ "layout": "horizontal strip, left to right",
+ "fps": 18,
+ "loop": false,
+ "pivot": "ground",
+ "ground_row": 20,
+ "frames": [
+  {
+   "index": 0,
+   "rotation_deg": 0.0,
+   "walnut_center": [
+    11.53,
+    12.85
+   ]
+  },
+  {
+   "index": 1,
+   "rotation_deg": 14.46,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 2,
+   "rotation_deg": 27.86,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 3,
+   "rotation_deg": 40.18,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 4,
+   "rotation_deg": 51.43,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 5,
+   "rotation_deg": 61.61,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 6,
+   "rotation_deg": 70.71,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 7,
+   "rotation_deg": 78.75,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 8,
+   "rotation_deg": 85.71,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 9,
+   "rotation_deg": 91.61,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 10,
+   "rotation_deg": 96.43,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 11,
+   "rotation_deg": 100.18,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 12,
+   "rotation_deg": 102.86,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 13,
+   "rotation_deg": 104.46,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 14,
+   "rotation_deg": 105.0,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 15,
+   "rotation_deg": 95.54,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 16,
+   "rotation_deg": 85.91,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 17,
+   "rotation_deg": 83.96,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 18,
+   "rotation_deg": 87.77,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 19,
+   "rotation_deg": 91.65,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 20,
+   "rotation_deg": 92.43,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 21,
+   "rotation_deg": 90.9,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 22,
+   "rotation_deg": 89.34,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 23,
+   "rotation_deg": 90,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  }
+ ],
+ "transitions": {
+  "enter_from": "10_rolling_right",
+  "enter_after_frame": 17
+ },
+ "notes": "Decelerates from rolling speed, rocks back and forth and settles on its side (same pose as the resting frames)."
+}

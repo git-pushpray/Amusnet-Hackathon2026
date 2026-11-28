@@ -1,0 +1,209 @@
+{
+ "id": 5,
+ "name": "spinning_midair",
+ "title": "Walnut spinning in midair (end over end)",
+ "image": "05_spinning_midair.png",
+ "frame_width": 24,
+ "frame_height": 24,
+ "frame_count": 24,
+ "layout": "horizontal strip, left to right",
+ "fps": 18,
+ "loop": true,
+ "pivot": "center",
+ "ground_row": 20,
+ "frames": [
+  {
+   "index": 0,
+   "rotation_deg": 0.0,
+   "walnut_center": [
+    11.53,
+    11.85
+   ]
+  },
+  {
+   "index": 1,
+   "rotation_deg": 15.0,
+   "walnut_center": [
+    11.53,
+    11.85
+   ]
+  },
+  {
+   "index": 2,
+   "rotation_deg": 30.0,
+   "walnut_center": [
+    11.53,
+    11.85
+   ]
+  },
+  {
+   "index": 3,
+   "rotation_deg": 45.0,
+   "walnut_center": [
+    11.53,
+    11.85
+   ]
+  },
+  {
+   "index": 4,
+   "rotation_deg": 60.0,
+   "walnut_center": [
+    11.53,
+    11.85
+   ]
+  },
+  {
+   "index": 5,
+   "rotation_deg": 75.0,
+   "walnut_center": [
+    11.53,
+    11.85
+   ]
+  },
+  {
+   "index": 6,
+   "rotation_deg": 90.0,
+   "walnut_center": [
+    11.53,
+    11.85
+   ]
+  },
+  {
+   "index": 7,
+   "rotation_deg": 105.0,
+   "walnut_center": [
+    11.53,
+    11.85
+   ]
+  },
+  {
+   "index": 8,
+   "rotation_deg": 120.0,
+   "walnut_center": [
+    11.53,
+    11.85
+   ]
+  },
+  {
+   "index": 9,
+   "rotation_deg": 135.0,
+   "walnut_center": [
+    11.53,
+    11.85
+   ]
+  },
+  {
+   "index": 10,
+   "rotation_deg": 150.0,
+   "walnut_center": [
+    11.53,
+    11.85
+   ]
+  },
+  {
+   "index": 11,
+   "rotation_deg": 165.0,
+   "walnut_center": [
+    11.53,
+    11.85
+   ]
+  },
+  {
+   "index": 12,
+   "rotation_deg": 180.0,
+   "walnut_center": [
+    11.53,
+    11.85
+   ]
+  },
+  {
+   "index": 13,
+   "rotation_deg": 195.0,
+   "walnut_center": [
+    11.53,
+    11.85
+   ]
+  },
+  {
+   "index": 14,
+   "rotation_deg": 210.0,
+   "walnut_center": [
+    11.53,
+    11.85
+   ]
+  },
+  {
+   "index": 15,
+   "rotation_deg": 225.0,
+   "walnut_center": [
+    11.53,
+    11.85
+   ]
+  },
+  {
+   "index": 16,
+   "rotation_deg": 240.0,
+   "walnut_center": [
+    11.53,
+    11.85
+   ]
+  },
+  {
+   "index": 17,
+   "rotation_deg": 255.0,
+   "walnut_center": [
+    11.53,
+    11.85
+   ]
+  },
+  {
+   "index": 18,
+   "rotation_deg": 270.0,
+   "walnut_center": [
+    11.53,
+    11.85
+   ]
+  },
+  {
+   "index": 19,
+   "rotation_deg": 285.0,
+   "walnut_center": [
+    11.53,
+    11.85
+   ]
+  },
+  {
+   "index": 20,
+   "rotation_deg": 300.0,
+   "walnut_center": [
+    11.53,
+    11.85
+   ]
+  },
+  {
+   "index": 21,
+   "rotation_deg": 315.0,
+   "walnut_center": [
+    11.53,
+    11.85
+   ]
+  },
+  {
+   "index": 22,
+   "rotation_deg": 330.0,
+   "walnut_center": [
+    11.53,
+    11.85
+   ]
+  },
+  {
+   "index": 23,
+   "rotation_deg": 345.0,
+   "walnut_center": [
+    11.53,
+    11.85
+   ]
+  }
+ ],
+ "notes": "Exactly 15 degrees per frame, 360 per loop."
+}

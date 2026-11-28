@@ -1,0 +1,182 @@
+{
+ "id": 14,
+ "name": "falling_through_sewer_grate",
+ "title": "Walnut falling through sewer grate",
+ "image": "14_falling_through_sewer_grate.png",
+ "frame_width": 24,
+ "frame_height": 24,
+ "frame_count": 20,
+ "layout": "horizontal strip, left to right",
+ "fps": 18,
+ "loop": false,
+ "pivot": "ground",
+ "ground_row": 20,
+ "frames": [
+  {
+   "index": 0,
+   "rotation_deg": 90.0,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 1,
+   "rotation_deg": 105.0,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 2,
+   "rotation_deg": 120.79,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 3,
+   "rotation_deg": 137.37,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 4,
+   "rotation_deg": 154.74,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 5,
+   "rotation_deg": 172.89,
+   "walnut_center": [
+    11.53,
+    12.85
+   ]
+  },
+  {
+   "index": 6,
+   "rotation_deg": 191.84,
+   "walnut_center": [
+    12.53,
+    12.85
+   ]
+  },
+  {
+   "index": 7,
+   "rotation_deg": 211.58,
+   "walnut_center": [
+    12.53,
+    14.85
+   ]
+  },
+  {
+   "index": 8,
+   "rotation_deg": 232.11,
+   "walnut_center": [
+    12.53,
+    14.85
+   ]
+  },
+  {
+   "index": 9,
+   "rotation_deg": 253.42,
+   "walnut_center": [
+    12.53,
+    15.85
+   ]
+  },
+  {
+   "index": 10,
+   "rotation_deg": 275.53,
+   "walnut_center": [
+    12.53,
+    15.85
+   ]
+  },
+  {
+   "index": 11,
+   "rotation_deg": 298.42,
+   "walnut_center": [
+    12.53,
+    16.85
+   ]
+  },
+  {
+   "index": 12,
+   "rotation_deg": 322.11,
+   "walnut_center": [
+    12.53,
+    16.85
+   ]
+  },
+  {
+   "index": 13,
+   "rotation_deg": 346.58,
+   "walnut_center": [
+    12.53,
+    15.85
+   ]
+  },
+  {
+   "index": 14,
+   "rotation_deg": 11.84,
+   "walnut_center": [
+    12.53,
+    15.85
+   ]
+  },
+  {
+   "index": 15,
+   "rotation_deg": 37.89,
+   "walnut_center": [
+    12.53,
+    16.85
+   ]
+  },
+  {
+   "index": 16,
+   "rotation_deg": 64.74,
+   "walnut_center": [
+    12.53,
+    16.85
+   ]
+  },
+  {
+   "index": 17,
+   "rotation_deg": 92.37,
+   "walnut_center": [
+    12.53,
+    17.85
+   ]
+  },
+  {
+   "index": 18,
+   "rotation_deg": 120.79,
+   "walnut_center": [
+    12.53,
+    17.85
+   ]
+  },
+  {
+   "index": 19,
+   "rotation_deg": 150.0,
+   "walnut_center": [
+    12.53,
+    16.85
+   ]
+  }
+ ],
+ "transitions": {
+  "enter_from": "10_rolling_right",
+  "enter_after_frame": 23,
+  "release_frame": 11
+ },
+ "notes": "Rolls (0-5), tips over the edge (6-10), loses support at frame 11 and tumbles faster. Apply engine gravity from frame 11; the walnut stays near the bottom of the cell so the engine can carry it down through the grate."
+}

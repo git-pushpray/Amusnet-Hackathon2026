@@ -1,0 +1,181 @@
+{
+ "id": 22,
+ "name": "picked_up_by_crow",
+ "title": "Walnut picked up by crow",
+ "image": "22_picked_up_by_crow.png",
+ "frame_width": 24,
+ "frame_height": 24,
+ "frame_count": 20,
+ "layout": "horizontal strip, left to right",
+ "fps": 18,
+ "loop": false,
+ "pivot": "ground->center",
+ "ground_row": 20,
+ "frames": [
+  {
+   "index": 0,
+   "rotation_deg": 90,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 1,
+   "rotation_deg": 90,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 2,
+   "rotation_deg": 95,
+   "walnut_center": [
+    10.53,
+    14.85
+   ]
+  },
+  {
+   "index": 3,
+   "rotation_deg": 92,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 4,
+   "rotation_deg": 86,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 5,
+   "rotation_deg": 77,
+   "walnut_center": [
+    11.53,
+    12.85
+   ]
+  },
+  {
+   "index": 6,
+   "rotation_deg": 69,
+   "walnut_center": [
+    11.53,
+    11.85
+   ]
+  },
+  {
+   "index": 7,
+   "rotation_deg": 63,
+   "walnut_center": [
+    11.53,
+    11.85
+   ]
+  },
+  {
+   "index": 8,
+   "rotation_deg": 60,
+   "walnut_center": [
+    11.53,
+    11.85
+   ]
+  },
+  {
+   "index": 9,
+   "rotation_deg": 62,
+   "walnut_center": [
+    11.53,
+    11.85
+   ]
+  },
+  {
+   "index": 10,
+   "rotation_deg": 69,
+   "walnut_center": [
+    11.53,
+    11.85
+   ]
+  },
+  {
+   "index": 11,
+   "rotation_deg": 78,
+   "walnut_center": [
+    11.53,
+    11.85
+   ]
+  },
+  {
+   "index": 12,
+   "rotation_deg": 87,
+   "walnut_center": [
+    11.53,
+    11.85
+   ]
+  },
+  {
+   "index": 13,
+   "rotation_deg": 95,
+   "walnut_center": [
+    11.53,
+    11.85
+   ]
+  },
+  {
+   "index": 14,
+   "rotation_deg": 96,
+   "walnut_center": [
+    11.53,
+    11.85
+   ]
+  },
+  {
+   "index": 15,
+   "rotation_deg": 91,
+   "walnut_center": [
+    11.53,
+    11.85
+   ]
+  },
+  {
+   "index": 16,
+   "rotation_deg": 87,
+   "walnut_center": [
+    11.53,
+    11.85
+   ]
+  },
+  {
+   "index": 17,
+   "rotation_deg": 88.5,
+   "walnut_center": [
+    11.53,
+    11.85
+   ]
+  },
+  {
+   "index": 18,
+   "rotation_deg": 91,
+   "walnut_center": [
+    11.53,
+    11.85
+   ]
+  },
+  {
+   "index": 19,
+   "rotation_deg": 90,
+   "walnut_center": [
+    11.53,
+    11.85
+   ]
+  }
+ ],
+ "transitions": {
+  "contact_frame": 2,
+  "next": "23_carried_by_flying_crow"
+ },
+ "notes": "Still (0-1), beak contact nudges it (2-3), the gripped broad end lifts first so it rotates nose-up (4-9), then levels into the held pose (10-19 = sheet 21/23)."
+}

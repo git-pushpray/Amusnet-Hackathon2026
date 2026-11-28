@@ -1,0 +1,150 @@
+{
+ "id": 31,
+ "name": "being_pushed",
+ "title": "Walnut being pushed",
+ "image": "31_being_pushed.png",
+ "frame_width": 24,
+ "frame_height": 24,
+ "frame_count": 16,
+ "layout": "horizontal strip, left to right",
+ "fps": 18,
+ "loop": false,
+ "pivot": "ground",
+ "ground_row": 20,
+ "frames": [
+  {
+   "index": 0,
+   "rotation_deg": 90,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 1,
+   "rotation_deg": 90,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 2,
+   "rotation_deg": 92,
+   "walnut_center": [
+    12.53,
+    14.85
+   ]
+  },
+  {
+   "index": 3,
+   "rotation_deg": 97.46,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 4,
+   "rotation_deg": 103.72,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 5,
+   "rotation_deg": 110.77,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 6,
+   "rotation_deg": 118.62,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 7,
+   "rotation_deg": 127.26,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 8,
+   "rotation_deg": 136.69,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 9,
+   "rotation_deg": 146.92,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 10,
+   "rotation_deg": 157.95,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 11,
+   "rotation_deg": 169.77,
+   "walnut_center": [
+    11.53,
+    12.85
+   ]
+  },
+  {
+   "index": 12,
+   "rotation_deg": 182.38,
+   "walnut_center": [
+    11.53,
+    12.85
+   ]
+  },
+  {
+   "index": 13,
+   "rotation_deg": 195.79,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 14,
+   "rotation_deg": 210.0,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 15,
+   "rotation_deg": 225.0,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  }
+ ],
+ "transitions": {
+  "push_frame": 2,
+  "next": "10_rolling_right",
+  "next_frame": 10
+ },
+ "notes": "Push lands on frame 2, the walnut rocks up over its edge and accelerates into a roll."
+}

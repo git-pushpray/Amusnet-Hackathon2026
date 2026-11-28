@@ -1,0 +1,214 @@
+{
+ "id": 30,
+ "name": "rolling_downhill",
+ "title": "Walnut rolling downhill",
+ "image": "30_rolling_downhill.png",
+ "frame_width": 24,
+ "frame_height": 24,
+ "frame_count": 24,
+ "layout": "horizontal strip, left to right",
+ "fps": 18,
+ "loop": false,
+ "pivot": "ground",
+ "ground_row": 20,
+ "frames": [
+  {
+   "index": 0,
+   "rotation_deg": 90.0,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 1,
+   "rotation_deg": 105.0,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 2,
+   "rotation_deg": 121.3,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 3,
+   "rotation_deg": 138.91,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 4,
+   "rotation_deg": 157.83,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 5,
+   "rotation_deg": 178.04,
+   "walnut_center": [
+    11.53,
+    11.85
+   ]
+  },
+  {
+   "index": 6,
+   "rotation_deg": 199.57,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 7,
+   "rotation_deg": 222.39,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 8,
+   "rotation_deg": 246.52,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 9,
+   "rotation_deg": 271.96,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 10,
+   "rotation_deg": 298.7,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 11,
+   "rotation_deg": 326.74,
+   "walnut_center": [
+    11.53,
+    12.85
+   ]
+  },
+  {
+   "index": 12,
+   "rotation_deg": 356.09,
+   "walnut_center": [
+    11.53,
+    11.85
+   ]
+  },
+  {
+   "index": 13,
+   "rotation_deg": 26.74,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 14,
+   "rotation_deg": 58.7,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 15,
+   "rotation_deg": 91.96,
+   "walnut_center": [
+    11.53,
+    14.85
+   ]
+  },
+  {
+   "index": 16,
+   "rotation_deg": 126.52,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 17,
+   "rotation_deg": 162.39,
+   "walnut_center": [
+    11.53,
+    12.85
+   ]
+  },
+  {
+   "index": 18,
+   "rotation_deg": 199.57,
+   "walnut_center": [
+    11.53,
+    11.85
+   ]
+  },
+  {
+   "index": 19,
+   "rotation_deg": 238.04,
+   "walnut_center": [
+    11.53,
+    12.85
+   ]
+  },
+  {
+   "index": 20,
+   "rotation_deg": 277.83,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 21,
+   "rotation_deg": 318.91,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 22,
+   "rotation_deg": 1.3,
+   "walnut_center": [
+    11.53,
+    11.85
+   ]
+  },
+  {
+   "index": 23,
+   "rotation_deg": 45.0,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  }
+ ],
+ "transitions": {
+  "enter_from": "10_rolling_right",
+  "next": "28_fast_rolling",
+  "next_frame": 0
+ },
+ "notes": "Angular speed ramps 15 -> 45 deg/frame (exactly 2 turns) with bumps from uneven ground; ends ready to continue as fast_rolling frame 0."
+}

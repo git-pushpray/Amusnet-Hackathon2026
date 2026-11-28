@@ -1,0 +1,117 @@
+{
+ "id": 37,
+ "name": "small_water_splash",
+ "title": "Small water splash",
+ "image": "37_small_water_splash.png",
+ "frame_width": 24,
+ "frame_height": 24,
+ "frame_count": 20,
+ "layout": "horizontal strip, left to right",
+ "fps": 18,
+ "loop": false,
+ "pivot": "center",
+ "ground_row": 20,
+ "frames": [
+  {
+   "index": 0,
+   "rotation_deg": null,
+   "walnut_center": null
+  },
+  {
+   "index": 1,
+   "rotation_deg": null,
+   "walnut_center": null
+  },
+  {
+   "index": 2,
+   "rotation_deg": null,
+   "walnut_center": null
+  },
+  {
+   "index": 3,
+   "rotation_deg": null,
+   "walnut_center": null
+  },
+  {
+   "index": 4,
+   "rotation_deg": null,
+   "walnut_center": null
+  },
+  {
+   "index": 5,
+   "rotation_deg": null,
+   "walnut_center": null
+  },
+  {
+   "index": 6,
+   "rotation_deg": null,
+   "walnut_center": null
+  },
+  {
+   "index": 7,
+   "rotation_deg": null,
+   "walnut_center": null
+  },
+  {
+   "index": 8,
+   "rotation_deg": null,
+   "walnut_center": null
+  },
+  {
+   "index": 9,
+   "rotation_deg": null,
+   "walnut_center": null
+  },
+  {
+   "index": 10,
+   "rotation_deg": null,
+   "walnut_center": null
+  },
+  {
+   "index": 11,
+   "rotation_deg": null,
+   "walnut_center": null
+  },
+  {
+   "index": 12,
+   "rotation_deg": null,
+   "walnut_center": null
+  },
+  {
+   "index": 13,
+   "rotation_deg": null,
+   "walnut_center": null
+  },
+  {
+   "index": 14,
+   "rotation_deg": null,
+   "walnut_center": null
+  },
+  {
+   "index": 15,
+   "rotation_deg": null,
+   "walnut_center": null
+  },
+  {
+   "index": 16,
+   "rotation_deg": null,
+   "walnut_center": null
+  },
+  {
+   "index": 17,
+   "rotation_deg": null,
+   "walnut_center": null
+  },
+  {
+   "index": 18,
+   "rotation_deg": null,
+   "walnut_center": null
+  },
+  {
+   "index": 19,
+   "rotation_deg": null,
+   "walnut_center": null
+  }
+ ],
+ "notes": "Origin = water surface at x 12, row 17. Crown + droplets rise, fall back, settle."
+}

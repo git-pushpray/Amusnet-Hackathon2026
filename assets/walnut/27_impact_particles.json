@@ -1,0 +1,97 @@
+{
+ "id": 27,
+ "name": "impact_particles",
+ "title": "Small impact particles",
+ "image": "27_impact_particles.png",
+ "frame_width": 24,
+ "frame_height": 24,
+ "frame_count": 16,
+ "layout": "horizontal strip, left to right",
+ "fps": 18,
+ "loop": false,
+ "pivot": "ground",
+ "ground_row": 20,
+ "frames": [
+  {
+   "index": 0,
+   "rotation_deg": null,
+   "walnut_center": null
+  },
+  {
+   "index": 1,
+   "rotation_deg": null,
+   "walnut_center": null
+  },
+  {
+   "index": 2,
+   "rotation_deg": null,
+   "walnut_center": null
+  },
+  {
+   "index": 3,
+   "rotation_deg": null,
+   "walnut_center": null
+  },
+  {
+   "index": 4,
+   "rotation_deg": null,
+   "walnut_center": null
+  },
+  {
+   "index": 5,
+   "rotation_deg": null,
+   "walnut_center": null
+  },
+  {
+   "index": 6,
+   "rotation_deg": null,
+   "walnut_center": null
+  },
+  {
+   "index": 7,
+   "rotation_deg": null,
+   "walnut_center": null
+  },
+  {
+   "index": 8,
+   "rotation_deg": null,
+   "walnut_center": null
+  },
+  {
+   "index": 9,
+   "rotation_deg": null,
+   "walnut_center": null
+  },
+  {
+   "index": 10,
+   "rotation_deg": null,
+   "walnut_center": null
+  },
+  {
+   "index": 11,
+   "rotation_deg": null,
+   "walnut_center": null
+  },
+  {
+   "index": 12,
+   "rotation_deg": null,
+   "walnut_center": null
+  },
+  {
+   "index": 13,
+   "rotation_deg": null,
+   "walnut_center": null
+  },
+  {
+   "index": 14,
+   "rotation_deg": null,
+   "walnut_center": null
+  },
+  {
+   "index": 15,
+   "rotation_deg": null,
+   "walnut_center": null
+  }
+ ],
+ "notes": "Origin = contact point (x 12, ground row). Spawn at the walnut's lowest pixel."
+}

@@ -1,0 +1,209 @@
+{
+ "id": 23,
+ "name": "carried_by_flying_crow",
+ "title": "Walnut carried by flying crow",
+ "image": "23_carried_by_flying_crow.png",
+ "frame_width": 24,
+ "frame_height": 24,
+ "frame_count": 24,
+ "layout": "horizontal strip, left to right",
+ "fps": 18,
+ "loop": true,
+ "pivot": "center",
+ "ground_row": 20,
+ "frames": [
+  {
+   "index": 0,
+   "rotation_deg": 90.0,
+   "walnut_center": [
+    11.53,
+    11.85
+   ]
+  },
+  {
+   "index": 1,
+   "rotation_deg": 90.0,
+   "walnut_center": [
+    11.53,
+    10.85
+   ]
+  },
+  {
+   "index": 2,
+   "rotation_deg": 90.0,
+   "walnut_center": [
+    11.53,
+    10.85
+   ]
+  },
+  {
+   "index": 3,
+   "rotation_deg": 90.0,
+   "walnut_center": [
+    11.53,
+    10.85
+   ]
+  },
+  {
+   "index": 4,
+   "rotation_deg": 90.0,
+   "walnut_center": [
+    11.53,
+    11.85
+   ]
+  },
+  {
+   "index": 5,
+   "rotation_deg": 90.0,
+   "walnut_center": [
+    11.53,
+    11.85
+   ]
+  },
+  {
+   "index": 6,
+   "rotation_deg": 90.0,
+   "walnut_center": [
+    11.53,
+    12.85
+   ]
+  },
+  {
+   "index": 7,
+   "rotation_deg": 90.0,
+   "walnut_center": [
+    11.53,
+    12.85
+   ]
+  },
+  {
+   "index": 8,
+   "rotation_deg": 90.0,
+   "walnut_center": [
+    11.53,
+    12.85
+   ]
+  },
+  {
+   "index": 9,
+   "rotation_deg": 90.0,
+   "walnut_center": [
+    11.53,
+    12.85
+   ]
+  },
+  {
+   "index": 10,
+   "rotation_deg": 90.0,
+   "walnut_center": [
+    11.53,
+    11.85
+   ]
+  },
+  {
+   "index": 11,
+   "rotation_deg": 90.0,
+   "walnut_center": [
+    11.53,
+    11.85
+   ]
+  },
+  {
+   "index": 12,
+   "rotation_deg": 90.0,
+   "walnut_center": [
+    11.53,
+    11.85
+   ]
+  },
+  {
+   "index": 13,
+   "rotation_deg": 90.0,
+   "walnut_center": [
+    11.53,
+    10.85
+   ]
+  },
+  {
+   "index": 14,
+   "rotation_deg": 90.0,
+   "walnut_center": [
+    11.53,
+    10.85
+   ]
+  },
+  {
+   "index": 15,
+   "rotation_deg": 90.0,
+   "walnut_center": [
+    11.53,
+    10.85
+   ]
+  },
+  {
+   "index": 16,
+   "rotation_deg": 90.0,
+   "walnut_center": [
+    11.53,
+    11.85
+   ]
+  },
+  {
+   "index": 17,
+   "rotation_deg": 90.0,
+   "walnut_center": [
+    11.53,
+    11.85
+   ]
+  },
+  {
+   "index": 18,
+   "rotation_deg": 90.0,
+   "walnut_center": [
+    11.53,
+    12.85
+   ]
+  },
+  {
+   "index": 19,
+   "rotation_deg": 90.0,
+   "walnut_center": [
+    11.53,
+    12.85
+   ]
+  },
+  {
+   "index": 20,
+   "rotation_deg": 90.0,
+   "walnut_center": [
+    11.53,
+    12.85
+   ]
+  },
+  {
+   "index": 21,
+   "rotation_deg": 90.0,
+   "walnut_center": [
+    11.53,
+    12.85
+   ]
+  },
+  {
+   "index": 22,
+   "rotation_deg": 90.0,
+   "walnut_center": [
+    11.53,
+    11.85
+   ]
+  },
+  {
+   "index": 23,
+   "rotation_deg": 90.0,
+   "walnut_center": [
+    11.53,
+    11.85
+   ]
+  }
+ ],
+ "notes": "Firmly held, no rotation; 2 wing-beat bob cycles per loop (12 frames each). Frames that look identical are timing holds inside the bob."
+}

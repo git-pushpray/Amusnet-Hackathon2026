@@ -1,0 +1,29 @@
+{
+ "id": 1,
+ "name": "attached_to_tree",
+ "title": "Walnut attached to tree",
+ "image": "01_attached_to_tree.png",
+ "frame_width": 24,
+ "frame_height": 24,
+ "frame_count": 1,
+ "layout": "horizontal strip, left to right",
+ "fps": 18,
+ "loop": false,
+ "pivot": "stem-top",
+ "ground_row": 20,
+ "frames": [
+  {
+   "index": 0,
+   "rotation_deg": 0.0,
+   "walnut_center": [
+    11.53,
+    10.85
+   ]
+  }
+ ],
+ "notes": "Stem top (row 0, x=11.5) attaches to the invisible branch.",
+ "stem_attach_point": [
+  11.5,
+  0
+ ]
+}

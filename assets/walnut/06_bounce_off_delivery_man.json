@@ -1,0 +1,216 @@
+{
+ "id": 6,
+ "name": "bounce_off_delivery_man",
+ "title": "Walnut bouncing off delivery man",
+ "image": "06_bounce_off_delivery_man.png",
+ "frame_width": 24,
+ "frame_height": 24,
+ "frame_count": 24,
+ "layout": "horizontal strip, left to right",
+ "fps": 18,
+ "loop": false,
+ "pivot": "center",
+ "ground_row": 20,
+ "frames": [
+  {
+   "index": 0,
+   "rotation_deg": 20,
+   "walnut_center": [
+    11.53,
+    7.85
+   ]
+  },
+  {
+   "index": 1,
+   "rotation_deg": 32,
+   "walnut_center": [
+    11.53,
+    7.85
+   ]
+  },
+  {
+   "index": 2,
+   "rotation_deg": 44,
+   "walnut_center": [
+    11.53,
+    8.85
+   ]
+  },
+  {
+   "index": 3,
+   "rotation_deg": 56,
+   "walnut_center": [
+    11.53,
+    9.85
+   ]
+  },
+  {
+   "index": 4,
+   "rotation_deg": 68,
+   "walnut_center": [
+    11.53,
+    11.85
+   ]
+  },
+  {
+   "index": 5,
+   "rotation_deg": 80,
+   "walnut_center": [
+    11.53,
+    13.85
+   ]
+  },
+  {
+   "index": 6,
+   "rotation_deg": 92,
+   "walnut_center": [
+    11.53,
+    15.85
+   ]
+  },
+  {
+   "index": 7,
+   "rotation_deg": 118,
+   "walnut_center": [
+    11.53,
+    15.85
+   ]
+  },
+  {
+   "index": 8,
+   "rotation_deg": 99,
+   "walnut_center": [
+    12.53,
+    14.85
+   ]
+  },
+  {
+   "index": 9,
+   "rotation_deg": 80,
+   "walnut_center": [
+    12.53,
+    12.85
+   ]
+  },
+  {
+   "index": 10,
+   "rotation_deg": 61,
+   "walnut_center": [
+    12.53,
+    11.85
+   ]
+  },
+  {
+   "index": 11,
+   "rotation_deg": 42,
+   "walnut_center": [
+    13.53,
+    10.85
+   ]
+  },
+  {
+   "index": 12,
+   "rotation_deg": 23,
+   "walnut_center": [
+    13.53,
+    10.85
+   ]
+  },
+  {
+   "index": 13,
+   "rotation_deg": 4,
+   "walnut_center": [
+    13.53,
+    9.85
+   ]
+  },
+  {
+   "index": 14,
+   "rotation_deg": 345,
+   "walnut_center": [
+    13.53,
+    9.85
+   ]
+  },
+  {
+   "index": 15,
+   "rotation_deg": 326,
+   "walnut_center": [
+    14.53,
+    8.85
+   ]
+  },
+  {
+   "index": 16,
+   "rotation_deg": 307,
+   "walnut_center": [
+    14.53,
+    8.85
+   ]
+  },
+  {
+   "index": 17,
+   "rotation_deg": 288,
+   "walnut_center": [
+    14.53,
+    9.85
+   ]
+  },
+  {
+   "index": 18,
+   "rotation_deg": 269,
+   "walnut_center": [
+    14.53,
+    9.85
+   ]
+  },
+  {
+   "index": 19,
+   "rotation_deg": 250,
+   "walnut_center": [
+    15.53,
+    10.85
+   ]
+  },
+  {
+   "index": 20,
+   "rotation_deg": 231,
+   "walnut_center": [
+    15.53,
+    10.85
+   ]
+  },
+  {
+   "index": 21,
+   "rotation_deg": 212,
+   "walnut_center": [
+    15.53,
+    11.85
+   ]
+  },
+  {
+   "index": 22,
+   "rotation_deg": 193,
+   "walnut_center": [
+    15.53,
+    13.85
+   ]
+  },
+  {
+   "index": 23,
+   "rotation_deg": 174,
+   "walnut_center": [
+    16.53,
+    14.85
+   ]
+  }
+ ],
+ "transitions": {
+  "contact_frames": [
+   6,
+   7
+  ],
+  "next": "04_falling"
+ },
+ "notes": "Contact with the cyclist's head on frames 6-7 (walnut bottom near row 23). Spin reverses on contact; rebounds diagonally right, peaks ~frame 16, then descends."
+}

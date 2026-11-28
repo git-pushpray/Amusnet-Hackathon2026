@@ -1,0 +1,25 @@
+{
+ "id": 21,
+ "name": "held_in_crow_beak",
+ "title": "Walnut held in crow's beak",
+ "image": "21_held_in_crow_beak.png",
+ "frame_width": 24,
+ "frame_height": 24,
+ "frame_count": 1,
+ "layout": "horizontal strip, left to right",
+ "fps": 18,
+ "loop": false,
+ "pivot": "center",
+ "ground_row": 20,
+ "frames": [
+  {
+   "index": 0,
+   "rotation_deg": 90.0,
+   "walnut_center": [
+    11.53,
+    11.85
+   ]
+  }
+ ],
+ "notes": "Horizontal, narrow tip facing left (broad end right). Mirror horizontally in engine if the crow faces the other way (light then comes from the upper right)."
+}

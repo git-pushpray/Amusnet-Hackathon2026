@@ -17,9 +17,11 @@ The debug panel is for testing only; remove `DebugPanel` from the main scene bef
 ## Layout
 
 ```
-scenes/main.tscn          Main scene. Put the map under the World node.
+scenes/main.tscn          Main scene. The map sits under the World node.
+scenes/map/               Street map: walnut and crow story, tree, snow
 scenes/ui/                Character frame + decision clock, choice ring, debug panel
 scenes/ui/shaders/        Destiny colouring, time-stop grey, pixel scaling
+assets/                   City, crow and walnut sprites
 art/ui/                   Frame, clock and choice ring sprites
 art/fonts/                VT323 (OFL licence included)
 docs/                     Game design document

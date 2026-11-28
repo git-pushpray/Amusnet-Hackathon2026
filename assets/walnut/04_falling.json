@@ -1,0 +1,209 @@
+{
+ "id": 4,
+ "name": "falling",
+ "title": "Walnut falling (gentle tumble)",
+ "image": "04_falling.png",
+ "frame_width": 24,
+ "frame_height": 24,
+ "frame_count": 24,
+ "layout": "horizontal strip, left to right",
+ "fps": 18,
+ "loop": true,
+ "pivot": "center",
+ "ground_row": 20,
+ "frames": [
+  {
+   "index": 0,
+   "rotation_deg": 60.0,
+   "walnut_center": [
+    12.53,
+    11.85
+   ]
+  },
+  {
+   "index": 1,
+   "rotation_deg": 78.11,
+   "walnut_center": [
+    12.53,
+    11.85
+   ]
+  },
+  {
+   "index": 2,
+   "rotation_deg": 96.0,
+   "walnut_center": [
+    12.53,
+    12.85
+   ]
+  },
+  {
+   "index": 3,
+   "rotation_deg": 113.49,
+   "walnut_center": [
+    12.53,
+    12.85
+   ]
+  },
+  {
+   "index": 4,
+   "rotation_deg": 130.39,
+   "walnut_center": [
+    12.53,
+    12.85
+   ]
+  },
+  {
+   "index": 5,
+   "rotation_deg": 146.59,
+   "walnut_center": [
+    12.53,
+    11.85
+   ]
+  },
+  {
+   "index": 6,
+   "rotation_deg": 162.0,
+   "walnut_center": [
+    12.53,
+    11.85
+   ]
+  },
+  {
+   "index": 7,
+   "rotation_deg": 176.59,
+   "walnut_center": [
+    11.53,
+    11.85
+   ]
+  },
+  {
+   "index": 8,
+   "rotation_deg": 190.39,
+   "walnut_center": [
+    11.53,
+    10.85
+   ]
+  },
+  {
+   "index": 9,
+   "rotation_deg": 203.49,
+   "walnut_center": [
+    11.53,
+    10.85
+   ]
+  },
+  {
+   "index": 10,
+   "rotation_deg": 216.0,
+   "walnut_center": [
+    10.53,
+    10.85
+   ]
+  },
+  {
+   "index": 11,
+   "rotation_deg": 228.11,
+   "walnut_center": [
+    10.53,
+    11.85
+   ]
+  },
+  {
+   "index": 12,
+   "rotation_deg": 240.0,
+   "walnut_center": [
+    10.53,
+    11.85
+   ]
+  },
+  {
+   "index": 13,
+   "rotation_deg": 251.89,
+   "walnut_center": [
+    10.53,
+    11.85
+   ]
+  },
+  {
+   "index": 14,
+   "rotation_deg": 264.0,
+   "walnut_center": [
+    10.53,
+    12.85
+   ]
+  },
+  {
+   "index": 15,
+   "rotation_deg": 276.51,
+   "walnut_center": [
+    10.53,
+    12.85
+   ]
+  },
+  {
+   "index": 16,
+   "rotation_deg": 289.61,
+   "walnut_center": [
+    10.53,
+    12.85
+   ]
+  },
+  {
+   "index": 17,
+   "rotation_deg": 303.41,
+   "walnut_center": [
+    10.53,
+    11.85
+   ]
+  },
+  {
+   "index": 18,
+   "rotation_deg": 318.0,
+   "walnut_center": [
+    10.53,
+    11.85
+   ]
+  },
+  {
+   "index": 19,
+   "rotation_deg": 333.41,
+   "walnut_center": [
+    11.53,
+    11.85
+   ]
+  },
+  {
+   "index": 20,
+   "rotation_deg": 349.61,
+   "walnut_center": [
+    11.53,
+    10.85
+   ]
+  },
+  {
+   "index": 21,
+   "rotation_deg": 6.51,
+   "walnut_center": [
+    11.53,
+    10.85
+   ]
+  },
+  {
+   "index": 22,
+   "rotation_deg": 24.0,
+   "walnut_center": [
+    12.53,
+    10.85
+   ]
+  },
+  {
+   "index": 23,
+   "rotation_deg": 41.89,
+   "walnut_center": [
+    12.53,
+    11.85
+   ]
+  }
+ ],
+ "notes": "Centred; the engine moves it downward. One tumble per loop with uneven speed and a slight sway."
+}
