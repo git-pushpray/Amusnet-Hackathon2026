@@ -2,12 +2,11 @@ extends Node2D
 ## Walnut story along the park and street; the player flies the crow with WASD.
 
 const GROUND := 224.0                # sidewalk line
-const RIDE_SPEED := 55.0
-const LEAVE_SPEED := 90.0
+const RIDE_SPEED := 45.0              # the rider's one speed, from riding in on the left to riding away: well
+									 # under the crow's flight (SPEED), so the crow catches him easily
+const PEDAL := RIDE_SPEED / 55.0     # the cycling sheets were drawn for 55 px/s; pedal to match
 const ROAD := Vector2(960, GROUND)   # where the cat's push leaves the walnut, on the pavement
 const PECKS_TO_DROP := 3             # the third peck at the bag makes the rider brake and lose the walnut
-const BAG_SPEED := 30.0              # the rider cycles slowly while the walnut is on the bag, so the crow can catch up
-const JOLT_SPEED := 100.0            # the rider's burst of speed each time the bag is pecked
 const APPROACH_X := 1700.0           # left alone, the rider waits here until the crow catches up
 const LIGHT_SIGHT := 160.0           # how near the crow must be before the corner light changes
 const STOPPIE_X := 1896.0            # the rider's hard stop at the red light, short of the bus lane
@@ -22,9 +21,13 @@ const BAG_FOLLOW_SECONDS := 2.5 * INTRO_PACE
 const CROW_CAMERA_RETURN_SECONDS := 1.6 * INTRO_PACE
 const STAND := Vector2(-10, 2)       # standing rider's feet beside the parked bike
 const DOOR := Vector2(44, 118)       # door_opening overlay inside house_brick.png
+const BAG_INSIDE_W := 14.0         # the bag's inside width within the rim on the 96x80 bike sheets
 const BIKE_OFFSET := Vector2(-48, -75)    # biker cell offset so the position is the wheels' ground point
 const CRASH_OFFSET := Vector2(-48, -95)   # the same for the 184x100 crash cells, ground row 95
-const CRASH_SHEETS := ["41_hit_by_walnut_crash", "44_getting_up"]
+const CRASH_SHEETS := ["41_hit_by_walnut_crash", "44_getting_up_after_crash", "45_lifting_bike_back_up"]
+const PIZZA_LEANING := preload("res://assets/delivery_man/pizza_box_leaning.png")  # leaning on the bag's back wall
+const WALNUT_IN_BAG := preload("res://assets/delivery_man/walnut_in_bag.png")       # at the rider's scale
+const CRASH_PACE := 0.5              # the crash, getting up and back on play at half speed
 const CRASH_HIT := 8                 # crash frame the walnut meets his helmet; his head snaps down on 9
 const CRASH_DOWN := 33               # crash frame he lies still, the walnut landing on his bag
 const DOORSTEP := Vector2(7, 38)     # rider's feet at the door, from the door's top-left: on the top step
@@ -38,6 +41,7 @@ const BAG_REACH := 72.0              # outline and E range for the bag: outlined
 const PECK_FLIGHT := 240.0           # px/s the crow closes in on the bag before a peck
 const CAT_SPEED := 55.0
 const DOG_SPEED := 80.0
+const DOG_RUN := 150.0                # the dog's dash across the street in front of the braked bus
 const PECK_REACH := 16.0             # horizontal distance at which a low crow pecks the dropped walnut on
 const PECK_HOP := 160.0              # how far one peck sends it
 const ANIMALS := "res://assets/city/animals/"
@@ -156,8 +160,11 @@ var cat_anim: Tween         # steps the cat sprite through its sheet
 var rider_busy := false     # a one-shot consequence sheet is playing on the rider
 var rider_next := ""        # what he goes back to after it
 var rider_balloon := false  # he bought a balloon and tied it to his bag
-var bag_tops := {}          # biker sheet -> per-frame top of the delivery bag, in cell pixels
-var on_bag := false         # the walnut follows the bag frame by frame (the crash and getting back on)
+var bag := {}               # biker sheet -> per frame [top x, top y, inside x0, y0, x1, y1, back wall side], cell pixels
+var bag_masks := {}         # biker sheet -> its bag's inside, laid out like the sheet
+var nut_in := false         # the walnut is inside the bag; only an event takes it out
+var pizza_in := true        # the pizza box is inside the bag
+var bag_seen := false       # the bag shows its inside: from when he pedals off after the crash
 var _balloon_prop: Sprite2D # that balloon, for the sheets that do not draw it
 var _ring_closed_frame := -1  # process frame the last choice closed on
 var power_cable: Sprite2D
@@ -181,6 +188,8 @@ func _ready() -> void:
 	cat.show()
 	_make_arrow()
 	_make_pigeon()
+	biker.material.set_shader_parameter("pizza_tex", PIZZA_LEANING)
+	biker.material.set_shader_parameter("nut_tex", WALNUT_IN_BAG)
 	power_cable = Sprite2D.new()
 	power_cable.centered = false
 	power_cable.position = POWER_CABLE
@@ -237,7 +246,7 @@ func _load_sprites() -> void:
 	for key in sheets:
 		var a: Dictionary = sheets[key]
 		if a.frame_w == 96:
-			_add(bike, key, "res://assets/delivery_man/%s.png" % key, Vector2i(96, 80), 18, a.loop)
+			_add(bike, key, "res://assets/delivery_man/%s.png" % key, Vector2i(96, 80), 18.0 * PEDAL if a.loop else 18.0, a.loop)
 		else:  # on foot, played once each time
 			_add(foot, key, "res://assets/delivery_man/%s.png" % key, Vector2i(48, 64), 18, false)
 	_add(foot, "43_walking_away_back_view", "res://assets/delivery_man/43_walking_away_back_view.png", Vector2i(68, 68), 18, true)
@@ -246,13 +255,13 @@ func _load_sprites() -> void:
 	for sheet in ["rider_ring_bell", "rider_pizza_box_falls", "rider_buy_balloon"]:  # the consequence sheets
 		_add(bike, sheet, CONSEQUENCES + sheet + ".png", Vector2i(96, 80), 12, false)
 	for sheet in ["rider_pedal_hard", "rider_cycling_with_balloon"]:
-		_add(bike, sheet, CONSEQUENCES + sheet + ".png", Vector2i(96, 80), 14, true)
-	for sheet in CRASH_SHEETS:  # tools/gen_getting_up.py makes the getting-up sheet and the bag tops
-		_add(bike, sheet, "res://assets/delivery_man/%s.png" % sheet, Vector2i(184, 100), 18, false)
+		_add(bike, sheet, CONSEQUENCES + sheet + ".png", Vector2i(96, 80), 14.0 * PEDAL, true)
+	for sheet in CRASH_SHEETS:  # tools/gen_getting_up.py finds the bag tops on them
+		_add(bike, sheet, "res://assets/delivery_man/%s.png" % sheet, Vector2i(184, 100), 20, false)
 	_add(foot, "24_walking", "res://assets/delivery_man/24_walking.png", Vector2i(48, 64), 18, true)
-	var tops := _json("res://assets/delivery_man/bag_tops.json")
-	for sheet in tops:
-		bag_tops[sheet] = tops[sheet].map(func(p: Array) -> Vector2: return Vector2(p[0], p[1]))
+	bag = _json("res://assets/delivery_man/bag_tops.json")  # tools/gen_getting_up.py
+	for sheet in bag:
+		bag_masks[sheet] = load("res://assets/delivery_man/bag_masks/%s.png" % sheet)
 	biker.sprite_frames = bike
 	rider.sprite_frames = foot
 	biker.animation_changed.connect(_rider_balloon_shown)
@@ -378,6 +387,46 @@ static func _add(frames: SpriteFrames, key: String, path: String, cell: Vector2i
 
 
 ## Runs after tweens so the walnut stays in the beak or on the bicycle.
+## Puts the walnut into the rider's bag, or takes it out. Inside, the walnut sprite is hidden and the
+## bag's shader draws it in there.
+func _in_bag(on: bool) -> void:
+	nut_in = on
+	walnut.visible = not on
+
+
+## The pizza box leaves the bag: it slid off, or he took it out to deliver it.
+func take_pizza_out() -> void:
+	pizza_in = false
+
+
+## Once he pedals off after the crash, with the walnut and the pizza box in it, the bag shows its inside:
+## its own pixels go dark inside a dark red rim, the box leaning on its back wall and the walnut on its
+## floor at the front. Once either is out the bag is solid.
+func _show_bag(frame: Array) -> void:
+	var sheet := String(biker.animation)
+	var open: bool = bag_seen and nut_in and pizza_in and frame[2] >= 0
+	biker.material.set_shader_parameter("bag_open", open)
+	if not open:
+		return
+	var x0: float = frame[2] + 1.0  # within the rim
+	var y0: float = frame[3] + 1.0
+	# the traced right edge jitters a pixel or two frame to frame (most when he stands still), so on the
+	# bike sheets the inside keeps one width from its left edge; the crash sheets tilt the bag, so keep theirs
+	var x1: float = frame[4] if sheet in CRASH_SHEETS else x0 + BAG_INSIDE_W
+	var y1: float = frame[5]
+	var box := Vector2(PIZZA_LEANING.get_size().x, minf(PIZZA_LEANING.get_size().y, y1 - y0))
+	var nut := WALNUT_IN_BAG.get_size()
+	var against_right: bool = frame[6] > 0
+	var box_x := x1 - box.x if against_right else x0
+	var nut_x := x0 if against_right else x1 - nut.x  # the front corner, away from him
+	biker.material.set_shader_parameter("bag_mask", bag_masks[sheet])
+	biker.material.set_shader_parameter("bag_cell", Vector2(184, 100) if sheet in CRASH_SHEETS else Vector2(96, 80))
+	biker.material.set_shader_parameter("bag_rect", Vector4(frame[2], frame[3], frame[4] + 1.0, frame[5] + 1.0))
+	biker.material.set_shader_parameter("pizza_rect", Vector4(box_x, y1 - box.y, box.x if against_right else -box.x, box.y))
+	biker.material.set_shader_parameter("nut_rect", Vector4(nut_x, y1 - nut.y, nut.x, nut.y))
+	walnut.position = biker.position + (Vector2(nut_x + nut.x / 2.0, y1) + biker.offset) * biker.scale  # where it comes out
+
+
 func _attach() -> void:
 	if holding and beaks.has(String(crow.animation)):
 		var point: Vector2 = beaks[String(crow.animation)][crow.frame]
@@ -385,9 +434,15 @@ func _attach() -> void:
 			point.x = 48 - point.x
 		walnut.position = crow.position + (crow.offset + point) * crow.scale
 	if riding:
-		if on_bag and bag_tops.has(String(biker.animation)):
-			nut_at = (bag_tops[String(biker.animation)][biker.frame] + biker.offset) * biker.scale
-		walnut.position = biker.position + nut_at
+		var frames: Array = bag.get(String(biker.animation), [])
+		if nut_in and biker.frame < frames.size():
+			var frame: Array = frames[biker.frame]
+			nut_at = (Vector2(frame[0], frame[1]) + biker.offset) * biker.scale
+			walnut.position = biker.position + nut_at
+			_show_bag(frame)
+		else:
+			walnut.position = biker.position + nut_at
+			biker.material.set_shader_parameter("bag_open", false)
 	if pigeon_carry:
 		var beak := PIGEON_BEAK * PIGEON_SCALE
 		if pigeon.flip_h:
@@ -654,14 +709,10 @@ func _peck_jolt() -> void:
 	_bump(2.0)
 	if jolt:
 		jolt.kill()
-	_bike("14_cycling_quickly")
-	ride_speed = JOLT_SPEED
+	_bike("19_looking_back_after_peck")  # startled, he looks back but keeps his speed
 	jolt = create_tween()
-	jolt.tween_property(self, "ride_speed", BAG_SPEED, 1.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
-	jolt.tween_callback(_bike.bind("15_cycling_slowly"))
-	var hop := create_tween()  # the walnut jumps on the bag
-	hop.tween_property(self, "nut_at", BAG + Vector2(0, -4), 0.1).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	hop.tween_property(self, "nut_at", BAG, 0.15).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	jolt.tween_interval(1.0)
+	jolt.tween_callback(_bike.bind("13_cycling_normal"))
 	await _until_frame(crow, 10)
 	_bird("fly_dir_1_right", MID)
 	control = true
@@ -670,7 +721,7 @@ func _peck_jolt() -> void:
 func _peck_bag() -> void:
 	if jolt:
 		jolt.kill()  # its last step would put him back to cycling over the brake
-	ride_speed = BAG_SPEED
+	ride_speed = RIDE_SPEED
 	control = false
 	while rider_busy:  # a bell or pizza sheet still playing would swallow the brake
 		await ticked
@@ -682,6 +733,7 @@ func _peck_bag() -> void:
 	await crow.animation_finished
 	_bird("fly_dir_1_right", MID)
 	_move(crow, Vector2(crow.position.x - 6, GROUND - PIVOT_STEP.y), 0.3, Tween.TRANS_SINE, Tween.EASE_OUT)
+	_in_bag(false)
 	riding = false
 	_rider_wonders()
 	await _hop(Vector2(biker.position.x + 10, GROUND), 6.0, 0.35)  # just drops off the bag
@@ -772,10 +824,13 @@ func _rider_wonders() -> void:
 	rider.hide()
 	_bike("26_getting_on_bicycle")
 	await biker.animation_finished
+	if &"peck_late_rider" in dominoes._later[&"crossroad"]:
+		_bike("27_stationary_on_bicycle")  # he dawdles here; dominoes sends him late across the junction
+		return
 	_bike("21_resuming_cycling")
 	await biker.animation_finished
 	_bike("13_cycling_normal")
-	ride_speed = LEAVE_SPEED
+	ride_speed = RIDE_SPEED
 	ride_to = RIGHT + 200.0  # past the camera limit
 
 
@@ -798,6 +853,7 @@ func _deliver_pizza() -> void:
 	_bike("22_getting_off_bicycle")
 	await biker.animation_finished
 	_bike("bike_parked")
+	take_pizza_out()  # he takes the box out of the bag
 	var kerb := biker.position + STAND
 	rider.position = kerb
 	rider.flip_h = false
@@ -838,7 +894,7 @@ func _ride_off(kerb: Vector2) -> void:
 	_bike("21_resuming_cycling")
 	await biker.animation_finished
 	_bike("13_cycling_normal")
-	ride_speed = LEAVE_SPEED
+	ride_speed = RIDE_SPEED
 	ride_to = RIGHT + 200.0  # past the camera limit
 
 
@@ -1099,8 +1155,8 @@ func _run_the_light() -> void:
 	if stopped:
 		_bike("21_resuming_cycling")
 		await _wait(0.3)
-	_bike("14_cycling_quickly")
-	ride_speed = 80.0
+	_bike("13_cycling_normal")
+	ride_speed = RIDE_SPEED
 	ride_to = STOPPIE_X
 	while biker.position.x < STOPPIE_X - 40.0:
 		await ticked
@@ -1114,6 +1170,7 @@ func _run_the_light() -> void:
 func _stoppie() -> void:
 	at_light = true
 	ride_speed = 0.0  # holds him while the bike tips around its front tyre
+	_in_bag(false)
 	riding = false
 	_bike("17_braking_suddenly_RAW")
 	Audio.sfx(&"bike_brake")
@@ -1240,17 +1297,19 @@ func _brake_for_dog() -> void:
 	dog.show()
 	dog.modulate = Color.WHITE
 	dog.z_index = 6
-	dog.position = Vector2(LANE_X - 50.0, GROUND + 2.0)
+	# one side-view run along the whole street, in front of the bus; its paws kick the walnut on as it passes
+	var half := 250.0  # half the view, as dominoes._camera_left
+	var mid := camera.get_screen_center_position().x
+	dog.position = Vector2(mid - half - 40.0, GROUND + 2.0)
 	dog.flip_h = false
-	dog.play("front")  # running across in front of the bus, seen at an angle
-	await _move(dog, Vector2(LANE_X - 12.0, GROUND + 2.0), 0.6)
-	if not walnut_flicked and not sunk:
-		walnut_flicked = true
-		dog.play("swipe")  # a swipe of the paw sends it to the grate
-		await dog.animation_finished
-		_flick()
-	dog.play("front")
-	await _move(dog, Vector2(SEWER.x + 40.0, GROUND + 2.0), 1.0)
+	dog.play("run")
+	var run := create_tween()
+	run.tween_property(dog, "position:x", mid + half + 40.0, (2.0 * half + 80.0) / DOG_RUN)
+	while run.is_running():
+		if dog.position.x >= walnut.position.x - 6.0 and not walnut_flicked and not sunk:
+			walnut_flicked = true
+			_flick()
+		await ticked
 	dog.hide()
 	bus_frame = 0
 	var go := create_tween()
@@ -1394,12 +1453,11 @@ func _story() -> void:
 		await started
 	var intro_delay := (0.6 if wait_for_start else 2.0) * INTRO_PACE
 	var intro := intro_delay + (1.0 + 0.5 + 0.6 + 0.3) * INTRO_PACE
-	ride_speed = RIDE_SPEED / INTRO_PACE
+	ride_speed = RIDE_SPEED
 	fall *= INTRO_PACE
 	detach *= INTRO_PACE
 	crow.speed_scale = 1.0 / INTRO_PACE
 	walnut.speed_scale = 1.0 / INTRO_PACE
-	biker.speed_scale = 1.0 / INTRO_PACE
 	biker.position = Vector2(meet - 360.0 * INTRO_PACE - ride_speed * intro, RIDE_Y)  # room for three pecks
 	_bike("13_cycling_normal")
 	ride_to = meet
@@ -1433,36 +1491,38 @@ func _story() -> void:
 	await _move(walnut, Vector2(BRANCH.x, RIDE_Y + HEAD.y), fall, Tween.TRANS_QUAD, Tween.EASE_IN)
 
 	# 3. the walnut knocks him off his bike and lands on his bag as he hits the snow. He picks himself
-	#    up, climbs back on, looks back startled and pedals off slowly with the walnut on the bag.
+	#    up, rubs his helmet, lifts the bike, climbs back on and pedals off slowly with the walnut on the bag.
 	ride_speed = 0.0
 	ride_to = biker.position.x
 	nut_at = HEAD
 	riding = true
+	biker.speed_scale = CRASH_PACE / INTRO_PACE
 	_bike("41_hit_by_walnut_crash")
 	biker.frame = CRASH_HIT
 	_bird("30_surprised_reaction")
 	_puff(walnut.position)
 	_nut("spinning_midair")
 	var crash_fps: float = biker.sprite_frames.get_animation_speed("41_hit_by_walnut_crash") * biker.speed_scale
-	var lying_top: Vector2 = (bag_tops["41_hit_by_walnut_crash"][CRASH_DOWN] + CRASH_OFFSET) * biker.scale
+	var lying: Array = bag["41_hit_by_walnut_crash"][CRASH_DOWN]
+	var lying_top: Vector2 = (Vector2(lying[0], lying[1]) + CRASH_OFFSET) * biker.scale
 	var arc := create_tween()
 	arc.tween_method(func(k: float): nut_at = HEAD.lerp(lying_top, k) + Vector2(0, -40.0 * 4.0 * k * (1.0 - k)), 0.0, 1.0, (CRASH_DOWN - CRASH_HIT) / crash_fps)
 	await arc.finished
-	on_bag = true
+	_in_bag(true)  # it drops in
 	_nut("bounce_on_delivery_bag")
 	await biker.animation_finished
 	_nut("sitting_on_delivery_bag")
-	for sheet in ["44_getting_up", "26_getting_on_bicycle", "19_looking_back_after_peck"]:
+	for sheet in ["44_getting_up_after_crash", "45_lifting_bike_back_up", "26_getting_on_bicycle"]:
 		_bike(sheet)
 		await biker.animation_finished
 	_nut("wobbling_on_bicycle")
+	bag_seen = true  # pedalling again: the bag shows what is in it
 	_bike("21_resuming_cycling")
 	await biker.animation_finished
-	on_bag = false
-	nut_at = BAG
+	biker.speed_scale = 1.0  # pedals at his one speed, as he rode in
 	ride_to = APPROACH_X
-	ride_speed = BAG_SPEED
-	_bike("15_cycling_slowly")
+	ride_speed = RIDE_SPEED
+	_bike("13_cycling_normal")
 	await _wait(BAG_FOLLOW_SECONDS)
 	await _pan_to_crow()
 	crow.speed_scale = 1.0

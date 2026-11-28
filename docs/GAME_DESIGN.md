@@ -34,7 +34,7 @@ Upon pressing Play, the camera begins extremely zoomed in on a crow. It graduall
 
 After a few seconds, the crow begins pecking at a walnut, eventually causing it to fall.
 
-The walnut lands on the head of a passing pizza delivery man riding a bicycle. Startled, he is thrown over the handlebars into the snow, and the walnut bounces onto the delivery bag on his back. He picks himself up, climbs back on, looks back in surprise and rides on slowly with the walnut on the bag.
+The walnut lands on the head of a passing pizza delivery man riding a bicycle. Startled, he is thrown over the handlebars into the snow, and the walnut bounces onto the delivery bag on his back. He picks himself up, rubs his helmet, lifts his bike back up, climbs on and rides on slowly with the walnut still on the bag.
 
 Once the walnut settles on the bag, the camera follows the rider for 2.5 seconds, then eases back to the crow. The player gains control as the camera arrives. A brief WASD and E prompt appears as the chase begins.
 
@@ -42,11 +42,13 @@ Once the walnut settles on the bag, the camera follows the rider for 2.5 seconds
 
 While following the delivery man, his delivery bag receives a white outline, indicating a possible interaction.
 
-While the walnut is on the bag, the delivery man cycles slowly so the crow can catch up.
+The delivery man rides at one steady speed throughout, clearly slower than the crow flies, so the crow can catch up.
+
+The walnut drops inside the bag and stays there until an event knocks or throws it out. Once the rider is pedalling again after the crash, the bag shows its inside: dark within a red rim, the pizza box leaning against its back wall and the walnut on its floor. As soon as either leaves the bag (the walnut is knocked or thrown out, the box slides off, or he takes it out to deliver it), the bag turns solid again.
 
 ### Option A — Interact with the delivery bag
 
-The crow pecks the bag; after the first peck, each press of **E** near the bag pecks again. Each peck makes the startled delivery man lurch forward with the walnut still on the bag. On the third peck, or when he reaches the sleeping cat after any peck, he brakes and the walnut drops off and rolls away.
+The crow pecks the bag; after the first peck, each press of **E** near the bag pecks again. Each peck startles the delivery man into looking back, with the walnut still on the bag. On the third peck, or when he reaches the sleeping cat after any peck, he brakes and the walnut drops off and rolls away.
 
 This alters the timing of the delivery man's journey and introduces additional environmental interactions.
 
