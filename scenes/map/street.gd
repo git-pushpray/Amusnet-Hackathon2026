@@ -154,12 +154,16 @@ var _balloon_prop: Sprite2D # that balloon, for the sheets that do not draw it
 var power_cable: Sprite2D
 const BUS_BRAKE := preload("res://assets/consequences/bus_brake.png")
 const BUS_SKID := preload("res://assets/consequences/bus_skid.png")
+const CRASH_FEATHERS := preload("res://assets/city/fx/crash_feathers.png")
 var bus_frame := 0           # 64 px column of the bus sheet being shown
 var skid_marks: Sprite2D
 
 
 func _ready() -> void:
 	Audio.reset()  # a reload after a crash or an ending starts on the main theme again
+	shatter.material.set_shader_parameter("feathers", CRASH_FEATHERS)
+	if get_tree().has_meta(&"fade_after_crash"):
+		_fade_in_after_crash()
 	_load_sprites()
 	_spawn_npcs()
 	add_child(dominoes)
@@ -1261,7 +1265,7 @@ func _crow_centre() -> Vector2:
 	return crow.position - (Vector2.ZERO if airborne else PIVOT_STEP)
 
 
-## Premature ending: the crow flies at the camera, the screen shatters, the run restarts.
+## Premature ending: the crow hits the camera, the frame tears apart and the run restarts.
 func _crash() -> void:
 	control = false
 	crow.z_index = 10
@@ -1274,11 +1278,23 @@ func _crash() -> void:
 	tween.tween_property(crow, "scale", Vector2.ONE * 5.0, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	await tween.finished
 	shatter.get_parent().show()
-	Audio.sfx(&"glass_shatter")
-	var glass := create_tween()
-	glass.tween_method(func(v: float): shatter.material.set_shader_parameter("progress", v), 0.0, 1.0, 1.2)
-	await glass.finished
+	Audio.sfx(&"crow_flap")
+	var tear := create_tween()
+	tear.tween_method(func(v: float): shatter.material.set_shader_parameter("progress", v), 0.0, 1.0, 1.2)
+	await tear.finished
+	get_tree().set_meta(&"fade_after_crash", true)
 	get_tree().reload_current_scene()
+
+
+func _fade_in_after_crash() -> void:
+	get_tree().remove_meta(&"fade_after_crash")
+	var layer := shatter.get_parent() as CanvasLayer
+	shatter.material.set_shader_parameter("progress", 0.0)
+	shatter.material.set_shader_parameter("reset_cover", 1.0)
+	layer.show()
+	var fade := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	fade.tween_method(func(a: float): shatter.material.set_shader_parameter("reset_cover", a), 1.0, 0.0, 0.42)
+	fade.tween_callback(layer.hide)
 
 
 ## Optional interaction: wake the sleeping cat, or leave it.
