@@ -17,6 +17,7 @@ var _last_result := ""
 
 
 func _ready() -> void:
+	hide()
 	start_button.pressed.connect(_start)
 	choose_button.pressed.connect(_choose)
 	$Panel/Endings/Apocalypse.pressed.connect(hud.add_destiny.bind(&"apocalypse", 0.1))
@@ -45,7 +46,11 @@ func _choose() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_T:
+	if not (event is InputEventKey and event.pressed and not event.echo):
+		return
+	if event.keycode == KEY_F1:
+		visible = not visible
+	elif event.keycode == KEY_T and visible:
 		_start()
 
 

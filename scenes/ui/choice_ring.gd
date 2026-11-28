@@ -16,6 +16,7 @@ var _count := 0
 var _selected := 0
 var _open := false
 var _alpha := 0.0
+var _leave := -1
 
 
 func _ready() -> void:
@@ -33,7 +34,8 @@ func _ready() -> void:
 	$Root/Butterfly.material = hud.crow.material
 
 
-func ask(texts: Array) -> void:
+func ask(texts: Array, leave_index := -1) -> void:
+	_leave = leave_index
 	_count = clampi(texts.size(), 1, 2)
 	for i in 2:
 		var used := i < _count
@@ -57,6 +59,8 @@ func confirm() -> void:
 	var pick := _selected
 	_open = false
 	hud.choose()
+	if pick == _leave:
+		hud.push_destiny(&"ordinary")
 	chosen.emit(pick)
 
 

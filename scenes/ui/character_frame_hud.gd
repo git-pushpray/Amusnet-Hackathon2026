@@ -105,6 +105,8 @@ func _end_decision(timed_out: bool) -> void:
 	_deciding = false
 	_end_remaining = clampf(_time_left / decision_seconds, 0.0, 1.0)
 	viewport_box.position = Vector2.ZERO
+	if timed_out:
+		push_destiny(&"ordinary")
 	decision_ended.emit(timed_out)
 
 

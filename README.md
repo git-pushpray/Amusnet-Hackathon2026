@@ -6,10 +6,15 @@ A 2D choice-driven adventure about a crow chasing a walnut through a city (theme
 
 Open `project.godot` in **Godot 4.7.2** and press **F5**. The main scene is `scenes/main.tscn`.
 
+## Play
+
+After the walnut falls from the tree, steer the crow with **W A S D**. Fly down to land, use **A/D** to walk and **W** to take off. Follow the walnut to the sewer grate, touch it to pick it up, then land at the far end of the street. **Enter** restarts.
+
 ## Test controls (debug panel, top right)
 
+- **F1**: show or hide the panel (hidden at start). **T** works only while it is shown.
 - **T** or **Start decision**: slows time, starts the 8 s clock and shows two test choices.
-- In the choice ring: **Left/Right** + **Enter**/**Space**, **1–2**, or the **mouse**. Doing nothing for 8 s counts as "do nothing".
+- In the choice ring: **Left/Right** + **Enter**/**Space**, **1–2**, or the **mouse**. Doing nothing for 8 s counts as "do nothing" and pushes Ordinary one step.
 - **+10%** buttons push each ending (Apocalypse, Ordinary, Miracle); **Reset** clears them.
 
 The debug panel is for testing only; remove `DebugPanel` from the main scene before shipping.
@@ -18,7 +23,7 @@ The debug panel is for testing only; remove `DebugPanel` from the main scene bef
 
 ```
 scenes/main.tscn          Main scene. The map sits under the World node.
-scenes/map/               Street map: walnut and crow story, tree, snow
+scenes/map/               Street and park maps, walnut story, crow controls
 scenes/ui/                Character frame + decision clock, choice ring, debug panel
 scenes/ui/shaders/        Destiny colouring, time-stop grey, pixel scaling
 assets/                   City, crow and walnut sprites
@@ -30,7 +35,7 @@ docs/                     Game design document
 ## Using the UI from gameplay code
 
 ```gdscript
-$ChoiceRing.ask(["Follow the bike", "Peck the bag"])              # 1-2 choices, starts the clock
+$ChoiceRing.ask(["Leave", "Peck"], 0)                             # 1-2 choices, starts the clock; 2nd arg = "leave" choice, pushes Ordinary
 $ChoiceRing.chosen.connect(func(index): ...)                       # 0 left, 1 right
 $CharacterFrameHUD.decision_ended.connect(func(timed_out): ...)   # timed_out = player did nothing
 $CharacterFrameHUD.push_destiny(&"miracle")                       # one step toward an ending: apocalypse, ordinary, miracle

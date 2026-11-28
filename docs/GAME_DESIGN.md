@@ -6,7 +6,7 @@ A 2D choice-driven adventure game that explores the butterfly effect through pur
 
 The walnut is the protagonist of the story, while the animals are the protagonists of the gameplay. The player acts as an indirect participant and third-party observer, witnessing how seemingly insignificant interactions gradually alter the destiny of the city and its inhabitants.
 
-There is no dialogue, narration or explanatory text throughout the gameplay. Everything is communicated through animations, environmental changes, character behaviour, visual effects, music and sound design.
+There is no dialogue, narration or explanatory text throughout the gameplay, apart from short labels on choices. Everything is communicated through animations, environmental changes, character behaviour, visual effects, music and sound design.
 
 The game features three main destinies:
 
@@ -28,7 +28,7 @@ Additionally, not every playthrough reaches one of the three main destinies. Cer
 
 ### Opening Cinematic
 
-Upon pressing Play, the camera begins extremely zoomed in on a crow. It gradually zooms out, revealing the crow sitting on a walnut tree overlooking a peaceful, populated city.
+Upon pressing Play, the camera begins extremely zoomed in on a crow. It gradually zooms out, revealing the crow sitting on a walnut tree in a snowy park, overlooking a peaceful, populated city.
 
 After a few seconds, the crow begins pecking at a walnut, eventually causing it to fall.
 
@@ -245,7 +245,9 @@ Interactions are optional and should appear insignificant at the moment they occ
 
 The player is never explicitly informed whether an action will produce a positive, negative or neutral consequence.
 
-There should be no morality system or visible destiny meter. Instead, interactions alter the state of the environment and influence subsequent events.
+Decisions are presented in a choice ring with one or two short labels. Time slows while an 8-second clock runs, and letting it run out counts as doing nothing and moves destiny one step toward Ordinary. Choosing to leave an object alone does the same.
+
+The HUD ring shows progress toward each of the three destinies. There is no numeric morality score. Interactions also alter the state of the environment and influence subsequent events.
 
 Certain interactions may produce different consequences depending on previous decisions.
 
@@ -298,7 +300,7 @@ To ensure the game remains achievable within the 36-hour hackathon:
 - No dialogue system.
 - No NPC backstories.
 - No complex city simulation.
-- No visible morality system.
+- No numeric morality score.
 - No narration.
 
 Reuse environmental assets, NPC animations and locations across the different destinies wherever possible.

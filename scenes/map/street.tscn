@@ -41,6 +41,14 @@
 [ext_resource type="Texture2D" path="res://assets/city/fx/snowfall_distant_32f.png" id="38"]
 [ext_resource type="Texture2D" path="res://assets/city/fx/snowfall_mid_32f.png" id="39"]
 [ext_resource type="Texture2D" path="res://assets/city/props/traffic_light.png" id="traffic"]
+[ext_resource type="PackedScene" path="res://scenes/map/park.tscn" id="park"]
+[ext_resource type="Texture2D" path="res://assets/city/details/cat_sleeping.png" id="cat"]
+[ext_resource type="Texture2D" path="res://assets/city/details/paint_supplies.png" id="paint"]
+[ext_resource type="Texture2D" path="res://assets/city/destiny/paint_splatter_glow.png" id="splatter"]
+[ext_resource type="Shader" path="res://scenes/map/outline.gdshader" id="outline"]
+
+[sub_resource type="ShaderMaterial" id="outline_mat"]
+shader = ExtResource("outline")
 
 [node name="Street" type="Node2D" unique_id=980666552]
 texture_filter = 1
@@ -759,6 +767,8 @@ position = Vector2(2192, 230)
 texture = ExtResource("7")
 centered = false
 
+[node name="Park" parent="." instance=ExtResource("park")]
+
 [node name="Buildings" type="Node2D" parent="."]
 
 [node name="walnut_tree_sway43" type="Sprite2D" parent="Buildings"]
@@ -966,6 +976,23 @@ position = Vector2(1920, 148)
 texture = ExtResource("traffic")
 centered = false
 
+[node name="PaintSplatter" type="Sprite2D" parent="."]
+visible = false
+position = Vector2(478, 224)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("splatter")
+
+[node name="PaintCans" type="Sprite2D" parent="."]
+position = Vector2(466, 217)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("paint")
+
+[node name="Cat" type="Sprite2D" parent="."]
+material = SubResource("outline_mat")
+position = Vector2(440, 218.5)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("cat")
+
 [node name="WalnutShadow" type="Sprite2D" parent="."]
 scale = Vector2(0.25, 0.25)
 visible = false
@@ -992,7 +1019,7 @@ offset = Vector2(-12, -21)
 
 [node name="Camera" type="Camera2D" parent="."]
 position = Vector2(240, 135)
-limit_left = 0
+limit_left = -320
 limit_top = 0
 limit_right = 2240
 limit_bottom = 270

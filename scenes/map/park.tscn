@@ -1,0 +1,304 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/city/ground/road_tile_128x48.png" id="1"]
+[ext_resource type="Texture2D" path="res://assets/city/park/park_lawn.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/city/park/park_fence.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/city/vegetation/fir_tall.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/city/vegetation/birch_bare.png" id="5"]
+[ext_resource type="Texture2D" path="res://assets/city/vegetation/pine_small.png" id="6"]
+[ext_resource type="Texture2D" path="res://assets/city/vegetation/hedge_snow.png" id="7"]
+[ext_resource type="Texture2D" path="res://assets/city/vegetation/bush_frost.png" id="8"]
+[ext_resource type="Texture2D" path="res://assets/city/vegetation/berry_bush.png" id="9"]
+[ext_resource type="Texture2D" path="res://assets/city/large/fountain_frozen.png" id="10"]
+[ext_resource type="Texture2D" path="res://assets/city/props/street_lamp.png" id="11"]
+[ext_resource type="Texture2D" path="res://assets/city/props/bench_snow_front.png" id="12"]
+[ext_resource type="Texture2D" path="res://assets/city/details/snowman.png" id="13"]
+[ext_resource type="Texture2D" path="res://assets/city/details/sled.png" id="14"]
+[ext_resource type="Texture2D" path="res://assets/city/details/bird_feeder.png" id="15"]
+[ext_resource type="Texture2D" path="res://assets/city/details/pigeon.png" id="16"]
+[ext_resource type="Texture2D" path="res://assets/city/details/sparrow.png" id="17"]
+[ext_resource type="Texture2D" path="res://assets/city/vegetation/grass_tufts.png" id="18"]
+[ext_resource type="Texture2D" path="res://assets/city/vegetation/snowbank_large.png" id="19"]
+[ext_resource type="Texture2D" path="res://assets/city/vegetation/snow_mound_sprig.png" id="20"]
+[ext_resource type="Texture2D" path="res://assets/city/park/park_gatepost.png" id="21"]
+
+[node name="Park" type="Node2D"]
+
+[node name="road_tile_128x480" type="Sprite2D" parent="."]
+position = Vector2(-320, 230)
+scale = Vector2(1, 1)
+texture = ExtResource("1")
+centered = false
+
+[node name="road_tile_128x481" type="Sprite2D" parent="."]
+position = Vector2(-192, 230)
+scale = Vector2(1, 1)
+texture = ExtResource("1")
+centered = false
+
+[node name="road_tile_128x482" type="Sprite2D" parent="."]
+position = Vector2(-64, 230)
+scale = Vector2(1, 1)
+texture = ExtResource("1")
+centered = false
+
+[node name="road_tile_128x483" type="Sprite2D" parent="."]
+position = Vector2(64, 230)
+scale = Vector2(1, 1)
+texture = ExtResource("1")
+centered = false
+
+[node name="park_lawn100" type="Sprite2D" parent="."]
+position = Vector2(-320, 192)
+scale = Vector2(1, 1)
+texture = ExtResource("2")
+centered = false
+
+[node name="park_lawn101" type="Sprite2D" parent="."]
+position = Vector2(-192, 192)
+scale = Vector2(1, 1)
+texture = ExtResource("2")
+centered = false
+
+[node name="park_lawn102" type="Sprite2D" parent="."]
+position = Vector2(-64, 192)
+scale = Vector2(1, 1)
+texture = ExtResource("2")
+centered = false
+
+[node name="park_lawn103" type="Sprite2D" parent="."]
+position = Vector2(64, 192)
+scale = Vector2(1, 1)
+texture = ExtResource("2")
+centered = false
+
+[node name="park_fence200" type="Sprite2D" parent="."]
+position = Vector2(-320, 174)
+scale = Vector2(1, 1)
+texture = ExtResource("3")
+centered = false
+
+[node name="park_fence201" type="Sprite2D" parent="."]
+position = Vector2(-288, 174)
+scale = Vector2(1, 1)
+texture = ExtResource("3")
+centered = false
+
+[node name="park_fence202" type="Sprite2D" parent="."]
+position = Vector2(-256, 174)
+scale = Vector2(1, 1)
+texture = ExtResource("3")
+centered = false
+
+[node name="park_fence203" type="Sprite2D" parent="."]
+position = Vector2(-224, 174)
+scale = Vector2(1, 1)
+texture = ExtResource("3")
+centered = false
+
+[node name="park_fence204" type="Sprite2D" parent="."]
+position = Vector2(-192, 174)
+scale = Vector2(1, 1)
+texture = ExtResource("3")
+centered = false
+
+[node name="park_fence205" type="Sprite2D" parent="."]
+position = Vector2(-160, 174)
+scale = Vector2(1, 1)
+texture = ExtResource("3")
+centered = false
+
+[node name="park_fence206" type="Sprite2D" parent="."]
+position = Vector2(-128, 174)
+scale = Vector2(1, 1)
+texture = ExtResource("3")
+centered = false
+
+[node name="park_fence207" type="Sprite2D" parent="."]
+position = Vector2(-96, 174)
+scale = Vector2(1, 1)
+texture = ExtResource("3")
+centered = false
+
+[node name="park_fence208" type="Sprite2D" parent="."]
+position = Vector2(-64, 174)
+scale = Vector2(1, 1)
+texture = ExtResource("3")
+centered = false
+
+[node name="park_fence209" type="Sprite2D" parent="."]
+position = Vector2(-32, 174)
+scale = Vector2(1, 1)
+texture = ExtResource("3")
+centered = false
+
+[node name="park_fence210" type="Sprite2D" parent="."]
+position = Vector2(0, 174)
+scale = Vector2(1, 1)
+texture = ExtResource("3")
+centered = false
+
+[node name="park_fence211" type="Sprite2D" parent="."]
+position = Vector2(32, 174)
+scale = Vector2(1, 1)
+texture = ExtResource("3")
+centered = false
+
+[node name="park_fence212" type="Sprite2D" parent="."]
+position = Vector2(64, 174)
+scale = Vector2(1, 1)
+texture = ExtResource("3")
+centered = false
+
+[node name="park_fence213" type="Sprite2D" parent="."]
+position = Vector2(96, 174)
+scale = Vector2(1, 1)
+texture = ExtResource("3")
+centered = false
+
+[node name="park_fence214" type="Sprite2D" parent="."]
+position = Vector2(128, 174)
+scale = Vector2(1, 1)
+texture = ExtResource("3")
+centered = false
+
+[node name="park_fence215" type="Sprite2D" parent="."]
+position = Vector2(160, 174)
+scale = Vector2(1, 1)
+texture = ExtResource("3")
+centered = false
+
+[node name="fir_tall216" type="Sprite2D" parent="."]
+position = Vector2(-318, 153)
+scale = Vector2(1, 1)
+texture = ExtResource("4")
+centered = false
+
+[node name="birch_bare217" type="Sprite2D" parent="."]
+position = Vector2(-278, 149)
+scale = Vector2(1, 1)
+texture = ExtResource("5")
+centered = false
+
+[node name="pine_small218" type="Sprite2D" parent="."]
+position = Vector2(-243, 154)
+scale = Vector2(1, 1)
+texture = ExtResource("6")
+centered = false
+
+[node name="hedge_snow219" type="Sprite2D" parent="."]
+position = Vector2(-214, 168)
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("7")
+centered = false
+
+[node name="birch_bare220" type="Sprite2D" parent="."]
+position = Vector2(-62, 147)
+scale = Vector2(1, 1)
+texture = ExtResource("5")
+centered = false
+
+[node name="fir_tall221" type="Sprite2D" parent="."]
+position = Vector2(-24, 149)
+scale = Vector2(1, 1)
+texture = ExtResource("4")
+centered = false
+
+[node name="bush_frost222" type="Sprite2D" parent="."]
+position = Vector2(8, 172)
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("8")
+centered = false
+
+[node name="berry_bush223" type="Sprite2D" parent="."]
+position = Vector2(168, 183)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("9")
+centered = false
+
+[node name="fountain_frozen224" type="Sprite2D" parent="."]
+position = Vector2(-178, 133)
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("10")
+centered = false
+offset = Vector2(22, 0)
+region_enabled = true
+region_rect = Rect2(22, 0, 106, 128)
+
+[node name="street_lamp225" type="Sprite2D" parent="."]
+position = Vector2(-214, 161)
+scale = Vector2(1, 1)
+texture = ExtResource("11")
+centered = false
+
+[node name="street_lamp226" type="Sprite2D" parent="."]
+position = Vector2(-62, 161)
+scale = Vector2(1, 1)
+texture = ExtResource("11")
+centered = false
+
+[node name="bench_snow_front227" type="Sprite2D" parent="."]
+position = Vector2(-255, 191)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("12")
+centered = false
+
+[node name="bench_snow_front228" type="Sprite2D" parent="."]
+position = Vector2(-44, 191)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("12")
+centered = false
+
+[node name="snowman229" type="Sprite2D" parent="."]
+position = Vector2(-288, 195)
+scale = Vector2(1, 1)
+texture = ExtResource("13")
+centered = false
+
+[node name="sled230" type="Sprite2D" parent="."]
+position = Vector2(-12, 202)
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("14")
+centered = false
+
+[node name="bird_feeder231" type="Sprite2D" parent="."]
+position = Vector2(-232, 191)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("15")
+centered = false
+
+[node name="pigeon232" type="Sprite2D" parent="."]
+position = Vector2(-76, 207)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("16")
+centered = false
+
+[node name="sparrow233" type="Sprite2D" parent="."]
+position = Vector2(-190, 206)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("17")
+centered = false
+
+[node name="grass_tufts234" type="Sprite2D" parent="."]
+position = Vector2(-300, 200)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("18")
+centered = false
+
+[node name="snowbank_large235" type="Sprite2D" parent="."]
+position = Vector2(-120, 202)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("19")
+centered = false
+
+[node name="snow_mound_sprig236" type="Sprite2D" parent="."]
+position = Vector2(20, 202)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("20")
+centered = false
+
+[node name="park_gatepost237" type="Sprite2D" parent="."]
+position = Vector2(200, 164)
+scale = Vector2(1, 1)
+texture = ExtResource("21")
+centered = false

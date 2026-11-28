@@ -1,4 +1,4 @@
-[gd_scene load_steps=5 format=3 uid="uid://bgi4tv2o2dvd5"]
+[gd_scene format=3 uid="uid://bgi4tv2o2dvd5"]
 
 [ext_resource type="PackedScene" path="res://scenes/ui/character_frame_hud.tscn" id="1_hud"]
 [ext_resource type="PackedScene" path="res://scenes/ui/debug_panel.tscn" id="2_debug"]
@@ -7,29 +7,27 @@
 
 [node name="Node2D" type="Node2D" unique_id=1351932772]
 
-[node name="World" type="Node2D" parent="."]
+[node name="World" type="Node2D" parent="." unique_id=2063360936]
 editor_description = "Put the map here: instance the map scene as a child of World. The UI (CharacterFrameHUD, ChoiceRing) and the test controls (DebugPanel) sit on their own canvas layers on top, so they stay in place whatever the map does."
 
-[node name="MapView" type="SubViewportContainer" parent="World"]
+[node name="MapView" type="SubViewportContainer" parent="World" unique_id=2018532113]
 offset_right = 1920.0
 offset_bottom = 1080.0
 scale = Vector2(0.6, 0.6)
 mouse_filter = 2
 
-[node name="Viewport" type="SubViewport" parent="World/MapView"]
+[node name="Viewport" type="SubViewport" parent="World/MapView" unique_id=1183736561]
+handle_input_locally = false
 size = Vector2i(1920, 1080)
 size_2d_override = Vector2i(480, 270)
 size_2d_override_stretch = true
 render_target_update_mode = 4
 
-[node name="Street" parent="World/MapView/Viewport" instance=ExtResource("4_street")]
+[node name="Street" parent="World/MapView/Viewport" unique_id=1655326016 instance=ExtResource("4_street")]
 
-[node name="CharacterFrameHUD" parent="." instance=ExtResource("1_hud")]
+[node name="CharacterFrameHUD" parent="." unique_id=1083801925 instance=ExtResource("1_hud")]
 debug_keys = false
 
-[node name="ChoiceRing" parent="." instance=ExtResource("3_choice")]
-hud_path = NodePath("../CharacterFrameHUD")
+[node name="ChoiceRing" parent="." unique_id=281574237 instance=ExtResource("3_choice")]
 
-[node name="DebugPanel" parent="." instance=ExtResource("2_debug")]
-hud_path = NodePath("../CharacterFrameHUD")
-choice_ring_path = NodePath("../ChoiceRing")
+[node name="DebugPanel" parent="." unique_id=2135573585 instance=ExtResource("2_debug")]
