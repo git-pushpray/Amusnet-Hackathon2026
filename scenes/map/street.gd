@@ -46,6 +46,13 @@ const BUS_BRAKE_DEPTH := 2.6         # where the bus stops for the dog on the mi
 const BUS_GROW := 1.6 / 74.0         # bus scale per pixel below the horizon, 1.6 on the crow's line
 const BUS_DRIFT := 1.224             # pixels left per pixel down, so it keeps to its lane
 const LANE_X := VANISH_X - BUS_DRIFT * (GROUND - HORIZON)  # the bus lane where it crosses the crow's line
+const PIGEON_PERCHES: Array[Vector2] = [  # feet points: lamp head, bookshop roof, cream house roof
+	Vector2(2421, 151), Vector2(2575, 57), Vector2(2690, 38)]
+const PIGEON_SCALE := 0.75
+const PIGEON_FEET := Vector2(-16, -27)  # sprite cell offset so the position is the feet
+const PIGEON_BEAK := Vector2(10, -16)   # beak from the feet, facing right, at cell scale
+const PIGEON_SPEED := 120.0
+const PIGEON_SPOOK := 56.0              # how near the crow gets before the pigeon flies on
 const BRANCH := Vector2(124.5, 96.0) # walnut stem on the underside of the small branch
 const PERCH := Vector2(112, 104)     # crow feet on the branch
 const FEET := Vector2(-24, -42)      # crow cell offset, perched pivot
@@ -109,6 +116,8 @@ var cat_alert := false  # the last peck has sent the walnut to the cat
 var arrow: Polygon2D    # points at a waiting walnut that is off screen
 var waiting_for_walnut := false
 var sunk := false       # the walnut has dropped through the crossroad grate
+var pigeon: Sprite2D    # placeholder: the static pigeon detail, flapping is faked with squash and tilt
+var pigeon_carry := false
 var jolt: Tween         # the rider's speed burst after a peck
 var at_light := false   # the rider is stopped at the red light, out of the bus's way
 var light_started := false
@@ -125,6 +134,7 @@ func _ready() -> void:
 	follow = walnut
 	cat.show()
 	_make_arrow()
+	_make_pigeon()
 	_lamp(&"Green")
 	RenderingServer.frame_pre_draw.connect(_attach)
 	_story()
@@ -251,6 +261,11 @@ func _attach() -> void:
 		walnut.position = crow.position + (crow.offset + point) * crow.scale
 	if riding:
 		walnut.position = biker.position + nut_at
+	if pigeon_carry:
+		var beak := PIGEON_BEAK * PIGEON_SCALE
+		if pigeon.flip_h:
+			beak.x = -beak.x
+		walnut.position = pigeon.position + beak.rotated(pigeon.rotation)
 
 
 func _process(delta: float) -> void:
@@ -1158,11 +1173,126 @@ func _story() -> void:
 	light.tween_property($Sewer/Ledge, "modulate", Color(0.75, 0.72, 0.8), 1.5)
 	light.tween_property(walnut, "modulate", Color.WHITE, 1.5)
 	await light.finished
-	done = true  # the mouse takes over here once the sewer is built
-	# shortcut: the ending track starts at the current end of the run; move this to the rooftop scene once it exists
+	await _wait(0.8)
+
+	# 8. a pigeon drops through the grate, steals the walnut and flies it up over the rooftops
+	await _pigeon_steals()
+	await _chase_pigeon()
+	await _rooftop()
+
+
+func _make_pigeon() -> void:
+	pigeon = Sprite2D.new()
+	pigeon.name = "Pigeon"
+	pigeon.texture = load("res://assets/city/details/pigeon.png")
+	pigeon.centered = false
+	pigeon.offset = PIGEON_FEET
+	pigeon.scale = Vector2.ONE * PIGEON_SCALE
+	pigeon.z_index = 6
+	pigeon.hide()
+	add_child(pigeon)
+
+
+## Placeholder flight for the static pigeon: a quick wing-beat squash and a tilt along an arc.
+func _fly_pigeon(to: Vector2, lift := 24.0) -> void:
+	var from := pigeon.position
+	pigeon.flip_h = to.x < from.x
+	pigeon.rotation = 0.0
+	Audio.sfx(&"crow_flap")
+	var beat := create_tween().set_loops()
+	beat.tween_property(pigeon, "scale:y", PIGEON_SCALE * 0.7, 0.07)
+	beat.tween_property(pigeon, "scale:y", PIGEON_SCALE, 0.07)
+	var seconds := maxf(from.distance_to(to) / PIGEON_SPEED, 0.4)
+	var tilt := -0.25 if to.y < from.y else 0.15
+	if pigeon.flip_h:
+		tilt = -tilt
+	var arc := create_tween()
+	arc.tween_method(func(k: float):
+		pigeon.position = from.lerp(to, k) + Vector2(0, -lift * 4.0 * k * (1.0 - k))
+		pigeon.rotation = tilt * sin(k * PI), 0.0, 1.0, seconds).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	await arc.finished
+	beat.kill()
+	pigeon.scale = Vector2.ONE * PIGEON_SCALE
+	pigeon.rotation = 0.0
+
+
+## The pigeon flutters down through the grate, grabs the walnut off the ledge and flies back up with it.
+## The camera rises with it to the street, where the crow is still standing on the grate.
+func _pigeon_steals() -> void:
+	pigeon.position = SEWER + Vector2(0, -40)
+	pigeon.show()
+	await _fly_pigeon(UNDER + Vector2(-8, 0), 6.0)
+	await _wait(0.25)
+	var peck := create_tween()  # placeholder grab: a dip to the walnut and back
+	peck.tween_property(pigeon, "rotation", 0.35, 0.1)
+	peck.tween_property(pigeon, "rotation", 0.0, 0.1)
+	await peck.finished
+	_nut("carried_by_flying_crow")
+	pigeon_carry = true
+	walnut.modulate = Color.WHITE
+	var rise := create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	rise.tween_property(camera, "position:y", 135.0, 1.6)
+	rise.tween_property($Sewer/Beam, "modulate:a", 0.0, 1.0)
+	await _fly_pigeon(SEWER + Vector2(30, -70), 0.0)
+	camera.limit_bottom = 270
+	_bird("30_surprised_reaction")
+	await crow.animation_finished
+	_bird("01_perched_idle")
+	follow = crow
+	control = true
+
+
+## The pigeon hops perch to perch towards the rooftops, waiting each time until the crow comes close.
+func _chase_pigeon() -> void:
+	_waiting(true)
+	for i in PIGEON_PERCHES.size():
+		await _fly_pigeon(PIGEON_PERCHES[i])
+		pigeon.flip_h = crow.position.x < pigeon.position.x  # keeps an eye on the crow
+		var idle := create_tween().set_loops()
+		idle.tween_property(pigeon, "offset:y", PIGEON_FEET.y + 1.0, 0.25)
+		idle.tween_property(pigeon, "offset:y", PIGEON_FEET.y, 0.25)
+		while _crow_centre().distance_to(pigeon.position + Vector2(0, -6)) > PIGEON_SPOOK:
+			pigeon.flip_h = crow.position.x < pigeon.position.x
+			await ticked
+		idle.kill()
+		pigeon.offset = PIGEON_FEET
+	_waiting(false)
+
+
+## On the last roof the cornered pigeon drops the walnut and bolts. The crow lands, takes the walnut,
+## looks out over the city, and the end credits take over.
+func _rooftop() -> void:
+	control = false
+	var roof: Vector2 = PIGEON_PERCHES[-1]
+	pigeon_carry = false
+	_hop(roof + Vector2(8, 0), 6.0, 0.35)
+	_pigeon_flees()
+	if airborne:
+		crow.position += PIVOT_STEP
+		airborne = false
+	perched = true
+	crow.flip_h = false
+	_bird("19_landing")
+	await _move(crow, roof + Vector2(-4, 0), 0.5, Tween.TRANS_SINE, Tween.EASE_OUT)
+	_nut("gradually_stopping")
+	await _wait(0.3)
+	holding = true
+	_nut("held_in_crow_beak")
+	_bird("27_picking_up_walnut_bare")
+	await crow.animation_finished
 	var ending: StringName = ring.hud.leading_destiny()
 	Audio.to_ending(ending)
 	var seen := ConfigFile.new()
 	seen.load(ENDINGS_SEEN)  # missing on the first run; then it starts empty
 	seen.set_value("endings", ending, true)
 	seen.save(ENDINGS_SEEN)
+	_bird("34_final_scene_looking_around_bare")
+	await crow.animation_finished
+	_bird("28_idle_with_walnut_in_beak_bare")
+	await _wait(0.6)
+	owner.get_node("EndCredits").play()
+
+
+func _pigeon_flees() -> void:
+	await _fly_pigeon(Vector2(RIGHT + 80.0, -30.0), 0.0)
+	pigeon.hide()

@@ -12,7 +12,7 @@ The game opens zoomed in on the crow on the tree. Click the outlined walnut or p
 
 ## Play
 
-The walnut bounces off the helmet of a delivery rider and lands on the bag. Steer the crow with **W A S D** and chase it. Fly down to land, use **A/D** to walk and **W** to take off. Near the delivery bag you can peck it or leave it; either way the rider later stops, looks around and rides on, and a cat strolls in a few seconds after the bag. At the intersection a low-flying crow can be hit by the bus, which restarts the run. Follow the walnut to the sewer grate, touch it to pick it up, then land at the far end of the street. **Enter** restarts.
+The walnut bounces off the helmet of a delivery rider and lands on the bag. Steer the crow with **W A S D** and chase it. Fly down to land, use **A/D** to walk and **W** to take off. Near the delivery bag you can peck it or leave it; either way the rider later stops, looks around and rides on, and a cat strolls in a few seconds after the bag. At the intersection a low-flying crow can be hit by the bus, which restarts the run. Follow the walnut to the sewer grate and land on it. Once the light finds the walnut, a pigeon drops in, steals it and flies it up over the rooftops; chase it from the lamp to the roofs. On the last roof it drops the walnut, the crow takes it, and the end credits roll.
 
 ## Test controls (debug panel)
 

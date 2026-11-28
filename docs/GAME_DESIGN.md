@@ -286,6 +286,10 @@ Each time the Apocalypse or Miracle chain grows, the city answers ahead of the c
 9. **A butterfly at every choice:** picking Disturb or Tug releases a tiny pixel butterfly that flutters from that spot to the first lamp the chain will reach. Leave or a timeout releases none.
 10. **Endings seen:** each ending reached leaves a small mark on the walnut tree in the main menu: a red crack (Apocalypse), a firework (Miracle) or a sunset (Ordinary), so players know there are other outcomes to find.
 
+## Current Route to the Rooftop
+
+Until the mouse sequence is built, the street route reaches the rooftop through a pigeon. After the light finds the walnut on the sewer ledge, a pigeon drops through the grate, steals the walnut and flies it up out of the sewer. The crow chases it as it hops from a street lamp to a shop roof and on to the last house roof. Cornered there, the pigeon drops the walnut and flees. The crow lands, takes the walnut, looks out over the city, and the end credits begin. The pigeon is a placeholder: the static `pigeon.png` detail sprite with code-driven flapping.
+
 ## Final Ending Composition
 
 All three main destinies should end using the same camera composition, rooftop location and crow animation.

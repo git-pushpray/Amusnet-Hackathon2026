@@ -68,7 +68,7 @@ What is in the game as of 2026-11-28 (after commit `7f139ec` on `main`, plus the
 | Rooftop final scene with three city panoramas | Built; reached straight from the sewer reveal until the mouse section exists |
 | Miracle chain (balloons, dog, crowd, celebration) | Only the first step (balloon tug, dog follows) |
 | Apocalypse chain past the spilled paint | Only the first step (cat knocks the paint) |
-| Visual and audio change as destiny shifts | Built in `scenes/map/destiny_fx.gd` (see "Destiny Feedback" in GAME_DESIGN.md): distant sound, trail, lamps, background layers, rooftops, villagers, snow, butterfly, bus changes, and ending marks on the menu tree (`user://endings_seen.cfg`, written at the end of the run). Checked with screenshots of each effect, not by a keyboard playthrough |
+| Visual and audio change as destiny shifts | Built in `scenes/map/destiny_fx.gd` (see "Destiny Feedback" in GAME_DESIGN.md): distant sound, trail, lamps, background layers, rooftops, villagers, snow, butterfly, bus changes, and ending marks on the menu tree (`user://endings_seen.cfg`, written when the crow takes the walnut on the pigeon-chase rooftop). Checked with screenshots of each effect, not by a keyboard playthrough |
 | Other premature endings (obstacle collision, lost walnut, cat in the sewer, closing passage) | Not started; only the bus crash exists |
 | Music and sound effects | P1 set wired on branch `audio-files-integrated`; see [AUDIO_PLAN.md](AUDIO_PLAN.md). Rooftop ambiences and P2 polish not generated |
 
