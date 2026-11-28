@@ -224,18 +224,18 @@ func _light_tree(bulbs: Sprite2D) -> void:
 	pool.texture = texture
 	pool.position = texture.get_size() * 0.5
 	pool.range_item_cull_mask = TREE_LIGHT_LAYER
-	pool.energy = 0.55
+	pool.energy = 0.38
 	bulbs.add_child(pool)
 
 	var halo := _overlay(bulbs, texture, "BulbHalo")
 	halo.material = glow_add
 	halo.show_behind_parent = true
-	halo.modulate.a = 0.16
+	halo.modulate.a = 0.10
 
 
 ## One light texture gives every bulb its own falloff and hue.
 static func _bulb_falloff(texture: Texture2D) -> ImageTexture:
-	const RADIUS := 10
+	const RADIUS := 7
 	var source := _image(texture)
 	var width := source.get_width()
 	var height := source.get_height()
