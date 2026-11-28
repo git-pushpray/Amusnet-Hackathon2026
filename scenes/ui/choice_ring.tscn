@@ -1,0 +1,101 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/choice_ring.gd" id="1_ring"]
+[ext_resource type="Texture2D" path="res://art/ui/choice/pixel_butterfly_centered.png" id="2_butterfly"]
+[ext_resource type="Texture2D" path="res://art/ui/choice/pixel_ring_top.png" id="3_top"]
+[ext_resource type="Texture2D" path="res://art/ui/choice/pixel_ring_right.png" id="4_right"]
+[ext_resource type="Texture2D" path="res://art/ui/choice/pixel_ring_left.png" id="5_left"]
+
+[node name="ChoiceRing" type="CanvasLayer"]
+process_mode = 3
+layer = 11
+script = ExtResource("1_ring")
+
+[node name="Root" type="Control" parent="."]
+texture_filter = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -64.0
+offset_top = -148.0
+offset_right = 64.0
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="Butterfly" type="TextureRect" parent="Root"]
+layout_mode = 0
+offset_right = 128.0
+offset_bottom = 128.0
+mouse_filter = 2
+texture = ExtResource("2_butterfly")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="PieceTop" type="TextureRect" parent="Root"]
+layout_mode = 0
+offset_right = 128.0
+offset_bottom = 128.0
+mouse_filter = 2
+texture = ExtResource("3_top")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="PieceRight" type="TextureRect" parent="Root"]
+layout_mode = 0
+offset_right = 128.0
+offset_bottom = 128.0
+mouse_filter = 2
+texture = ExtResource("4_right")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="PieceLeft" type="TextureRect" parent="Root"]
+layout_mode = 0
+offset_right = 128.0
+offset_bottom = 128.0
+mouse_filter = 2
+texture = ExtResource("5_left")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="LabelTop" type="Label" parent="Root"]
+layout_mode = 0
+offset_left = -66.0
+offset_top = -28.0
+offset_right = 194.0
+offset_bottom = -4.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.96, 0.96, 0.96, 1)
+theme_override_colors/font_outline_color = Color(0.05, 0.05, 0.05, 1)
+theme_override_constants/outline_size = 4
+text = "Peck the bag"
+horizontal_alignment = 1
+
+[node name="LabelRight" type="Label" parent="Root"]
+layout_mode = 0
+offset_left = 138.0
+offset_top = 79.0
+offset_right = 398.0
+offset_bottom = 103.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.96, 0.96, 0.96, 1)
+theme_override_colors/font_outline_color = Color(0.05, 0.05, 0.05, 1)
+theme_override_constants/outline_size = 4
+text = "Ignore it"
+
+[node name="LabelLeft" type="Label" parent="Root"]
+layout_mode = 0
+offset_left = -270.0
+offset_top = 79.0
+offset_right = -10.0
+offset_bottom = 103.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.96, 0.96, 0.96, 1)
+theme_override_colors/font_outline_color = Color(0.05, 0.05, 0.05, 1)
+theme_override_constants/outline_size = 4
+text = "Follow the bike"
+horizontal_alignment = 2

@@ -1,0 +1,133 @@
+[gd_scene load_steps=21 format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/character_frame_hud.gd" id="1_hud"]
+[ext_resource type="Texture2D" path="res://art/ui/character_frame.png" id="2_ring"]
+[ext_resource type="Texture2D" path="res://art/ui/clock/clock_face.png" id="3_face"]
+[ext_resource type="Texture2D" path="res://art/ui/clock/clock_hand.png" id="4_hand"]
+[ext_resource type="Texture2D" path="res://art/ui/clock/clock_crow_mask.png" id="5_mask"]
+[ext_resource type="Texture2D" path="res://art/ui/clock/crow_placeholder.png" id="6_crow"]
+[ext_resource type="Texture2D" path="res://art/ui/clock/clock_digits.png" id="7_digits"]
+[ext_resource type="Shader" path="res://scenes/ui/shaders/sharp_pixel_scale.gdshader" id="8_sharp"]
+[ext_resource type="Shader" path="res://scenes/ui/shaders/clock_time_mask.gdshader" id="9_time"]
+[ext_resource type="Shader" path="res://scenes/ui/shaders/destiny_crow.gdshader" id="10_crow"]
+[ext_resource type="Shader" path="res://scenes/ui/shaders/destiny_ring.gdshader" id="11_ring"]
+[ext_resource type="Texture2D" path="res://art/ui/clock/palettes/palette_apocalypse.png" id="12_pal_a"]
+[ext_resource type="Texture2D" path="res://art/ui/clock/palettes/palette_ordinary.png" id="13_pal_o"]
+[ext_resource type="Texture2D" path="res://art/ui/clock/palettes/palette_miracle.png" id="14_pal_m"]
+[ext_resource type="Shader" path="res://scenes/ui/shaders/time_stop_gray.gdshader" id="15_gray"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_sharp"]
+shader = ExtResource("8_sharp")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_time"]
+shader = ExtResource("9_time")
+shader_parameter/remaining = 1.0
+shader_parameter/center = Vector2(32, 32)
+shader_parameter/passed_brightness = 0.35
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_crow"]
+shader = ExtResource("10_crow")
+shader_parameter/palette_apocalypse = ExtResource("12_pal_a")
+shader_parameter/palette_ordinary = ExtResource("13_pal_o")
+shader_parameter/palette_miracle = ExtResource("14_pal_m")
+shader_parameter/fill_apocalypse = 0.0
+shader_parameter/fill_ordinary = 0.0
+shader_parameter/fill_miracle = 0.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ring"]
+shader = ExtResource("11_ring")
+shader_parameter/palette_apocalypse = ExtResource("12_pal_a")
+shader_parameter/palette_ordinary = ExtResource("13_pal_o")
+shader_parameter/palette_miracle = ExtResource("14_pal_m")
+shader_parameter/fill_apocalypse = 0.0
+shader_parameter/fill_ordinary = 0.0
+shader_parameter/fill_miracle = 0.0
+shader_parameter/center = Vector2(32, 32)
+shader_parameter/empty_brightness = 0.42
+shader_parameter/winner = -1
+shader_parameter/winner_take = 0.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_gray"]
+shader = ExtResource("15_gray")
+shader_parameter/amount = 0.0
+shader_parameter/colour_removed = 0.85
+shader_parameter/darken = 0.2
+
+[node name="CharacterFrameHUD" type="CanvasLayer"]
+process_mode = 3
+layer = 10
+script = ExtResource("1_hud")
+
+[node name="TimeStopGray" type="CanvasLayer" parent="."]
+layer = 9
+
+[node name="Gray" type="ColorRect" parent="TimeStopGray"]
+visible = false
+material = SubResource("ShaderMaterial_gray")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="FrameRoot" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 144.0
+offset_bottom = 144.0
+pivot_offset = Vector2(0, 0)
+mouse_filter = 2
+
+[node name="Viewport" type="SubViewportContainer" parent="FrameRoot"]
+texture_filter = 2
+material = SubResource("ShaderMaterial_sharp")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+stretch = true
+stretch_shrink = 2
+
+[node name="SubViewport" type="SubViewport" parent="FrameRoot/Viewport"]
+transparent_bg = true
+handle_input_locally = false
+canvas_item_default_texture_filter = 0
+size = Vector2i(64, 64)
+render_target_update_mode = 4
+
+[node name="Face" type="Sprite2D" parent="FrameRoot/Viewport/SubViewport"]
+material = SubResource("ShaderMaterial_time")
+texture = ExtResource("3_face")
+centered = false
+
+[node name="Hand" type="Sprite2D" parent="FrameRoot/Viewport/SubViewport"]
+position = Vector2(32, 32)
+texture = ExtResource("4_hand")
+
+[node name="CrowMask" type="Sprite2D" parent="FrameRoot/Viewport/SubViewport"]
+clip_children = 1
+texture = ExtResource("5_mask")
+centered = false
+
+[node name="Crow" type="Sprite2D" parent="FrameRoot/Viewport/SubViewport/CrowMask"]
+material = SubResource("ShaderMaterial_crow")
+texture = ExtResource("6_crow")
+centered = false
+
+[node name="Digit" type="Sprite2D" parent="FrameRoot/Viewport/SubViewport"]
+visible = false
+texture = ExtResource("7_digits")
+centered = false
+hframes = 9
+frame = 8
+
+[node name="Ring" type="Sprite2D" parent="FrameRoot/Viewport/SubViewport"]
+material = SubResource("ShaderMaterial_ring")
+texture = ExtResource("2_ring")
+centered = false
