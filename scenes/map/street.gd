@@ -56,8 +56,9 @@ const PIGEON_BEAK := Vector2(10, -16)   # beak from the feet, facing right, at c
 const PIGEON_SPEED := 120.0
 const PIGEON_SPOOK := 56.0              # how near the crow gets before the pigeon flies on
 const BRANCH := Vector2(124.5, 96.0) # walnut stem on the underside of the small branch
-const PERCH := Vector2(112, 104)     # crow feet on the branch
+const PERCH := Vector2(114, 104)     # crow feet on the branch, a beak's reach from the walnut
 const FEET := Vector2(-24, -42)      # crow cell offset, perched pivot
+const PECK_HIT := 4                  # frame of 22_pecking_delivery_bag where the beak first meets the walnut
 const MID := Vector2(-24, -24)       # crow cell offset, flight pivot
 const PIVOT_STEP := Vector2(0, 9)    # distance between the two pivots at crow scale 0.5
 const SPEED := 90.0
@@ -358,6 +359,13 @@ func start() -> void:
 func rest_walnut_on_branch() -> void:
 	walnut.pause()
 	walnut.set_frame_and_progress(0, 0.0)
+
+
+## A peck lands: the walnut swings once from rest, then rests again.
+func _knock_walnut() -> void:
+	_nut("shaking_on_branch")
+	if not walnut.animation_looped.is_connected(rest_walnut_on_branch):
+		walnut.animation_looped.connect(rest_walnut_on_branch, CONNECT_ONE_SHOT)
 
 
 func _nut(key: String) -> void:
@@ -1140,21 +1148,32 @@ func _story() -> void:
 	crow.speed_scale = 1.0 / INTRO_PACE
 	walnut.speed_scale = 1.0 / INTRO_PACE
 	biker.speed_scale = 1.0 / INTRO_PACE
-	biker.position = Vector2(meet - 280.0 * INTRO_PACE - ride_speed * intro, RIDE_Y)
+	biker.position = Vector2(meet - 360.0 * INTRO_PACE - ride_speed * intro, RIDE_Y)  # room for three pecks
 	biker.play("13_cycling_normal")
 	ride_to = meet
 	await _wait(intro_delay)
 	_bird("06_looking_down")
 	await crow.animation_finished
-	await _wait(0.5 * INTRO_PACE)
-	_bird("09_pecking_walnut_on_tree")
-	walnut.animation_looped.connect(rest_walnut_on_branch, CONNECT_ONE_SHOT)
-	walnut.play()
-	await _wait(0.6 * INTRO_PACE)
-
-	# 2. the rider arrives and the walnut drops onto their head
-	while biker.position.x < meet - ride_speed * (detach + fall):
+	# 2. the crow pecks at the walnut over and over; the peck that knocks it loose drops it onto the
+	# rider passing underneath. A level peck: the walnut hangs at beak height, not below the branch.
+	var peck := "22_pecking_delivery_bag"
+	var fps: float = crow.sprite_frames.get_animation_speed(peck) * crow.speed_scale
+	var cycle: float = crow.sprite_frames.get_frame_count(peck) / fps
+	var strike: float = PECK_HIT / fps
+	var last_peck := meet - ride_speed * (strike + detach + fall)  # rider x when the final peck starts
+	var lead := maxf(0.0, (last_peck - biker.position.x) / ride_speed)
+	await _wait(fmod(lead, cycle))  # holds the look down, so the pecks run back to back into the last one
+	for i in int(lead / cycle):
+		_bird(peck)
+		await _until_frame(crow, PECK_HIT)
+		_knock_walnut()  # one swing covers both strikes of the peck
+		await crow.animation_finished
+	while biker.position.x < last_peck:
 		await ticked
+	_bird(peck)
+	await _until_frame(crow, PECK_HIT)  # the walnut is at rest here, and detaching starts upright
+	if walnut.animation_looped.is_connected(rest_walnut_on_branch):
+		walnut.animation_looped.disconnect(rest_walnut_on_branch)
 	_nut("detaching")
 	await _until_frame(walnut, 8)
 	walnut.position = BRANCH + Vector2(-1.5, 14) * walnut.scale
