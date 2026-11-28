@@ -269,6 +269,10 @@ All narrative information should be communicated through graphics, animations an
 
 The player should be able to understand the general chain of consequences through observation alone.
 
+## Current Route to the Rooftop
+
+Until the mouse sequence is built, the street route reaches the rooftop through a pigeon. After the light finds the walnut on the sewer ledge, a pigeon drops through the grate, steals the walnut and flies it up out of the sewer. The crow chases it as it hops from a street lamp to a shop roof and on to the last house roof. Cornered there, the pigeon drops the walnut and flees. The crow lands, takes the walnut, looks out over the city, and the end credits begin. The pigeon is a placeholder: the static `pigeon.png` detail sprite with code-driven flapping.
+
 ## Final Ending Composition
 
 All three main destinies should end using the same camera composition, rooftop location and crow animation.
