@@ -3,7 +3,7 @@ extends CanvasLayer
 @export var hud_path: NodePath = ^"../CharacterFrameHUD"
 @export var choice_ring_path: NodePath = ^"../ChoiceRing"
 
-const TEST_CHOICES := ["Peck the bag", "Ignore it", "Follow the bike"]
+const TEST_CHOICES := ["Follow the bike", "Peck the bag"]
 
 @onready var hud = get_node(hud_path)
 @onready var choice_ring = get_node_or_null(choice_ring_path)

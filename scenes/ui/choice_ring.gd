@@ -9,8 +9,8 @@ signal chosen(index: int)
 
 @onready var hud = get_node(hud_path)
 @onready var root: Control = $Root
-@onready var pieces: Array[TextureRect] = [$Root/PieceTop, $Root/PieceRight, $Root/PieceLeft]
-@onready var labels: Array[Label] = [$Root/LabelTop, $Root/LabelRight, $Root/LabelLeft]
+@onready var pieces: Array[TextureRect] = [$Root/PieceLeft, $Root/PieceRight]
+@onready var labels: Array[Label] = [$Root/LabelLeft, $Root/LabelRight]
 
 var _count := 0
 var _selected := 0
@@ -30,11 +30,12 @@ func _ready() -> void:
 	root.visible = false
 	root.modulate.a = 0.0
 	hud.decision_ended.connect(_on_decision_ended)
+	$Root/Butterfly.material = hud.crow.material
 
 
 func ask(texts: Array) -> void:
-	_count = clampi(texts.size(), 1, 3)
-	for i in 3:
+	_count = clampi(texts.size(), 1, 2)
+	for i in 2:
 		var used := i < _count
 		pieces[i].visible = used
 		labels[i].visible = used
@@ -71,7 +72,7 @@ func _select(index: int) -> void:
 
 
 func _refresh() -> void:
-	for i in 3:
+	for i in 2:
 		var colour := Color.WHITE if i == _selected else dim
 		pieces[i].modulate = colour
 		labels[i].modulate = colour
@@ -90,15 +91,13 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		var handled := true
 		match event.keycode:
-			KEY_UP:
+			KEY_LEFT:
 				_select(0)
 			KEY_RIGHT:
 				_select(1)
-			KEY_LEFT:
-				_select(2)
 			KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
 				confirm()
-			KEY_1, KEY_2, KEY_3:
+			KEY_1, KEY_2:
 				var index: int = event.keycode - KEY_1
 				if index < _count:
 					_select(index)
@@ -125,6 +124,5 @@ func _choice_at(pos: Vector2) -> int:
 	var offset := pos - rect.get_center()
 	if offset.length() > rect.size.x * 0.6:
 		return -1
-	var angle := fposmod(rad_to_deg(atan2(offset.x, -offset.y)), 360.0)
-	var index := 0 if (angle >= 300.0 or angle < 60.0) else (1 if angle < 180.0 else 2)
+	var index := 0 if offset.x < 0.0 else 1
 	return index if index < _count else -1

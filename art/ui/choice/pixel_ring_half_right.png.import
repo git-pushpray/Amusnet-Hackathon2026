@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cdnq0fi1vuk5c"
-path="res://.godot/imported/pixel_ring_top.png-7cc6925e4bbbf0dd61059120f64ed112.ctex"
+uid="uid://bxlvt4ec3djwi"
+path="res://.godot/imported/pixel_ring_half_right.png-018fe6b0245f381c7a8982c1448bce21.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/ui/choice/pixel_ring_top.png"
-dest_files=["res://.godot/imported/pixel_ring_top.png-7cc6925e4bbbf0dd61059120f64ed112.ctex"]
+source_file="res://art/ui/choice/pixel_ring_half_right.png"
+dest_files=["res://.godot/imported/pixel_ring_half_right.png-018fe6b0245f381c7a8982c1448bce21.ctex"]
 
 [params]
 

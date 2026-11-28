@@ -8,8 +8,8 @@ Open `project.godot` in **Godot 4.7.2** and press **F5**. The main scene is `sce
 
 ## Test controls (debug panel, top right)
 
-- **T** or **Start decision**: slows time, starts the 8 s clock and shows three test choices.
-- In the choice ring: **arrow keys** + **Enter**/**Space**, **1–3**, or the **mouse**. Doing nothing for 8 s counts as "do nothing".
+- **T** or **Start decision**: slows time, starts the 8 s clock and shows two test choices.
+- In the choice ring: **Left/Right** + **Enter**/**Space**, **1–2**, or the **mouse**. Doing nothing for 8 s counts as "do nothing".
 - **+10%** buttons push each ending (Apocalypse, Ordinary, Miracle); **Reset** clears them.
 
 The debug panel is for testing only; remove `DebugPanel` from the main scene before shipping.
@@ -28,8 +28,8 @@ docs/                     Game design document
 ## Using the UI from gameplay code
 
 ```gdscript
-$ChoiceRing.ask(["Peck the bag", "Ignore it", "Follow the bike"])  # 1-3 choices, starts the clock
-$ChoiceRing.chosen.connect(func(index): ...)                       # 0 top, 1 right, 2 left
+$ChoiceRing.ask(["Follow the bike", "Peck the bag"])              # 1-2 choices, starts the clock
+$ChoiceRing.chosen.connect(func(index): ...)                       # 0 left, 1 right
 $CharacterFrameHUD.decision_ended.connect(func(timed_out): ...)   # timed_out = player did nothing
 $CharacterFrameHUD.push_destiny(&"miracle")                       # one step toward an ending: apocalypse, ordinary, miracle
 ```
