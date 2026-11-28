@@ -66,7 +66,7 @@ Eventually, the delivery man approaches an intersection. The walnut becomes disl
 
 The player must observe the environment and decide how to continue.
 
-- If the player immediately rushes towards the walnut, they risk being hit by a passing bus. The crow is briefly knocked towards the camera in a stylized cartoon animation, scattering feathers as the frame tears apart. The street fades out and the opening fades in.
+- If the player immediately rushes towards the walnut, they risk being hit by a passing bus. The crow is briefly knocked towards the camera in a stylized cartoon animation, scattering feathers as the screen breaks like glass and the shards fall. The street fades out and the opening fades in.
 - If the player waits for the bus to pass or navigates around it, they can continue the pursuit.
 - If the walnut falls into the sewer, the game transitions to another playable animal.
 
@@ -237,7 +237,7 @@ Possible premature endings include:
 - **Festival decorations:** The crow becomes tangled in decorations and cannot continue.
 - **Surreal anomaly:** The animal encounters a strange environmental disturbance during the Apocalypse destiny.
 
-Premature endings are communicated through short, stylized animations, followed by feathers scattering across the torn frame and a fade into the reset.
+Premature endings are communicated through short, stylized animations, followed by the screen breaking like glass amid scattered feathers and a fade into the reset.
 
 There is no need for explanatory text or realistic depictions of injury.
 
@@ -268,7 +268,7 @@ All narrative information should be communicated through graphics, animations an
 - **Long-term consequences:** Environmental transformations, changes in NPC behaviour and atmosphere.
 - **Destiny progression:** Gradual changes in lighting, colour grading, music and sound effects.
 - **Animal transitions:** Continuous cinematic camera movements.
-- **Premature endings:** Feather scatter, torn frame and a fade into the reset.
+- **Premature endings:** Feather scatter, breaking glass and a fade into the reset.
 - **Successful endings:** Walnut retrieval and panoramic reveal of the city.
 
 The player should be able to understand the general chain of consequences through observation alone.
@@ -305,9 +305,15 @@ This contrast represents the central message of the game.
 
 ### End Credits
 
-After the rooftop beat, the Ordinary ending slowly blends the current sky into the violet, pink and coral Vice City sunset. The credits rise from behind the city skyline. The crow returns with the walnut, lands on the final orange S of **Coding Foxes**, and idles as the title carries it upward. Contributor credits follow, then a thank-you and a return to the main menu.
+The fullest part of the destiny ring picks the ending (a tie at the top is Ordinary). After the rooftop beat the sky slowly changes to that ending's:
 
-The in-game debug panel can preview this sequence while the playable route beyond the sewer is in development. Contributor names are still to be supplied by the team.
+- **Ordinary:** the violet, pink and coral Vice City sunset.
+- **Apocalypse:** a red sky over a town with pink paint spilled on the roofs and a crashed bus on fire, its flames and smoke moving. The town is messy, not destroyed.
+- **Miracle:** a night sky over a calm festive town with lit windows, a few strings of lights, one decorated tree and an occasional firework.
+
+The Apocalypse and Miracle towns are in `assets/city/endings/`. In all three, the credits rise from behind the city skyline. The crow returns with the walnut, lands on the final orange S of **Coding Foxes**, and idles as the title carries it upward. Contributor credits follow, then a thank-you and a return to the main menu.
+
+The in-game debug panel previews the ending the ring currently leads to. Contributor names are still to be supplied by the team.
 
 ## Development Scope
 
