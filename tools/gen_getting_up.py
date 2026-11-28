@@ -1,205 +1,228 @@
-"""Builds the rider's getting-up sheet from the crash sheet, and per-frame bag tops for the walnut.
+"""The rider's bag, frame by frame: where its top is and which pixels are its inside, for the walnut and
+pizza box shown in it; plus his empty-handed walk.
 
-Run from the repo root: python tools/gen_getting_up.py
-Writes assets/delivery_man/44_getting_up.png: 184x100 cells like 41_hit_by_walnut_crash (ground row 95,
-rider on the bike at x 0..96 at the start). It continues from the crash's last frame: he lies dazed,
-springs back up the way he was thrown, flips upright in a puff of snow and lands standing beside the
-upright bike, on the first frame of 26_getting_on_bicycle.
-Also writes assets/delivery_man/24_walking.png, him walking empty-handed (the pizza delivered): the
+Run from the repo root: python tools/gen_getting_up.py  (a few minutes)
+For every rider sheet the walnut can ride in (the bike sheets, the consequence bike sheets and the crash
+sheets) it writes:
+- assets/delivery_man/bag_masks/<sheet>.png, the same size as the sheet: white on the bag's inside (its red
+  panel within the stitching), clear elsewhere, never on his body. The game paints it dark and shows the
+  walnut and the pizza box in it.
+- an entry in assets/delivery_man/bag_tops.json: per frame [top x, top y, x0, y0, x1, y1, back], the bag's
+  top-middle and its inside's bounds in cell pixels, and back = 1 when the bag's back wall (against him) is
+  its right side, -1 when its left. x0 is -1 when the frame shows no inside.
+The bag is found by matching it, as seen from each side and from the front, near where it was in the frame
+before; its inside by filling its red panel, fenced by the white stitching that runs just inside its edge.
+Also writes assets/delivery_man/pizza_box_leaning.png and walnut_in_bag.png, drawn inside the bag at the
+rider's scale, and assets/delivery_man/24_walking.png, him walking empty-handed (the pizza delivered): the
 upper body of 28_standing_idle on the legs of 23_walking_with_pizza_box, 48x64 cells like both.
-And assets/delivery_man/bag_tops.json: for each sheet the walnut can ride on during the crash,
-the top of the delivery bag per frame, in cell pixels (where the walnut's base sits).
 """
 import json
-import math
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageOps
 
 DIR = Path("assets/delivery_man")
-CW, CH = 184, 100      # crash cell
-DROP = 20              # crash cells sit 20 px lower than the 96x80 bike cells (ground row 95 vs 75)
-BIKE_X = 66            # in the crash's last frames the fallen bike lies left of this, the rider right
-SNOW = [(150, 165, 190), (200, 212, 228), (240, 244, 248)]  # puff outline, shade, light
-
-crash = Image.open(DIR / "41_hit_by_walnut_crash.png").convert("RGBA")
-mount = Image.open(DIR / "26_getting_on_bicycle.png").convert("RGBA")
+DROP = 20         # 184x100 crash cells sit 20 px lower than the 96x80 bike cells (ground row 95 vs 75)
+MISS = 100        # mean colour distance above which a match is a guess (the bag is hidden behind him)
+CONSEQUENCE_BIKES = ("rider_ring_bell", "rider_pizza_box_falls", "rider_buy_balloon", "rider_pedal_hard", "rider_cycling_with_balloon")
 
 
-def crash_cell(i):
-    return crash.crop((i * CW, 0, i * CW + CW, CH))
+def load(name):
+    return Image.open(DIR / f"{name}.png").convert("RGBA")
 
 
-def split(cell, keep_rider):
-    """The rider (x >= BIKE_X) or the fallen bike (x < BIKE_X) of a late crash frame."""
-    out = Image.new("RGBA", (CW, CH))
-    box = (BIKE_X, 0, CW, CH) if keep_rider else (0, 0, BIKE_X, CH)
-    out.paste(cell.crop(box), box[:2])
-    return out
+# ------------------------------------------------------------------ the bag's top
+
+# the bag on 13_cycling_normal frame 0, side on; and on 44_getting_up_after_crash frame 20, three-quarter
+side = load("13_cycling_normal").crop((23, 28, 40, 47))
+front = load("44_getting_up_after_crash").crop((20 * 184 + 100, 46, 20 * 184 + 111, 65))
+TEMPLATES = []
+for image, top in ((side, (8, 2)), (ImageOps.mirror(side), (side.width - 9, 2)),
+                   (front, (5, 1)), (ImageOps.mirror(front), (front.width - 6, 1))):
+    p = image.load()
+    TEMPLATES.append(([(x, y, p[x, y][:3]) for y in range(image.height) for x in range(image.width) if p[x, y][3]], top))
 
 
-def airborne_rider(i):
-    """Frame 22/23: the rider flies above the tumbling bike; keep what is above it."""
-    cell = crash_cell(i)
-    out = Image.new("RGBA", (CW, CH))
-    out.paste(cell.crop((0, 0, CW, 58)), (0, 0))
-    return out
-
-
-def puff(size, seed):
-    """A round cloud of snow, size 0..1."""
-    layer = Image.new("RGBA", (CW, CH))
-    if size <= 0:
-        return layer
-    d = ImageDraw.Draw(layer)
-    cx, cy = 46, 80
-    blobs = [(0, 0, 1.0), (-14, 4, 0.7), (14, 3, 0.75), (-7, -9, 0.65), (8, -10, 0.6), (-20, 10, 0.45), (21, 9, 0.5)]
-    for k, (dx, dy, r) in enumerate(blobs):
-        rad = 15 * r * size
-        x = cx + dx * size + ((seed * 7 + k * 3) % 3 - 1)
-        y = cy + dy * size
-        for colour, inset in zip(SNOW, (0, 1.5, 3.5)):
-            if rad - inset > 0:
-                d.ellipse((x - rad + inset, y - rad + inset, x + rad - inset, y + rad - inset), fill=colour + (255,))
-    return layer
-
-
-# ------------------------------------------------------------------ the sheet
-
-frames = []
-lying = crash_cell(40)
-fallen_bike = split(lying, False)
-standing = Image.new("RGBA", (CW, CH))
-standing.paste(mount.crop((0, 0, 96, 80)), (0, DROP))
-
-for _ in range(10):  # dazed on the snow
-    frames.append(lying)
-for i in (28, 27, 26, 25, 24):  # springs back up the way he was thrown
-    f = fallen_bike.copy()
-    f.alpha_composite(split(crash_cell(i), True))
-    frames.append(f)
-flyer = airborne_rider(23)
-f = fallen_bike.copy()
-f.alpha_composite(flyer)
-frames.append(f)
-
-# flips upright on the way down to the bike: rotate the flying rider about its middle
-fx0, fy0, fx1, fy1 = flyer.getbbox()
-start = ((fx0 + fx1) / 2, (fy0 + fy1) / 2)
-sx0, sy0, sx1, sy1 = standing.crop((0, 0, 44, CH)).getbbox()  # the rider stands left of the bike
-end = ((sx0 + sx1) / 2, (sy0 + sy1) / 2)
-turns = []
-for k, angle in ((1, 30), (2, 60)):
-    t = k / 3
-    centre = (start[0] + (end[0] - start[0]) * t, start[1] + (end[1] - start[1]) * t - 6 * math.sin(math.pi * t))
-    part = flyer.crop((fx0, fy0, fx1, fy1)).rotate(angle, resample=Image.NEAREST, expand=True)
-    f = fallen_bike.copy()
-    f.alpha_composite(part, (round(centre[0] - part.width / 2), round(centre[1] - part.height / 2)))
-    f.alpha_composite(puff(0.45 * k, k))
-    frames.append(f)
-    turns.append((angle, centre))
-
-for k, size in enumerate((1.0, 1.0, 0.85, 0.65, 0.4, 0.2)):  # lands by the upright bike as the puff clears
-    f = standing.copy()
-    f.alpha_composite(puff(size, k + 3))
-    frames.append(f)
-for _ in range(4):
-    frames.append(standing)
-
-sheet = Image.new("RGBA", (CW * len(frames), CH))
-for i, f in enumerate(frames):
-    sheet.paste(f, (i * CW, 0))
-sheet.save(DIR / "44_getting_up.png")
-
-
-# ------------------------------------------------------------------ bag tops
-
-# the bag on 13_cycling_normal frame 0; its top-middle is where the walnut sits (BAG in street.gd)
-TEMPLATE_BOX = (23, 28, 40, 47)
-TOP_IN_TEMPLATE = (8, 2)
-cycling = Image.open(DIR / "13_cycling_normal.png").convert("RGBA")
-template = cycling.crop(TEMPLATE_BOX)
-tw, th = template.size
-tpix = template.load()
-mask = [(x, y) for y in range(th) for x in range(tw) if tpix[x, y][3] > 0]
-
-
-def cost(pix, w, h, ox, oy):
+def cost(px, w, h, mask, ox, oy):
     total = 0
-    for x, y in mask:
-        px, py = ox + x, oy + y
-        a = tpix[x, y]
-        if 0 <= px < w and 0 <= py < h:
-            b = pix[px, py]
-            if b[3] == 0:
-                total += 3 * 255
-            else:
-                total += abs(a[0] - b[0]) + abs(a[1] - b[1]) + abs(a[2] - b[2])
+    for x, y, a in mask:
+        X, Y = ox + x, oy + y
+        if 0 <= X < w and 0 <= Y < h and px[X, Y][3]:
+            b = px[X, Y]
+            total += abs(a[0] - b[0]) + abs(a[1] - b[1]) + abs(a[2] - b[2])
         else:
-            total += 3 * 255
-    return total
+            total += 300
+    return total / len(mask)
 
 
-def find(cell, guess, reach):
-    pix = cell.load()
+def find(cell, near, reach):
+    """(cost, top x, top y) of the best bag match whose top is within `reach` of `near`."""
+    px = cell.load()
     w, h = cell.size
     best = None
-    step = 2 if reach > 8 else 1
-    for oy in range(guess[1] - reach, guess[1] + reach + 1, step):
-        for ox in range(guess[0] - reach, guess[0] + reach + 1, step):
-            c = cost(pix, w, h, ox, oy)
-            if best is None or c < best[0]:
-                best = (c, ox, oy)
-    if step == 2:
-        return find(cell, (best[1], best[2]), 1)
-    return best[1], best[2]
+    for mask, top in TEMPLATES:
+        for ty in range(near[1] - reach, near[1] + reach + 1):
+            for tx in range(near[0] - reach, near[0] + reach + 1):
+                c = cost(px, w, h, mask, tx - top[0], ty - top[1])
+                if best is None or c < best[0]:
+                    best = (c, tx, ty)
+    return best
 
 
-def track(image, cw, ch, start, frames_to_skip=()):
-    """Top of the bag in each cell of a sheet, following it from `start` (template top-left)."""
+def track(sheet, cw, ch, start, reach):
+    """Bag top per frame, following it from `start`; guesses are filled in from the frames around them."""
+    found = []
+    near = start
+    for i in range(sheet.width // cw):
+        c, x, y = find(sheet.crop((i * cw, 0, i * cw + cw, ch)), near, reach)
+        found.append((c, x, y))
+        near = (x, y)
+    good = [i for i, f in enumerate(found) if f[0] <= MISS] or list(range(len(found)))
     points = []
-    guess = start
-    for i in range(image.width // cw):
-        cell = image.crop((i * cw, 0, i * cw + cw, ch))
-        if i not in frames_to_skip:
-            guess = find(cell, guess, 16)
-        points.append([guess[0] + TOP_IN_TEMPLATE[0], guess[1] + TOP_IN_TEMPLATE[1]])
+    for i, (c, x, y) in enumerate(found):
+        if c > MISS:
+            before = max((g for g in good if g < i), default=None)
+            after = min((g for g in good if g > i), default=None)
+            a, b = found[before if before is not None else after], found[after if after is not None else before]
+            k = 0.5 if before is None or after is None else (i - before) / (after - before)
+            x, y = round(a[1] + (b[1] - a[1]) * k), round(a[2] + (b[2] - a[2]) * k)
+        points.append([x, y])
     return points
 
 
-tops = {}
-crash_start = (TEMPLATE_BOX[0], TEMPLATE_BOX[1] + DROP)
-tops["41_hit_by_walnut_crash"] = track(crash, CW, CH, crash_start)
-lying_top = tops["41_hit_by_walnut_crash"][-1]
-getup = track(sheet, CW, CH, (lying_top[0] - TOP_IN_TEMPLATE[0], lying_top[1] - TOP_IN_TEMPLATE[1]),
-              frames_to_skip=(16, 17))
-# the two flipping frames: the bag top turns with the rider
-air = getup[15]
-for (angle, centre), i in zip(turns, (16, 17)):
-    a = math.radians(-angle)  # PIL turns counter-clockwise; y points down
-    dx, dy = air[0] - start[0], air[1] - start[1]
-    getup[i] = [round(centre[0] + dx * math.cos(a) - dy * math.sin(a)), round(centre[1] + dx * math.sin(a) + dy * math.cos(a))]
-# the standing frames: search the whole left half once, then follow
-stand_top = find(standing, (14, 40), 14)
-for i in range(18, len(getup)):
-    getup[i] = [stand_top[0] + TOP_IN_TEMPLATE[0], stand_top[1] + TOP_IN_TEMPLATE[1]]
-tops["44_getting_up"] = getup
-for key in ("26_getting_on_bicycle", "19_looking_back_after_peck", "21_resuming_cycling"):
-    image = Image.open(DIR / f"{key}.png").convert("RGBA")
-    first = (stand_top[0], stand_top[1] - DROP) if key.startswith("26") else TEMPLATE_BOX[:2]
-    tops[key] = track(image, 96, 80, first)
+# ------------------------------------------------------------------ the bag's inside
 
-(DIR / "bag_tops.json").write_text(json.dumps(tops, separators=(",", ":")))
-print(len(frames), "frames;", {k: (v[0], v[-1]) for k, v in tops.items()})
+def is_stitch(p):
+    return p[3] > 128 and min(p[:3]) > 200 and max(p[:3]) - min(p[:3]) < 60
+
+
+def is_panel(p):
+    """The bag's red panel: not its dark edge or strap, not stitching or the scarf."""
+    r, g, b, a = p
+    if a < 128 or 0.299 * r + 0.587 * g + 0.114 * b < 52 or min(r, g, b) > 200 or (min(r, g, b) > 170 and r - b < 70):
+        return False
+    return r > g + 45 and r > b + 45
+
+
+def inside(cell, top):
+    """The bag's inside below `top`: its red panel within the box its stitching spans."""
+    w, h = cell.size
+    px = cell.load()
+    sx, sy = top[0], top[1] + 4
+    stitches = [(x, y) for y in range(max(0, sy - 6), min(h, sy + 26))
+                for x in range(max(0, sx - 16), min(w, sx + 17)) if is_stitch(px[x, y])]
+    if len(stitches) < 3:
+        return set()
+    x0, x1 = min(p[0] for p in stitches) - 1, max(p[0] for p in stitches) + 1
+    y0, y1 = min(p[1] for p in stitches) - 1, max(p[1] for p in stitches) + 1
+    seed = next(((sx + dx, sy + dy) for dy in range(6) for dx in (0, -1, 1, -2, 2)
+                 if x0 <= sx + dx <= x1 and y0 <= sy + dy <= y1 and 0 <= sx + dx < w and 0 <= sy + dy < h
+                 and is_panel(px[sx + dx, sy + dy])), None)
+    if seed is None:
+        return set()
+    seen = {seed}
+    stack = [seed]
+    while stack:
+        x, y = stack.pop()
+        for n in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+            if n not in seen and x0 <= n[0] <= x1 and y0 <= n[1] <= y1 and 0 <= n[0] < w and 0 <= n[1] < h and is_panel(px[n]):
+                seen.add(n)
+                stack.append(n)
+    return seen if len(seen) >= 12 else set()
+
+
+def back_side(cell, region):
+    """1 when his body is against the inside's right side, -1 when its left: count his pixels beside it."""
+    px = cell.load()
+    w = cell.size[0]
+    rows = {}
+    for x, y in region:
+        lo, hi = rows.get(y, (x, x))
+        rows[y] = (min(lo, x), max(hi, x))
+    left = right = 0
+    for y, (lo, hi) in rows.items():
+        right += sum(px[x, y][3] > 128 and not is_stitch(px[x, y]) for x in range(hi + 2, min(w, hi + 6)))
+        left += sum(px[x, y][3] > 128 and not is_stitch(px[x, y]) for x in range(max(0, lo - 5), lo - 1))
+    return 1 if right >= left else -1
+
+
+def masks(name, sheet, cw, ch, tops):
+    """The sheet's mask image and per-frame data; a frame whose inside is not found borrows the frame before's."""
+    mask = Image.new("RGBA", sheet.size)
+    data = []
+    last = None
+    for i, top in enumerate(tops):
+        cell = sheet.crop((i * cw, 0, i * cw + cw, ch))
+        region = inside(cell, top)
+        if not region and last:  # the frame before's, moved with the bag, kept to the panel
+            ltop, lregion = last
+            dx, dy = top[0] - ltop[0], top[1] - ltop[1]
+            px = cell.load()
+            region = {(x + dx, y + dy) for x, y in lregion
+                      if 0 <= x + dx < cw and 0 <= y + dy < ch and is_panel(px[x + dx, y + dy])}
+        if region:
+            last = (top, region)
+            for x, y in region:
+                mask.putpixel((i * cw + x, y), (255, 255, 255, 255))
+            xs, ys = [p[0] for p in region], [p[1] for p in region]
+            data.append([top[0], top[1], min(xs), min(ys), max(xs), max(ys), back_side(cell, region)])
+        else:
+            data.append([top[0], top[1], -1, -1, -1, -1, 1])
+    (DIR / "bag_masks").mkdir(exist_ok=True)
+    mask.save(DIR / "bag_masks" / f"{name}.png")
+    return data
+
+
+bag = {}
+near = (31, 30 + DROP)  # BAG in street.gd, on the crash sheet's first frame
+for name in ("41_hit_by_walnut_crash", "44_getting_up_after_crash", "45_lifting_bike_back_up"):
+    sheet = load(name)
+    tops = track(sheet, 184, 100, near, 18)
+    bag[name] = masks(name, sheet, 184, 100, tops)
+    near = tuple(tops[-1])
+manifest = json.loads((DIR / "manifest.json").read_text())
+bikes = [(k, DIR / f"{k}.png") for k, a in manifest.items() if a["frame_w"] == 96]
+bikes += [(k, Path("assets/consequences") / f"{k}.png") for k in CONSEQUENCE_BIKES]
+for name, path in bikes:
+    sheet = Image.open(path).convert("RGBA")
+    first = find(sheet.crop((0, 0, 96, 80)), (31, 30), 14)  # each bike sheet starts near the riding pose
+    tops = track(sheet, 96, 80, (first[1], first[2]), 8)
+    bag[name] = masks(name, sheet, 96, 80, tops)
+(DIR / "bag_tops.json").write_text(json.dumps(bag, separators=(",", ":")))
+print({k: sum(f[2] >= 0 for f in v) * 100 // len(v) for k, v in bag.items()}, "% of frames with an inside")
 
 
 # ------------------------------------------------------------------ walking without the pizza box
 
 WAIST = 36  # rows above: idle torso, arms down; rows below: the walk's legs
-walk = Image.open(DIR / "23_walking_with_pizza_box.png").convert("RGBA")
-idle = Image.open(DIR / "28_standing_idle.png").convert("RGBA").crop((0, 0, 48, WAIST))
+walk = load("23_walking_with_pizza_box")
+idle = load("28_standing_idle").crop((0, 0, 48, WAIST))
 empty = Image.new("RGBA", walk.size)
 for i in range(walk.width // 48):
     empty.paste(idle, (i * 48, 0))
     empty.paste(walk.crop((i * 48, WAIST, i * 48 + 48, 64)), (i * 48, WAIST))
 empty.save(DIR / "24_walking.png")
+
+
+# ------------------------------------------------------------------ what is drawn inside the bag
+
+def leaning_box(w=8, h=14):
+    """The pizza box on end, leaning back against the bag's back wall (its right side here; the game mirrors
+    it): red with yellow stripes and a dark edge, foot towards the middle of the bag's floor."""
+    edge, red, stripe = (84, 18, 24, 255), (176, 34, 44, 255), (232, 182, 64, 255)
+    img = Image.new("RGBA", (w, h))
+    for y in range(h):
+        cx = round(w - 3 - (w - 5) * y / (h - 1))  # top against the wall, foot further out
+        for x in range(cx - 2, cx + 3):
+            if not 0 <= x < w:
+                continue
+            outer = x in (cx - 2, cx + 2) or y in (0, h - 1)
+            img.putpixel((x, y), edge if outer else stripe if (x + y) % 4 == 0 else red)
+    return img
+
+
+leaning_box().save(DIR / "pizza_box_leaning.png")
+# the walnut sitting on the bag, at its size beside the rider (0.25 against his 0.78)
+nut = Image.open("assets/walnut/08_sitting_on_delivery_bag.png").convert("RGBA")
+nut = nut.crop(nut.getbbox())
+nut.resize((round(nut.width * 0.25 / 0.78) + 1, round(nut.height * 0.25 / 0.78) + 1), Image.BOX).save(DIR / "walnut_in_bag.png")

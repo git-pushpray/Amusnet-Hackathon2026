@@ -695,6 +695,7 @@ func _c_peck_bell(id: StringName) -> void:
 func _c_peck_crumbs(id: StringName) -> void:
 	while street.bag_pecks < 2:
 		await street.ticked
+	street.take_pizza_out()
 	await street.rider_once("rider_pizza_box_falls")
 	var biker: AnimatedSprite2D = street.biker
 	var box := _prop(DETAILS + "pizza_box.png", biker.position + Vector2(-23, -15) * biker.scale.x / 0.6, 0.4, 0.0)
@@ -742,22 +743,14 @@ func _glide_and_peck(bird: Sprite2D, land: Vector2, seconds: float, perch := fal
 ## Late after the jolts, the rider pedals flat out across the junction on amber; the bus has to wait for him.
 func _c_peck_late_rider(id: StringName) -> void:
 	bus_delay = 2.2
-	var late := AnimatedSprite2D.new()
-	late.sprite_frames = street.biker.sprite_frames
-	late.scale = street.biker.scale
-	late.offset = street.biker.offset
-	late.centered = street.biker.centered
-	late.z_index = 4
-	late.position = Vector2(_camera_left() - 40.0, street.GROUND)
+	var late: AnimatedSprite2D = street.biker  # the same rider, who dawdled behind after the pecks
+	late.position.x = maxf(late.position.x, _camera_left() - 40.0)  # left far behind: start him just off screen
 	late.play("rider_pedal_hard")
-	street.add_child(late)
+	street.ride_to = street.RIGHT + 200.0  # past the camera limit
+	street.ride_speed = street.RIDE_SPEED
 	_count(id)
-	var ride := late.create_tween()
-	ride.tween_property(late, "position:x", street.SEWER.x + 300.0, (street.SEWER.x + 340.0 - late.position.x) / 150.0)
 	await _wait(0.6)
 	Audio.sfx(&"bus_horn")
-	await ride.finished
-	late.queue_free()
 
 
 ## The crumb flock takes off after the thief and settles on the ridges of the square.
