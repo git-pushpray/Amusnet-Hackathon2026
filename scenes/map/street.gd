@@ -14,7 +14,7 @@ const BAG_AIR := BAG + Vector2(0, -3.25 * BIKE)  # first frame of the bag bounce
 const BAG_FOLLOW_SECONDS := 2.5
 const CROW_CAMERA_RETURN_SECONDS := 1.6
 const STAND := Vector2(-10, 2)       # standing rider's feet beside the parked bike
-const BAG_REACH := 36.0              # distance that opens the bag choice
+const BAG_REACH := 108.0
 const CAT_SPEED := 55.0
 const DOG_SPEED := 80.0
 const PECK_REACH := 16.0             # horizontal distance at which a low crow pecks the dropped walnut on
@@ -24,7 +24,7 @@ const CENTRE := Vector2(-12, -12)    # walnut cell offsets for centre and ground
 const BASE := Vector2(-12, -21)
 const SIGHT := 200.0                 # how near the crow must be before the intersection plays out
 const CART_STOP := 1664.0            # the walnut rolls up against the balloon cart's front wheel
-const CART_REACH := 30.0             # horizontal distance between crow and walnut that opens the balloon choice
+const CART_REACH := 120.0
 const CURB_X := 1928.0               # end of the pavement at the crossroad
 const CROSS_SIGHT := 120.0           # how near the crow must be before the walnut tips into the cross road
 const SEWER := Vector2(2240, 226)    # grate in the cross road
@@ -50,7 +50,7 @@ const FLY_DIRS: Array[String] = [     # by steering angle, clockwise from right
 	"fly_dir_1_right", "fly_dir_8_down_right", "fly_dir_7_down", "fly_dir_6_down_left",
 	"fly_dir_5_left", "fly_dir_4_up_left", "fly_dir_3_up", "fly_dir_2_up_right"]
 const FLY_LEFT: Array[String] = ["fly_dir_4_up_left", "fly_dir_5_left", "fly_dir_6_down_left"]
-const CAT_REACH := 40.0              # horizontal distance that opens the cat choice
+const CAT_REACH := 120.0
 const LEFT := -308.0
 const RIGHT := 2748.0
 const TOP := 12.0
@@ -389,9 +389,9 @@ func _bag_event() -> bool:
 			_cat_arrives(false)
 		elif open:
 			var distance := _crow_centre().distance_to(biker.position + BAG)
-			var outlined := distance < BAG_REACH * 3.0
+			var outlined := distance < BAG_REACH
 			biker.material.set_shader_parameter("active", outlined)
-			if distance < BAG_REACH or (outlined and Input.is_action_just_pressed("interact")):
+			if _interact_pressed(outlined):
 				open = false
 				if await _offer(biker, "Peck") == 1:
 					return true
@@ -400,6 +400,10 @@ func _bag_event() -> bool:
 		await ticked
 	biker.material.set_shader_parameter("active", false)
 	return false
+
+
+func _interact_pressed(in_range: bool) -> bool:
+	return in_range and control and not ring.hud.is_deciding() and Input.is_action_just_pressed(&"interact")
 
 
 func _peck_bag() -> void:
@@ -628,8 +632,8 @@ func _balloon_event() -> void:
 	_waiting(true)
 	while true:
 		var distance := absf(crow.position.x - walnut.position.x)
-		var outlined := distance < CART_REACH * 4.0
-		if crow.position.y >= GROUND - 30.0 and (distance <= CART_REACH or (outlined and Input.is_action_just_pressed("interact"))):
+		var outlined := distance < CART_REACH and crow.position.y >= GROUND - 30.0
+		if _interact_pressed(outlined):
 			break
 		cart.material.set_shader_parameter("active", outlined)
 		await ticked
@@ -800,8 +804,8 @@ func _crash() -> void:
 func _cat_event() -> void:
 	while true:
 		var distance := absf(crow.position.x - cat.position.x)
-		var outlined := distance < CAT_REACH * 3.0
-		if distance <= CAT_REACH or (outlined and Input.is_action_just_pressed("interact")):
+		var outlined := distance < CAT_REACH
+		if _interact_pressed(outlined):
 			break
 		cat.material.set_shader_parameter("active", outlined)
 		await ticked

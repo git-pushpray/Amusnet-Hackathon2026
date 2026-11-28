@@ -7,6 +7,7 @@
 [ext_resource type="Shader" path="res://scenes/ui/shaders/shatter.gdshader" id="5_shatter"]
 [ext_resource type="PackedScene" path="res://scenes/ui/main_menu.tscn" id="6_menu"]
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="7_pause"]
+[ext_resource type="Script" path="res://scenes/ui/end_credits.gd" id="8_credits"]
 
 [sub_resource type="ShaderMaterial" id="shatter_mat"]
 shader = ExtResource("5_shatter")
@@ -43,6 +44,16 @@ debug_keys = false
 [node name="MainMenu" parent="." instance=ExtResource("6_menu")]
 
 [node name="PauseMenu" parent="." instance=ExtResource("7_pause")]
+
+[node name="EndCredits" type="CanvasLayer" parent="."]
+layer = 25
+script = ExtResource("8_credits")
+
+[node name="ReturnButton" type="Button" parent="EndCredits"]
+visible = false
+offset_right = 440.0
+offset_bottom = 96.0
+text = "Return to menu"
 
 [node name="Shatter" type="CanvasLayer" parent="."]
 layer = 100

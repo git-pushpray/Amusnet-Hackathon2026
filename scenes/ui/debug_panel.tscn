@@ -61,6 +61,10 @@ text = "Reset endings"
 layout_mode = 2
 text = "Apocalypse 0%   Ordinary 0%   Miracle 0%"
 
+[node name="PreviewCredits" type="Button" parent="Panel"]
+layout_mode = 2
+text = "Preview end credits"
+
 [node name="TimeMarker" type="ColorRect" parent="."]
 visible = false
 offset_left = 600.0

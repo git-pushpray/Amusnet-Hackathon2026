@@ -14,6 +14,8 @@
 [ext_resource type="Texture2D" path="res://assets/city/ground/road_tile_128x48.png" id="7"]
 [ext_resource type="Texture2D" path="res://assets/city/ground/sidewalk_tile_128x32.png" id="8"]
 [ext_resource type="Texture2D" path="res://assets/city/anim/walnut_tree_sway.png" id="9"]
+[ext_resource type="Texture2D" path="res://art/ui/settings_carving.png" id="settings_carving"]
+[ext_resource type="Texture2D" path="res://art/ui/settings_carving_hover.png" id="settings_carving_hover"]
 [ext_resource type="Texture2D" path="res://art/ui/movement_hint.png" id="movement_hint"]
 [ext_resource type="Texture2D" path="res://art/ui/interact_key.png" id="interact_key"]
 [ext_resource type="FontFile" path="res://art/fonts/VT323-Regular.ttf" id="hint_font"]
@@ -860,6 +862,18 @@ position = Vector2(0, 6)
 texture = ExtResource("9")
 centered = false
 hframes = 25
+
+[node name="SettingsCarving" type="Sprite2D" parent="Buildings"]
+texture_filter = 1
+position = Vector2(78, 104)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("settings_carving")
+centered = false
+
+[node name="HoverFill" type="Sprite2D" parent="Buildings/SettingsCarving"]
+visible = false
+texture = ExtResource("settings_carving_hover")
+centered = false
 
 [node name="house_wooden44" type="Sprite2D" parent="Buildings"]
 position = Vector2(220.0, 95.0)

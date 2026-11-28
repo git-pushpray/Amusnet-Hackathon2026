@@ -15,6 +15,7 @@ signal chosen(index: int)
 var _count := 0
 var _selected := 0
 var _open := false
+var _pending := false
 var _alpha := 0.0
 var _leave := -1
 
@@ -30,6 +31,7 @@ func _ready() -> void:
 		l.add_theme_font_size_override("font_size", font_size)
 	root.visible = false
 	root.modulate.a = 0.0
+	hud.decision_ready.connect(_on_decision_ready)
 	hud.decision_ended.connect(_on_decision_ended)
 	$Root/Butterfly.material = hud.crow.material
 
@@ -44,7 +46,8 @@ func ask(texts: Array, leave_index := -1) -> void:
 		if used:
 			labels[i].text = texts[i]
 	_selected = 0
-	_open = true
+	_open = hud.is_decision_ready()
+	_pending = not _open
 	_refresh()
 	hud.start_decision()
 
@@ -64,9 +67,15 @@ func confirm() -> void:
 	chosen.emit(pick)
 
 
-func _on_decision_ended(timed_out: bool) -> void:
-	if timed_out:
-		_open = false
+func _on_decision_ready() -> void:
+	if _pending:
+		_pending = false
+		_open = true
+
+
+func _on_decision_ended(_timed_out: bool) -> void:
+	_open = false
+	_pending = false
 
 
 func _select(index: int) -> void:
@@ -85,7 +94,10 @@ func _refresh() -> void:
 func _process(delta: float) -> void:
 	var real_delta := delta / maxf(Engine.time_scale, 0.0001)
 	_alpha = move_toward(_alpha, 1.0 if _open else 0.0, real_delta / fade_seconds)
-	root.modulate.a = _alpha
+	var eased := smoothstep(0.0, 1.0, _alpha)
+	root.pivot_offset = root.size * 0.5
+	root.scale = Vector2.ONE * lerpf(0.92, 1.0, eased)
+	root.modulate.a = eased
 	root.visible = _alpha > 0.0
 
 

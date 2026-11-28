@@ -2,7 +2,10 @@ extends CanvasLayer
 
 signal play_pressed
 
-const WALNUT_REST_SECONDS := 6.0
+const WALNUT_REST_SECONDS := 5.0
+const SETTINGS_ORIGIN := Vector2(85.0, 130.5)
+const SETTINGS_ANGLE := 33.0
+const SETTINGS_HIT_BOX := Rect2(-2.0, -2.5, 32.0, 8.5)
 
 @export var street_path: NodePath = ^"../World/MapView/Viewport/Street"
 @export var map_view_path: NodePath = ^"../World/MapView"
@@ -17,6 +20,10 @@ const WALNUT_REST_SECONDS := 6.0
 @onready var street = get_node(street_path)
 @onready var map_view: SubViewportContainer = get_node(map_view_path)
 @onready var label: Label = $PlayLabel
+@onready var settings_panel = $SettingsPanel
+@onready var pause_menu = $"../PauseMenu"
+@onready var settings_carving: Sprite2D = street.get_node("Buildings/SettingsCarving")
+@onready var settings_hover: Sprite2D = settings_carving.get_node("HoverFill")
 
 var _open := true
 var _hover := false
@@ -49,6 +56,8 @@ func _ready() -> void:
 	_game_walnut_speed = street.walnut.speed_scale
 	street.walnut.speed_scale = _game_walnut_speed * 0.7
 	street.walnut.animation_looped.connect(_on_walnut_looped)
+	settings_panel.visibility_changed.connect(_update_play_label)
+	pause_menu.visibility_changed.connect(_update_play_label)
 
 	for path in hide_until_play:
 		var node := get_node_or_null(path)
@@ -60,15 +69,39 @@ func _ready() -> void:
 func _walnut_screen_position() -> Vector2:
 	var walnut: AnimatedSprite2D = street.walnut
 	var centre: Vector2 = walnut.position + (walnut.offset + Vector2(12, 12)) * walnut.scale
-	var in_viewport: Vector2 = street.get_global_transform_with_canvas() * centre
+	return _map_screen_transform() * centre
+
+
+func _map_screen_transform() -> Transform2D:
 	var viewport: SubViewport = street.get_viewport()
 	var stretch := Vector2.ONE
 	if viewport.size_2d_override != Vector2i.ZERO:
 		stretch = Vector2(viewport.size) / Vector2(viewport.size_2d_override)
-	return map_view.get_global_transform_with_canvas() * (in_viewport * stretch)
+	var scale_transform := Transform2D(Vector2(stretch.x, 0), Vector2(0, stretch.y), Vector2.ZERO)
+	return map_view.get_global_transform_with_canvas() * scale_transform * street.get_global_transform_with_canvas()
+
+
+func _settings_at(screen_position: Vector2) -> bool:
+	var at := _map_screen_transform().affine_inverse() * screen_position
+	return SETTINGS_HIT_BOX.has_point((at - SETTINGS_ORIGIN).rotated(deg_to_rad(SETTINGS_ANGLE)))
+
+
+func _open_settings() -> void:
+	_hover = false
+	settings_hover.hide()
+	pause_menu.open_options()
+
+
+func _update_play_label() -> void:
+	var modal_open: bool = settings_panel.visible or pause_menu.visible
+	if modal_open:
+		settings_hover.hide()
+	if _open:
+		label.visible = not modal_open
 
 
 func _process(delta: float) -> void:
+	settings_hover.visible = not settings_panel.visible and _settings_at(get_viewport().get_mouse_position())
 	if not _open:
 		return
 	_time += delta
@@ -87,18 +120,25 @@ func _on_walnut_looped() -> void:
 		_next_walnut_shake = _time + WALNUT_REST_SECONDS
 
 
-func _input(event: InputEvent) -> void:
-	if not _open:
+func _unhandled_input(event: InputEvent) -> void:
+	if settings_panel.visible:
 		return
-	if event is InputEventMouseMotion:
+	if event is InputEventMouseMotion and _open:
 		_hover = event.position.distance_to(_walnut_screen_position()) <= hit_radius
-	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		if event.position.distance_to(_walnut_screen_position()) <= hit_radius:
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		if _settings_at(event.position):
+			get_viewport().set_input_as_handled()
+			_open_settings()
+		elif _open and event.position.distance_to(_walnut_screen_position()) <= hit_radius:
 			get_viewport().set_input_as_handled()
 			play()
-	elif event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]:
-		get_viewport().set_input_as_handled()
-		play()
+	elif _open and event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_S:
+			get_viewport().set_input_as_handled()
+			_open_settings()
+		elif event.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]:
+			get_viewport().set_input_as_handled()
+			play()
 
 
 func is_open() -> bool:
@@ -106,7 +146,7 @@ func is_open() -> bool:
 
 
 func play() -> void:
-	if not _open:
+	if not _open or settings_panel.visible:
 		return
 	_open = false
 	street.walnut.material = null
@@ -114,6 +154,7 @@ func play() -> void:
 	street.rest_walnut_on_branch()
 	var fade := create_tween()
 	fade.tween_property(label, "modulate:a", 0.0, 0.3)
+	fade.tween_callback(label.hide)
 	street.start()
 	var camera: Camera2D = street.camera
 	var zoom := create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
@@ -127,4 +168,3 @@ func play() -> void:
 			node.visible = true
 			node.process_mode = Node.PROCESS_MODE_INHERIT
 	play_pressed.emit()
-	visible = false

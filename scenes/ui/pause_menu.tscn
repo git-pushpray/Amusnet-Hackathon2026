@@ -1,29 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/ui/pause_menu.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://art/ui/pause_pill.png" id="2_pill"]
+[ext_resource type="Theme" path="res://art/ui/chipped_chalk_theme.tres" id="2_theme"]
 [ext_resource type="Texture2D" path="res://art/ui/choice/pixel_butterfly_centered.png" id="3_butterfly"]
-[ext_resource type="FontFile" path="res://art/fonts/VT323-Regular.ttf" id="4_font"]
-
-[sub_resource type="StyleBoxTexture" id="PillDim"]
-texture = ExtResource("2_pill")
-modulate_color = Color(0.66, 0.66, 0.71, 0.78)
-
-[sub_resource type="StyleBoxTexture" id="PillBright"]
-texture = ExtResource("2_pill")
-
-[sub_resource type="StyleBoxEmpty" id="FocusEmpty"]
-
-[sub_resource type="Theme" id="PauseTheme"]
-default_font = ExtResource("4_font")
-default_font_size = 28
-Button/colors/font_color = Color(0.88, 0.86, 0.91, 1)
-Button/colors/font_focus_color = Color(1, 0.98, 1, 1)
-Button/colors/font_hover_color = Color(1, 0.98, 1, 1)
-Button/styles/focus = SubResource("FocusEmpty")
-Button/styles/hover = SubResource("PillBright")
-Button/styles/normal = SubResource("PillDim")
-Button/styles/pressed = SubResource("PillBright")
 
 [node name="PauseMenu" type="CanvasLayer"]
 process_mode = 3
@@ -45,7 +24,7 @@ anchor_bottom = 1.0
 offset_top = -20.0
 offset_bottom = -20.0
 mouse_filter = 2
-theme = SubResource("PauseTheme")
+theme = ExtResource("2_theme")
 
 [node name="Menu" type="VBoxContainer" parent="Layout"]
 layout_mode = 2
@@ -75,14 +54,21 @@ theme_override_constants/separation = 4
 [node name="Resume" type="Button" parent="Layout/Menu/Actions"]
 custom_minimum_size = Vector2(216, 64)
 layout_mode = 2
-focus_neighbor_top = NodePath("../QuitToMenu")
-focus_neighbor_bottom = NodePath("../Restart")
+focus_neighbor_top = NodePath("../QuitGame")
+focus_neighbor_bottom = NodePath("../Options")
 text = "Resume"
+
+[node name="Options" type="Button" parent="Layout/Menu/Actions"]
+custom_minimum_size = Vector2(216, 64)
+layout_mode = 2
+focus_neighbor_top = NodePath("../Resume")
+focus_neighbor_bottom = NodePath("../Restart")
+text = "Options"
 
 [node name="Restart" type="Button" parent="Layout/Menu/Actions"]
 custom_minimum_size = Vector2(216, 64)
 layout_mode = 2
-focus_neighbor_top = NodePath("../Resume")
+focus_neighbor_top = NodePath("../Options")
 focus_neighbor_bottom = NodePath("../QuitToMenu")
 text = "Restart Run"
 
@@ -90,5 +76,12 @@ text = "Restart Run"
 custom_minimum_size = Vector2(216, 64)
 layout_mode = 2
 focus_neighbor_top = NodePath("../Restart")
-focus_neighbor_bottom = NodePath("../Resume")
+focus_neighbor_bottom = NodePath("../QuitGame")
 text = "Quit to Menu"
+
+[node name="QuitGame" type="Button" parent="Layout/Menu/Actions"]
+custom_minimum_size = Vector2(216, 64)
+layout_mode = 2
+focus_neighbor_top = NodePath("../QuitToMenu")
+focus_neighbor_bottom = NodePath("../Resume")
+text = "Quit Game"

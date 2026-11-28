@@ -25,6 +25,7 @@ func _ready() -> void:
 	$Panel/Endings/Ordinary.pressed.connect(hud.add_destiny.bind(&"ordinary", 0.1))
 	$Panel/Endings/Miracle.pressed.connect(hud.add_destiny.bind(&"miracle", 0.1))
 	$Panel/Endings/Reset.pressed.connect(hud.reset_destiny)
+	$Panel/PreviewCredits.pressed.connect($"../EndCredits".play)
 	hud.decision_ended.connect(_on_decision_ended)
 	if choice_ring:
 		choice_ring.chosen.connect(_on_chosen)
@@ -64,7 +65,8 @@ func _unhandled_input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	var deciding: bool = hud.is_deciding()
 	start_button.disabled = deciding
-	choose_button.disabled = not deciding
+	choose_button.disabled = not hud.is_decision_ready()
+	$Panel/PreviewCredits.disabled = deciding
 
 	var endings := "Apocalypse %d%%   Ordinary %d%%   Miracle %d%%" % [
 		roundi(hud.get_destiny(&"apocalypse") * 100.0),

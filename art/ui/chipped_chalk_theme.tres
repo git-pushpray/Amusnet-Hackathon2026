@@ -1,0 +1,25 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="Texture2D" path="res://art/ui/pause_pill.png" id="1_pill"]
+[ext_resource type="FontFile" path="res://art/fonts/VT323-Regular.ttf" id="2_font"]
+
+[sub_resource type="StyleBoxTexture" id="PillDim"]
+texture = ExtResource("1_pill")
+modulate_color = Color(0.66, 0.66, 0.71, 0.78)
+
+[sub_resource type="StyleBoxTexture" id="PillBright"]
+texture = ExtResource("1_pill")
+
+[sub_resource type="StyleBoxEmpty" id="FocusEmpty"]
+
+[resource]
+default_font = ExtResource("2_font")
+default_font_size = 28
+Button/colors/font_color = Color(0.88, 0.86, 0.91, 1)
+Button/colors/font_focus_color = Color(1, 0.98, 1, 1)
+Button/colors/font_hover_color = Color(1, 0.98, 1, 1)
+Button/styles/focus = SubResource("FocusEmpty")
+Button/styles/hover = SubResource("PillBright")
+Button/styles/normal = SubResource("PillDim")
+Button/styles/pressed = SubResource("PillBright")
+PanelContainer/styles/panel = SubResource("PillBright")

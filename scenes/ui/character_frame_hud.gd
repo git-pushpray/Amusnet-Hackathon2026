@@ -1,5 +1,6 @@
 extends CanvasLayer
 
+signal decision_ready
 signal decision_ended(timed_out: bool)
 
 @export var decision_seconds := 8.0
@@ -31,6 +32,7 @@ var _winner: StringName = &""
 var _take := 0.0
 var _last_completed: StringName = &""
 var _deciding := false
+var _can_choose := false
 var _time_left := 0.0
 var _grow := 0.0
 var _end_remaining := 1.0
@@ -46,6 +48,10 @@ func is_deciding() -> bool:
 	return _deciding
 
 
+func is_decision_ready() -> bool:
+	return _can_choose
+
+
 func start_decision() -> void:
 	if _deciding:
 		return
@@ -55,7 +61,8 @@ func start_decision() -> void:
 
 
 func choose() -> void:
-	_end_decision(false)
+	if _can_choose:
+		_end_decision(false)
 
 
 func push_destiny(ending: StringName) -> void:
@@ -103,6 +110,7 @@ func _end_decision(timed_out: bool) -> void:
 	if not _deciding:
 		return
 	_deciding = false
+	_can_choose = false
 	_end_remaining = clampf(_time_left / decision_seconds, 0.0, 1.0)
 	viewport_box.position = Vector2.ZERO
 	if timed_out:
@@ -169,6 +177,12 @@ func _process(delta: float) -> void:
 
 	if not _deciding:
 		_show_time(lerpf(1.0, _end_remaining, g), false)
+		return
+
+	if not _can_choose:
+		if _grow >= 1.0:
+			_can_choose = true
+			decision_ready.emit()
 		return
 
 	_time_left -= real_delta

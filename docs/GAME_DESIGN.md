@@ -16,7 +16,7 @@ The game features three main destinies:
 
 Throughout each playthrough, the player encounters optional interactions indicated by a flashing white outline. These interactions influence subsequent events and potentially alter the destiny of the city. The player is not informed whether an interaction will have positive or negative consequences.
 
-Press **E** near an outlined interaction to open its choices. Moving into close range also opens them.
+Press **E** near an outlined interaction to slow time and open its choices. Approaching shows the outline.
 
 Additionally, not every playthrough reaches one of the three main destinies. Certain decisions, environmental hazards and careless movements may prematurely end the run.
 
@@ -25,8 +25,8 @@ Additionally, not every playthrough reaches one of the three main destinies. Cer
 ### Main Menu
 
 - Play button.
-- Music volume slider.
-- Sound effects volume slider.
+- The Settings carving on the tree opens the music and sound effects volume sliders. It remains clickable during play.
+- Escape opens a menu on the Play screen with Back, Options, and Quit Game. During a run it pauses the game and offers Resume, Options, Restart Run, Quit to Menu, and Quit Game. Options opens the same volume panel.
 
 ### Opening Cinematic
 
@@ -284,6 +284,12 @@ In every ending, the crow performs the same action: it retrieves the walnut, bri
 Regardless of the destiny of the city, the animal has achieved exactly the same objective.
 
 This contrast represents the central message of the game.
+
+### End Credits
+
+After the rooftop beat, the Ordinary ending slowly blends the current sky into the violet, pink and coral Vice City sunset. The credits rise from behind the city skyline. The crow returns with the walnut, lands on the final orange S of **Coding Foxes**, and idles as the title carries it upward. Contributor credits follow, then a thank-you and a return to the main menu.
+
+The in-game debug panel can preview this sequence while the playable route beyond the sewer is in development. Contributor names are still to be supplied by the team.
 
 ## Development Scope
 

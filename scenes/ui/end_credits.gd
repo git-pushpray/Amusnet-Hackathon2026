@@ -1,0 +1,249 @@
+extends CanvasLayer
+
+const VIEW := Vector2(480, 270)
+const FONT := preload("res://art/fonts/VT323-Regular.ttf")
+const TITLE := preload("res://art/ui/coding_foxes_credits.png")
+const SKY_SHADER := preload("res://scenes/ui/shaders/credits_sunset.gdshader")
+const ROOFTOP := preload("res://assets/city/buildings/final_rooftop/final_rooftop.png")
+const CITY := "res://assets/city/parallax/"
+const IDLE := &"28_idle_with_walnut_in_beak"
+const FLY := &"29_flying_with_walnut"
+const LOOK := &"34_final_scene_looking_around"
+const TITLE_PERCH := Vector2(327, 32)
+const PERCHED_SPRITE_OFFSET := Vector2(2, -19)
+const ROOF_CROW_POSITION := Vector2(70, 182)
+const SKY_TRANSITION_SECONDS := 7.5
+const TAKEOFF_START := 1.55
+const TAKEOFF_SECONDS := 1.38
+const FLIGHT_ANIMATION_SPEED := 0.85
+const SCROLL_SPEED := 39.0
+const ROLL_START := 1.5
+const LAND_START := 3.45
+const LAND_END := 5.2
+const THANKS_Y := 655.0
+const FINAL_Y := 114.0
+const ROLE_NAMES := ["UI by", "Game Design by", "Programming by", "Pixel Art & Animation by", "Music & Sound by", "Playtesting by"]
+
+@export var contributor_names: Dictionary[String, String] = {}
+
+@onready var map_view: SubViewportContainer = $"../World/MapView"
+@onready var street = $"../World/MapView/Viewport/Street"
+@onready var return_button: Button = $ReturnButton
+
+var _shot: CanvasLayer
+var _roll: Node2D
+var _perched_crow: AnimatedSprite2D
+var _flying_crow: AnimatedSprite2D
+var _roof_crow: AnimatedSprite2D
+var _elapsed := 0.0
+
+
+func _ready() -> void:
+	return_button.pressed.connect(_return_to_menu)
+	return_button.add_theme_font_override("font", FONT)
+	return_button.add_theme_font_size_override("font_size", 39)
+	return_button.add_theme_color_override("font_color", Color("#ffd38a"))
+	return_button.add_theme_color_override("font_outline_color", Color("#36214e"))
+	return_button.add_theme_constant_override("outline_size", 5)
+	for style in [&"normal", &"hover", &"pressed", &"focus"]:
+		return_button.add_theme_stylebox_override(style, StyleBoxEmpty.new())
+	set_process(false)
+
+
+func play() -> void:
+	if is_instance_valid(_shot):
+		return
+	var main := get_parent()
+	for path in ["MainMenu", "CharacterFrameHUD", "ChoiceRing", "DebugPanel"]:
+		var ui := main.get_node(path) as CanvasLayer
+		ui.hide()
+		ui.process_mode = Node.PROCESS_MODE_DISABLED
+
+	var live_sky: Sprite2D = street.get_node("SkyLayer/L1_sky_evening1")
+	var screen_to_sky := live_sky.get_global_transform_with_canvas().affine_inverse()
+	var texture_size := live_sky.texture.get_size()
+	var material := ShaderMaterial.new()
+	material.shader = SKY_SHADER
+	material.set_shader_parameter("current_sky", live_sky.texture)
+	material.set_shader_parameter("current_origin", (screen_to_sky * Vector2.ZERO) / texture_size)
+	material.set_shader_parameter("current_span", (screen_to_sky.basis_xform(VIEW)) / texture_size)
+
+	_shot = CanvasLayer.new()
+	_shot.name = "CreditsShot"
+	_shot.layer = 1
+	street.get_viewport().add_child(_shot)
+	street.process_mode = Node.PROCESS_MODE_DISABLED
+
+	var sky := ColorRect.new()
+	sky.name = "Sky"
+	sky.size = VIEW
+	sky.material = material
+	_shot.add_child(sky)
+
+	var grade := create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	grade.tween_method(func(value: float): material.set_shader_parameter("progress", value), 0.0, 1.0, SKY_TRANSITION_SECONDS)
+	_add_city_layer("L1b_clouds_dusk.png", Vector2(145, 10), Color("#ffa0d6"), 0, grade)
+	_add_city_layer("L2_hills_dusk.png", Vector2(0, 140), Color("#e775b2"), 0, grade)
+
+	_roll = Node2D.new()
+	_roll.name = "Roll"
+	_roll.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_roll.position.y = VIEW.y
+	_roll.z_index = 1
+	_shot.add_child(_roll)
+	var title := Sprite2D.new()
+	title.texture = TITLE
+	title.centered = false
+	title.position.x = (VIEW.x - TITLE.get_width() * 1.33) * 0.5
+	title.scale = Vector2.ONE * 1.33
+	_roll.add_child(title)
+	_perched_crow = _make_crow(_roll, "PerchedCrow")
+	_perched_crow.position = TITLE_PERCH + PERCHED_SPRITE_OFFSET
+	_perched_crow.flip_h = true
+	_perched_crow.hide()
+	for i in ROLE_NAMES.size():
+		var role: String = ROLE_NAMES[i]
+		var y := 96.0 + 77.0 * i
+		_add_line(role, y, 23, Color("#eed3ea"))
+		_add_line(contributor_names.get(role, "[Names]" if role == "Playtesting by" else "[Name]"), y + 24.0, 32, Color("#fff3dc"))
+	_add_line("Thank you for playing", THANKS_Y, 32, Color("#fff3dc"))
+	_add_line("Return to menu", THANKS_Y + 39.0, 28, Color("#ffd38a"))
+
+	var towers := _add_city_layer("L3a_far_towers_dusk.png", Vector2(0, 145), Color("#cc83c6"), 2, grade)
+	towers.name = "CityForeground"
+	var town := _add_city_layer("L3b_distant_town_dusk.png", Vector2(0, 166), Color("#c882b8"), 2, grade)
+	var midground := _add_city_layer("L4_midground_dusk.png", Vector2(0, 203), Color("#b27aaf"), 2, grade)
+	_add_skyline_backing([towers, town, midground], grade)
+	var roof := Sprite2D.new()
+	roof.texture = ROOFTOP
+	roof.centered = false
+	roof.position = Vector2(-108, 196)
+	roof.z_index = 3
+	_shot.add_child(roof)
+	grade.tween_property(roof, "modulate", Color("#d7a0c1"), SKY_TRANSITION_SECONDS)
+
+	_roof_crow = _make_crow(_shot, "RoofCrow")
+	_roof_crow.position = ROOF_CROW_POSITION
+	_roof_crow.z_index = 4
+	_roof_crow.play(LOOK)
+	_flying_crow = _make_crow(_shot, "FlyingCrow")
+	_flying_crow.z_index = 1
+	_flying_crow.flip_h = true
+	_flying_crow.hide()
+	set_process(true)
+
+
+func _process(delta: float) -> void:
+	_elapsed += delta
+	_roll.position.y = roundf(maxf(FINAL_Y - THANKS_Y, VIEW.y - maxf(_elapsed - ROLL_START, 0.0) * SCROLL_SPEED))
+
+	if _elapsed >= TAKEOFF_START and _roof_crow.visible:
+		if _roof_crow.animation != FLY:
+			_roof_crow.play(FLY, FLIGHT_ANIMATION_SPEED)
+		var leave := clampf((_elapsed - TAKEOFF_START) / TAKEOFF_SECONDS, 0.0, 1.0)
+		_roof_crow.position = ROOF_CROW_POSITION.lerp(Vector2(520, 47), leave).round()
+		if leave >= 1.0:
+			_roof_crow.hide()
+
+	var perch := _roll.position + _perched_crow.position
+	if _elapsed >= LAND_START and _elapsed < LAND_END:
+		if not _flying_crow.visible:
+			_flying_crow.show()
+			_flying_crow.play(FLY, FLIGHT_ANIMATION_SPEED)
+		var approach := inverse_lerp(LAND_START, LAND_END, _elapsed)
+		var remaining := (1.0 - approach) * (1.0 - approach)
+		var arc := Vector2(515.0 - perch.x, -97.0) * remaining
+		arc.y -= 34.0 * sin(PI * approach)
+		_flying_crow.position = (perch + arc).round()
+	elif _elapsed >= LAND_END and not _perched_crow.visible:
+		_flying_crow.hide()
+		_perched_crow.show()
+		_perched_crow.play(IDLE)
+
+	if _roll.position.y <= FINAL_Y - THANKS_Y:
+		set_process(false)
+		_show_return_button()
+
+
+func _add_city_layer(file: String, at: Vector2, tint: Color, depth: int, grade: Tween) -> Sprite2D:
+	var layer := Sprite2D.new()
+	layer.texture = load(CITY + file)
+	layer.centered = false
+	layer.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	layer.position = at
+	if at.x == 0.0:
+		layer.position.x = floorf((VIEW.x - layer.texture.get_width()) * 0.5)
+	layer.z_index = depth
+	_shot.add_child(layer)
+	grade.tween_property(layer, "modulate", tint, SKY_TRANSITION_SECONDS)
+	return layer
+
+
+func _add_skyline_backing(layers: Array[Sprite2D], grade: Tween) -> void:
+	var tops := PackedInt32Array()
+	tops.resize(int(VIEW.x))
+	tops.fill(int(VIEW.y) - 1)
+	for sprite in layers:
+		var image := sprite.texture.get_image()
+		for x in tops.size():
+			var source_x := x - int(sprite.position.x)
+			if source_x < 0 or source_x >= image.get_width():
+				continue
+			for y in mini(image.get_height(), tops[x] - int(sprite.position.y)):
+				if image.get_pixel(source_x, y).a >= 0.9:
+					tops[x] = int(sprite.position.y) + y
+					break
+
+	var outline := PackedVector2Array([Vector2(0, VIEW.y), Vector2(0, tops[0])])
+	for x in range(1, tops.size()):
+		if tops[x] != tops[x - 1]:
+			outline.append(Vector2(x, tops[x - 1]))
+			outline.append(Vector2(x, tops[x]))
+	outline.append(Vector2(VIEW.x, tops[-1]))
+	outline.append(VIEW)
+	var backing := Polygon2D.new()
+	backing.polygon = outline
+	backing.color = Color("#625570")
+	backing.z_index = layers[0].z_index
+	_shot.add_child(backing)
+	_shot.move_child(backing, layers[0].get_index())
+	grade.tween_property(backing, "color", Color("#573759"), SKY_TRANSITION_SECONDS)
+
+
+func _make_crow(parent: Node, crow_name: String) -> AnimatedSprite2D:
+	var animated := AnimatedSprite2D.new()
+	animated.name = crow_name
+	animated.sprite_frames = street.crow.sprite_frames
+	animated.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	parent.add_child(animated)
+	return animated
+
+
+func _add_line(text: String, y: float, size: int, color: Color) -> void:
+	var label := Label.new()
+	label.text = text
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.size = Vector2(VIEW.x, size + 4)
+	label.position.y = y - label.size.y * 0.5
+	label.add_theme_font_override("font", FONT)
+	label.add_theme_font_size_override("font_size", size)
+	label.add_theme_color_override("font_color", color)
+	label.add_theme_color_override("font_outline_color", Color("#36214e"))
+	label.add_theme_constant_override("outline_size", 3)
+	_roll.add_child(label)
+
+
+func _show_return_button() -> void:
+	var at := Vector2(VIEW.x * 0.5, FINAL_Y + 39.0)
+	var map_scale := map_view.size / VIEW
+	var screen_at := map_view.get_global_transform() * (at * map_scale)
+	return_button.add_theme_font_size_override("font_size", roundi(28 * map_scale.y * map_view.scale.y))
+	return_button.position = screen_at - return_button.size * 0.5
+	_roll.get_child(-1).hide()
+	return_button.show()
+	return_button.grab_focus()
+
+
+func _return_to_menu() -> void:
+	get_tree().reload_current_scene()

@@ -1,0 +1,141 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/main_menu_settings.gd" id="1_settings"]
+[ext_resource type="Theme" path="res://art/ui/chipped_chalk_theme.tres" id="2_chalk"]
+[ext_resource type="Texture2D" path="res://art/ui/choice/pixel_butterfly_centered.png" id="3_butterfly"]
+
+[sub_resource type="StyleBoxFlat" id="VolumeTrack"]
+content_margin_top = 3.0
+content_margin_bottom = 3.0
+bg_color = Color(0.12, 0.1, 0.15, 1)
+
+[sub_resource type="StyleBoxFlat" id="VolumeFill"]
+content_margin_top = 3.0
+content_margin_bottom = 3.0
+bg_color = Color(0.73, 0.65, 0.8, 1)
+
+[sub_resource type="Gradient" id="KnobColor"]
+colors = PackedColorArray(0.95, 0.91, 0.99, 1, 0.95, 0.91, 0.99, 1)
+
+[sub_resource type="GradientTexture2D" id="Knob"]
+gradient = SubResource("KnobColor")
+width = 10
+height = 14
+
+[node name="SettingsPanel" type="Control"]
+process_mode = 3
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_chalk")
+texture_filter = 1
+script = ExtResource("1_settings")
+
+[node name="Shade" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.072, 0.064, 0.087, 0.79)
+
+[node name="Layout" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Menu" type="VBoxContainer" parent="Layout"]
+layout_mode = 2
+theme_override_constants/separation = 9
+
+[node name="Butterfly" type="TextureRect" parent="Layout/Menu"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+texture = ExtResource("3_butterfly")
+expand_mode = 1
+
+[node name="Title" type="Label" parent="Layout/Menu"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 44
+text = "Settings"
+horizontal_alignment = 1
+
+[node name="MusicPill" type="PanelContainer" parent="Layout/Menu"]
+custom_minimum_size = Vector2(330, 66)
+layout_mode = 2
+
+[node name="Inset" type="MarginContainer" parent="Layout/Menu/MusicPill"]
+layout_mode = 2
+theme_override_constants/margin_left = 30
+theme_override_constants/margin_right = 30
+
+[node name="Row" type="HBoxContainer" parent="Layout/Menu/MusicPill/Inset"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="Label" type="Label" parent="Layout/Menu/MusicPill/Inset/Row"]
+custom_minimum_size = Vector2(92, 0)
+layout_mode = 2
+text = "Music"
+
+[node name="MusicVolume" type="HSlider" parent="Layout/Menu/MusicPill/Inset/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+tooltip_text = "Music volume"
+theme_override_icons/grabber = SubResource("Knob")
+theme_override_icons/grabber_highlight = SubResource("Knob")
+theme_override_styles/slider = SubResource("VolumeTrack")
+theme_override_styles/grabber_area = SubResource("VolumeFill")
+theme_override_styles/grabber_area_highlight = SubResource("VolumeFill")
+step = 5.0
+value = 100.0
+
+[node name="SFXPill" type="PanelContainer" parent="Layout/Menu"]
+custom_minimum_size = Vector2(330, 66)
+layout_mode = 2
+
+[node name="Inset" type="MarginContainer" parent="Layout/Menu/SFXPill"]
+layout_mode = 2
+theme_override_constants/margin_left = 30
+theme_override_constants/margin_right = 30
+
+[node name="Row" type="HBoxContainer" parent="Layout/Menu/SFXPill/Inset"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="Label" type="Label" parent="Layout/Menu/SFXPill/Inset/Row"]
+custom_minimum_size = Vector2(92, 0)
+layout_mode = 2
+text = "SFX"
+tooltip_text = "Sound effects"
+
+[node name="SFXVolume" type="HSlider" parent="Layout/Menu/SFXPill/Inset/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+tooltip_text = "Sound effects volume"
+theme_override_icons/grabber = SubResource("Knob")
+theme_override_icons/grabber_highlight = SubResource("Knob")
+theme_override_styles/slider = SubResource("VolumeTrack")
+theme_override_styles/grabber_area = SubResource("VolumeFill")
+theme_override_styles/grabber_area_highlight = SubResource("VolumeFill")
+step = 5.0
+value = 100.0
+
+[node name="Back" type="Button" parent="Layout/Menu"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(216, 64)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Back"
