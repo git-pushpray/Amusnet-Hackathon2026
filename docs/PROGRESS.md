@@ -24,9 +24,12 @@ What is in the game as of 2026-11-28 (commit `f55b7ea` on `main`), and what the 
 4. On both paths the rider gets off, looks around confused twice, gets back on and rides away.
 5. About 3 s after the bag choice (or after the bag stretch ends), a cat walks in along the gutter. On the peck path it nudges the resting walnut on. It hops onto the curb and falls asleep.
 6. Near the sleeping cat the **Leave / Disturb** choice opens. Disturb makes the cat knock over the glowing paint and pushes destiny one step toward Apocalypse.
-7. At the intersection a bus passes. A crow flying low into it is knocked toward the camera, the screen shatters and the run restarts (premature ending).
-8. The walnut rolls into the sewer grate. When the crow comes to look, it pops back out and rolls on.
-9. The crow lands, picks the walnut up and carries it to the road at the end of the street, where it looks around. **Enter** restarts.
+7. The walnut rolls on down the street and stops against a balloon cart's wheel. When the crow comes down to it the **Leave / Tug** choice opens. Tug pulls one balloon free; it drifts back up the street, a dog trots after it, and destiny moves one step toward Miracle. Either way the crow then pecks the walnut on to the end of the pavement.
+8. **The crossroad** at the end of the street: a cross road runs between the buildings and drops away over a rise, with a zebra crossing and traffic lights. When the crow comes near, the walnut rolls into the bus lane and waits there, flashing. The corner light turns amber, then red, and a bus comes over the rise roof first, then straight at the camera, growing, with its headlights on and the screen shaking.
+   - A crow in the bus's path when it reaches the crow's line (on or low over the walnut) is knocked toward the camera, the screen shatters and the run restarts (premature ending).
+   - A crow that waits, or flies above or beside the bus, is safe. The bus's draught flicks the walnut to the far curb, where it drops through a sewer grate.
+   - If the cat knocked over the paint, glowing footprints cross the zebra.
+9. The grate flashes. The crow lands on it and peers in; the camera sinks into the dark sewer, then a beam from the grate lights the walnut on a ledge. **Enter** restarts. The mouse section starts here once it is built.
 
 ## Systems
 
@@ -44,10 +47,11 @@ What is in the game as of 2026-11-28 (commit `f55b7ea` on `main`), and what the 
 
 ## Content
 
-- **Maps:** park (lawn, fence, trees, frozen fountain) and one street of winter houses and shops, with parallax sky, hills and town layers.
+- **Maps:** park (lawn, fence, trees, frozen fountain), one street of winter houses and shops, and a crossroad at its end with a dark sewer below, with parallax sky, hills and town layers.
+- **Generated art:** `tools/gen_crossroad_art.py` draws the perspective cross road, the front-facing bus and the sewer ledge in the city palette into `assets/city/crossroad/`.
 - **Characters:** crow (37 animations), walnut (39 sheets), delivery rider (21 sheets plus a generated parked-bike frame), cat (sleeping and walking sprites).
-- **Props in use:** bus, traffic lights, crossing sign, paint cans and splatter, sewer grate, steam, benches and street furniture.
-- **Asset library already in the repo but unused:** rooftop building, destiny sets (crimson cracks, anomaly orb, glowing footprints, balloons, bunting, fairy lights, festival stall), parallax variants for apocalypse, dusk and miracle, LUTs, fireworks and confetti effects, more animals (dog, pigeon, sparrow).
+- **Props in use:** front-facing bus, balloon cart, dog, glowing footprints, traffic lights, crossing sign, paint cans and splatter, sewer grate, steam, benches and street furniture.
+- **Asset library already in the repo but unused:** rooftop building, destiny sets (crimson cracks, anomaly orb, bunting, fairy lights, festival stall), parallax variants for apocalypse, dusk and miracle, LUTs, fireworks and confetti effects, more animals (pigeon, sparrow), the side-view bus.
 
 ## Not built yet
 
@@ -55,9 +59,9 @@ What is in the game as of 2026-11-28 (commit `f55b7ea` on `main`), and what the 
 | --- | --- |
 | Main menu (play, music and sound volume) | Not started |
 | Opening cinematic (zoom out from the crow) | Not started; the story starts on the tree directly |
-| Mouse and the sewer section, both animal transitions | Not started |
+| Mouse and the sewer section, both animal transitions | Crow-to-mouse transition up to the beam on the walnut; no mouse yet |
 | Rooftop final scene with three city panoramas | Not started; the run ends on the street |
-| Miracle chain (balloons, dog, crowd, celebration) | Not started; assets exist |
+| Miracle chain (balloons, dog, crowd, celebration) | Only the first step (balloon tug, dog follows) |
 | Apocalypse chain past the spilled paint | Only the first step (cat knocks the paint) |
 | Visual and audio change as destiny shifts | Not started; parallax and LUT variants exist |
 | Other premature endings (obstacle collision, lost walnut, cat in the sewer, closing passage) | Not started; only the bus crash exists |
@@ -68,4 +72,6 @@ What is in the game as of 2026-11-28 (commit `f55b7ea` on `main`), and what the 
 - Nobody has played the rider sequence by keyboard yet; it was checked with an automated run of the leave, peck and crash paths.
 - The bag can be pecked only before x 740, so the cat always lands next to the paint cans.
 - The walnut's ground shadow shows only on the pavement line, not in the gutter.
+- The balloon cart and crossroad were checked with an automated run (tug and leave, safe and crash), not by keyboard. Only the leave-the-bag path was driven through them.
+- The bus has no sound yet; its warning is the traffic light, headlights and screen shake.
 - The debug panel is still in `scenes/main.tscn`; remove it before shipping.
