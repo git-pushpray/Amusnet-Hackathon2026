@@ -299,9 +299,15 @@ This contrast represents the central message of the game.
 
 ### End Credits
 
-After the rooftop beat, the Ordinary ending slowly blends the current sky into the violet, pink and coral Vice City sunset. The credits rise from behind the city skyline. The crow returns with the walnut, lands on the final orange S of **Coding Foxes**, and idles as the title carries it upward. Contributor credits follow, then a thank-you and a return to the main menu.
+The fullest part of the destiny ring picks the ending (a tie at the top is Ordinary). After the rooftop beat the sky slowly changes to that ending's:
 
-The in-game debug panel can preview this sequence while the playable route beyond the sewer is in development. Contributor names are still to be supplied by the team.
+- **Ordinary:** the violet, pink and coral Vice City sunset.
+- **Apocalypse:** a red sky over a town with pink paint spilled on the roofs and a crashed bus on fire, its flames and smoke moving. The town is messy, not destroyed.
+- **Miracle:** a night sky over a calm festive town with lit windows, a few strings of lights, one decorated tree and an occasional firework.
+
+The Apocalypse and Miracle towns are in `assets/city/endings/`. In all three, the credits rise from behind the city skyline. The crow returns with the walnut, lands on the final orange S of **Coding Foxes**, and idles as the title carries it upward. Contributor credits follow, then a thank-you and a return to the main menu.
+
+The in-game debug panel previews the ending the ring currently leads to. Contributor names are still to be supplied by the team.
 
 ## Development Scope
 

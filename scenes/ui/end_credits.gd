@@ -24,6 +24,16 @@ const LAND_END := 5.2
 const THANKS_Y := 655.0
 const FINAL_Y := 114.0
 const ROLE_NAMES := ["UI by", "Game Design by", "Programming by", "Pixel Art & Animation by", "Music & Sound by", "Playtesting by"]
+const ENDING_ART := "res://assets/city/endings/"
+const FIRE_FPS := 10.0
+const FIREWORK := preload("res://assets/city/fx/firework_burst_32f.png")
+const FIREWORK_AT := Vector2(402, 56)  # off to the side, clear of the credits
+## The two destinies with their own city; Ordinary keeps the sunset. sky tints the sky behind the
+## city, backing fills the gaps between the buildings, roof tints the foreground rooftop.
+const CITIES := {
+	&"apocalypse": {"sky": Color.WHITE, "backing": Color("#77294c"), "roof": Color("#cf91b4")},
+	&"miracle": {"sky": Color("#8a80cc"), "backing": Color("#39345f"), "roof": Color("#ffe4c4")},
+}
 
 @export var contributor_names: Dictionary[String, String] = {}
 
@@ -51,10 +61,15 @@ func _ready() -> void:
 	set_process(false)
 
 
-func play() -> void:
+## `destiny` is apocalypse, ordinary or miracle. Left empty (the debug panel's preview button), it is
+## whichever part of the destiny ring is fullest.
+func play(destiny: StringName = &"") -> void:
 	if is_instance_valid(_shot):
 		return
 	var main := get_parent()
+	if destiny == &"":
+		destiny = main.get_node("CharacterFrameHUD").leading_destiny()
+	Audio.to_ending(destiny)
 	for path in ["MainMenu", "CharacterFrameHUD", "ChoiceRing", "DebugPanel"]:
 		var ui := main.get_node(path) as CanvasLayer
 		ui.hide()
@@ -97,9 +112,12 @@ func play() -> void:
 	_shot.add_child(sky)
 
 	var grade := create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	grade.tween_method(func(value: float): material.set_shader_parameter("progress", value), 0.0, 1.0, SKY_TRANSITION_SECONDS)
-	_add_city_layer("L1b_clouds_dusk.png", Vector2(145, 10), Color("#ffa0d6"), 0, grade)
-	_add_city_layer("L2_hills_dusk.png", Vector2(0, 140), Color("#e775b2"), 0, grade)
+	if destiny == &"ordinary":
+		grade.tween_method(func(value: float): material.set_shader_parameter("progress", value), 0.0, 1.0, SKY_TRANSITION_SECONDS)
+		_add_city_layer("L1b_clouds_dusk.png", Vector2(145, 10), Color("#ffa0d6"), 0, grade)
+		_add_city_layer("L2_hills_dusk.png", Vector2(0, 140), Color("#e775b2"), 0, grade)
+	else:
+		_add_destiny_sky(destiny, grade)
 
 	_roll = Node2D.new()
 	_roll.name = "Roll"
@@ -125,18 +143,35 @@ func play() -> void:
 	_add_line("Thank you for playing", THANKS_Y, 32, Color("#fff3dc"))
 	_add_line("Return to menu", THANKS_Y + 39.0, 28, Color("#ffd38a"))
 
-	var towers := _add_city_layer("L3a_far_towers_dusk.png", Vector2(0, 145), Color("#cc83c6"), 2, grade)
-	towers.name = "CityForeground"
-	var town := _add_city_layer("L3b_distant_town_dusk.png", Vector2(0, 166), Color("#c882b8"), 2, grade)
-	var midground := _add_city_layer("L4_midground_dusk.png", Vector2(0, 203), Color("#b27aaf"), 2, grade)
-	_add_skyline_backing([towers, town, midground], grade)
+	var roof_tint := Color("#d7a0c1")
+	if destiny == &"ordinary":
+		var towers := _add_city_layer("L3a_far_towers_dusk.png", Vector2(0, 145), Color("#cc83c6"), 2, grade)
+		towers.name = "CityForeground"
+		var town := _add_city_layer("L3b_distant_town_dusk.png", Vector2(0, 166), Color("#c882b8"), 2, grade)
+		var midground := _add_city_layer("L4_midground_dusk.png", Vector2(0, 203), Color("#b27aaf"), 2, grade)
+		_add_skyline_backing([towers, town, midground], Color("#573759"), grade)
+	else:
+		# the plain layers only give the backing its outline, so smoke over the roofs gets none
+		var outline: Array[Sprite2D] = []
+		for layer: Array in [["L3a_far_towers", 145], ["L3b_distant_town", 166], ["L4_midground", 203]]:
+			outline.append(_add_city_layer("%s_%s.png" % [layer[0], destiny], Vector2(0, layer[1]), Color.WHITE, 2, grade))
+			outline[-1].hide()
+		_add_skyline_backing(outline, CITIES[destiny].backing, grade)
+		var art: Texture2D = load(ENDING_ART + destiny + "_city.png")
+		var city := _add_sprite(art, Vector2(0, VIEW.y - art.get_height()), 2)
+		city.name = "CityForeground"
+		city.hframes = int(art.get_width() / VIEW.x)  # a strip of frames when something burns
+		if city.hframes > 1:
+			var burn := city.create_tween().set_loops()
+			burn.tween_method(func(f: float): city.frame = int(f) % city.hframes, 0.0, float(city.hframes), city.hframes / FIRE_FPS)
+		roof_tint = CITIES[destiny].roof
 	var roof := Sprite2D.new()
 	roof.texture = ROOFTOP
 	roof.centered = false
 	roof.position = Vector2(-108, 196)
 	roof.z_index = 3
 	_shot.add_child(roof)
-	grade.tween_property(roof, "modulate", Color("#d7a0c1"), SKY_TRANSITION_SECONDS)
+	grade.tween_property(roof, "modulate", roof_tint, SKY_TRANSITION_SECONDS)
 
 	_roof_crow = _make_crow(_shot, "RoofCrow")
 	_roof_crow.position = ROOF_CROW_POSITION
@@ -195,7 +230,40 @@ func _add_city_layer(file: String, at: Vector2, tint: Color, depth: int, grade: 
 	return layer
 
 
-func _add_skyline_backing(layers: Array[Sprite2D], grade: Tween) -> void:
+func _add_sprite(texture: Texture2D, at: Vector2, depth: int) -> Sprite2D:
+	var sprite := Sprite2D.new()
+	sprite.texture = texture
+	sprite.centered = false
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	sprite.position = at
+	sprite.z_index = depth
+	_shot.add_child(sprite)
+	return sprite
+
+
+## Apocalypse and Miracle: their sky fades in over the street's. Miracle also gets one small firework
+## now and then.
+func _add_destiny_sky(destiny: StringName, grade: Tween) -> void:
+	var sky := _add_sprite(load(CITY + "L1_sky_%s.png" % destiny), Vector2(0, -60), 0)
+	var tint: Color = CITIES[destiny].sky
+	sky.modulate = Color(tint, 0.0)
+	grade.tween_property(sky, "modulate:a", 1.0, SKY_TRANSITION_SECONDS)
+	_add_city_layer("L1b_clouds_%s.png" % destiny, Vector2(145, 10), tint, 0, grade)
+	_add_city_layer("L2_hills_%s.png" % destiny, Vector2(0, 140), tint, 0, grade)
+	if destiny != &"miracle":
+		return
+	var burst := _add_sprite(FIREWORK, FIREWORK_AT, 0)
+	burst.hframes = 32
+	burst.centered = true
+	burst.hide()
+	var play_burst := burst.create_tween().set_loops()
+	play_burst.tween_interval(2.5)
+	play_burst.tween_callback(burst.show)
+	play_burst.tween_property(burst, "frame", 31, 1.6).from(0)
+	play_burst.tween_callback(burst.hide)
+
+
+func _add_skyline_backing(layers: Array[Sprite2D], dusk_color: Color, grade: Tween) -> void:
 	var tops := PackedInt32Array()
 	tops.resize(int(VIEW.x))
 	tops.fill(int(VIEW.y) - 1)
@@ -223,7 +291,7 @@ func _add_skyline_backing(layers: Array[Sprite2D], grade: Tween) -> void:
 	backing.z_index = layers[0].z_index
 	_shot.add_child(backing)
 	_shot.move_child(backing, layers[0].get_index())
-	grade.tween_property(backing, "color", Color("#573759"), SKY_TRANSITION_SECONDS)
+	grade.tween_property(backing, "color", dusk_color, SKY_TRANSITION_SECONDS)
 
 
 func _make_crow(parent: Node, crow_name: String) -> AnimatedSprite2D:

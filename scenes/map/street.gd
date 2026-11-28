@@ -1865,12 +1865,13 @@ func _rooftop() -> void:
 	await crow.animation_finished
 	dominoes.at_ending()
 	await _wait(0.8)
-	Audio.to_ending(ring.hud.leading_destiny())
+	var destiny: StringName = ring.hud.leading_destiny()  # the fullest part of the ring picks the ending
+	Audio.to_ending(destiny)
 	_bird("34_final_scene_looking_around_bare")
 	await crow.animation_finished
 	_bird("28_idle_with_walnut_in_beak_bare")
 	await _wait(0.6)
-	owner.get_node("EndCredits").play()
+	owner.get_node("EndCredits").play(destiny)
 
 
 func _pigeon_flees() -> void:
