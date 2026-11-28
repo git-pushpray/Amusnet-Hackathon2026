@@ -16,7 +16,8 @@ const DETAILS := "res://assets/city/details/"
 const DESTINY := "res://assets/city/destiny/"
 const NPC := "res://assets/city/npc/"
 const ANIM := "res://assets/consequences/"
-const STEPS := 16                 # ring steps for a full destiny ring
+const PERSON_GROW := 1.3          # people are drawn 1.3x their sheet size, matching the villagers in npc.gd
+const STEPS := 16                # ring steps for a full destiny ring
 const DO_NOTHING_STEPS := 4       # a timed-out choice: the world just goes on
 const AHEAD := 170.0              # a street consequence starts when the crow is this far from its spot
 const FIRST_GAP := 2.0            # seconds after the choice before the first street consequence
@@ -304,7 +305,7 @@ func _actor(anims: Dictionary, at: Vector2, size := 0.5, fps := 10.0, start := "
 	var person := AnimatedSprite2D.new()
 	person.sprite_frames = frames
 	person.position = at
-	person.scale = Vector2.ONE * size
+	person.scale = Vector2.ONE * size * PERSON_GROW
 	person.animation_changed.connect(func():
 		var f: Vector2 = feet.get(String(person.animation), Vector2(32, 59))
 		person.offset = Vector2(0, f.x - f.y))

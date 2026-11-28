@@ -34,7 +34,7 @@ Upon pressing Play, the camera begins extremely zoomed in on a crow. It graduall
 
 After a few seconds, the crow begins pecking at a walnut, eventually causing it to fall.
 
-The walnut lands on the head of a passing pizza delivery man riding a bicycle before bouncing onto his delivery bag.
+The walnut lands on the head of a passing pizza delivery man riding a bicycle. Startled, he is thrown over the handlebars into the snow, and the walnut bounces onto the delivery bag on his back. He picks himself up, climbs back on, looks back in surprise and rides on slowly with the walnut on the bag.
 
 Once the walnut settles on the bag, the camera follows the rider for 2.5 seconds, then eases back to the crow. The player gains control as the camera arrives. A brief WASD and E prompt appears as the chase begins.
 
@@ -52,7 +52,7 @@ This alters the timing of the delivery man's journey and introduces additional e
 
 ### Option B — Ignore the delivery bag
 
-The delivery man continues riding normally, carrying the walnut to the intersection. On the way the crow can still tug a balloon from the cart. At the intersection the light turns red, he stops so hard that his back wheel lifts, and the walnut flies off the bag into the road, straight into the bus sequence.
+The delivery man continues riding normally, carrying the walnut to the intersection. On the way the crow can still tug a balloon from the cart. At the intersection the light turns red, he stops so hard that his back wheel lifts, and the walnut flies off the bag into the road, straight into the bus sequence. Once the bus has passed, he crosses to the brick house on the corner, walks up to its door with the pizza, and the door opens for the delivery. He then walks back to his bike and rides away.
 
 ### Option C — Careless movement
 

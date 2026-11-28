@@ -46,6 +46,33 @@ ANIMS = {
 }
 GROUND_ANIMS = {"sewer_steam", "frozen_puddle_ripple", "warm_window_reflection"}
 CURB_ANIMS = {"overhead_cables_sway", "bus_shelter_light_flicker"}
+# Map props are drawn far too big next to the people (a bench taller than a villager). Scale each one,
+# by asset name, to its real-world height at ~20 px per metre (a 1.75 m villager is ~36 px), scaled
+# about its bottom centre so it keeps standing where the map put it. Unlisted props stay 1.0.
+PROP_SCALE = {
+    "bench_snow": 0.5, "shovel_broom": 0.5, "flower_pots": 0.4, "rosebush_burlap": 0.5,
+    "trash_can": 0.45, "cardboard_boxes": 0.4, "cafe_table_chairs": 0.5, "newspaper_box": 0.45,
+    "bicycle_forgotten": 0.45, "bike_rack": 0.45, "post_box": 0.5, "firewood_pile": 0.6,
+    "picket_fence": 0.55, "bus_stop_sign": 0.85, "crossing_sign": 0.85, "bird_feeder": 0.5,
+    "barrel_snow": 0.65, "milk_crate": 0.4, "fire_hydrant": 0.55, "parking_meter": 0.9,
+    "sled": 0.5, "top_hat_coins": 0.4, "newspaper_snow": 0.5, "pigeon": 0.35,
+    "planter_evergreen": 0.45, "berry_bush": 0.6, "sidewalk_tree_grate": 0.5,
+}
+# Props drawn with another kit asset in the same spot (bottom centre kept): the map's benches are
+# angled three-quarter views; the kit's front view faces the player.
+SWAP_ASSET = {"props/bench_snow.png": "props/bench_snow_front.png"}
+# The curb row (the map's curb-props layer and curb animations: lamps, traffic lights, signs, poles,
+# hydrant, tree grate, snowbanks, shelter, cables) stands nearer than the pavement everyone walks on,
+# so it is drawn in front of everything that passes (people, rider, crow, walnut, dog and pigeons sit
+# at z 0-6). The crash crow (10), sparks (12) and the near bus (9) stay in front of it.
+FRONT_Z = 8
+ANIM_SCALE = {"bus_shelter_light_flicker": 0.6}  # a 2.6 m shelter, not a 4 m one
+# Columns cut off the left of a prop: the kit's slicing left a sliver of the neighbouring sprite there
+# (a bus shelter's edge beside the utility pole, a tram front beside the fountain).
+TRIM_LEFT = {"fountain_frozen": 22, "utility_pole": 22}
+# Buildings drawn with another kit house (layout id -> kit name, new id), bottom centre kept. The house
+# just past the crossroad is the brick house, whose door the rider delivers the pizza to.
+SWAP_BUILDING = {"house_blue": ("house_brick", "house_brick_corner")}
 KEEP_BUILDINGS = {"walnut_tree_sway43", "SettingsCarving"}
 KEEP_PROPS = {"traffic_light", "Dog", "BalloonCart", "Balloon"}
 OLD_GROUND = re.compile(r"^(road_tile|sidewalk_tile|road_e|sidewalk_e)|^CrossRoad$")
@@ -172,7 +199,10 @@ def node(name, parent, props):
 
 
 def v2(x, y):
-    return "Vector2(%s, %s)" % (round(x, 2), round(y, 2))
+    def num(n):
+        n = round(n, 2)
+        return int(n) if n == int(n) else n
+    return "Vector2(%s, %s)" % (num(x), num(y))
 
 
 def solve(img, ref, x0, y0, radius=3):
@@ -195,8 +225,27 @@ def solve(img, ref, x0, y0, radius=3):
     return best_xy, best / max(1, len(sample))
 
 
+def swap_buildings(layout):
+    """Applies SWAP_BUILDING, moving each swapped house's chimney smoke to the new house's chimneys."""
+    def smokes(b):
+        w = ANIMS["chimney_smoke"][1]  # smoke frames are placed by their top-left; match on their middle
+        return [a for a in layout["anims"] if a["anim"] == "chimney_smoke" and b["x"] <= a["x"] + w / 2 <= b["x"] + b["w"] and a["y"] < b["y"]]
+    for b in layout["buildings"]:
+        if b["id"] not in SWAP_BUILDING:
+            continue
+        name, new_id = SWAP_BUILDING[b["id"]]
+        ref = next(o for o in layout["buildings"] if o["name"] == name and o["id"] not in SWAP_BUILDING)
+        for a in smokes(b):
+            layout["anims"].remove(a)
+        x, y = round(b["x"] + (b["w"] - ref["w"]) / 2), b["y"] + b["h"] - ref["h"]
+        for a in smokes(ref):
+            layout["anims"].append(dict(a, x=a["x"] - ref["x"] + x, y=a["y"] - ref["y"] + y))
+        b.update(id=new_id, name=name, x=x, y=y, w=ref["w"], h=ref["h"], wall=[w - ref["x"] + x for w in ref["wall"]])
+
+
 def main():
     layout = json.load(open("assets/city/winter_city/level_layout.json"))
+    swap_buildings(layout)
     scene = Scene(open(SCENE, encoding="utf-8").read())
 
     # 1. clear the old backdrop and anything this tool made before
@@ -227,10 +276,18 @@ def main():
     ]
     building_blocks, prop_blocks, curb_blocks = [], [], []
 
-    def anim_block(name, parent, kind, x, y, flip=False):
+    def anim_block(name, parent, kind, x, y, flip=False, z=0):
         file, w, h, frames, fps = ANIMS[kind]
+        s = ANIM_SCALE.get(kind, 1.0)
+        if s != 1.0:
+            bb = Image.open(ROOT + file).convert("RGBA").crop((0, 0, w, h)).getbbox()
+            x, y = x + (bb[0] + bb[2]) / 2 * (1 - s), y + bb[3] * (1 - s)  # keep frame 0's bottom centre in place
         props = {"position": v2(x + DX, y + DY), "texture": 'ExtResource("%s")' % scene.ext(ROOT + file), "centered": "false",
                  "hframes": str(frames), "script": 'ExtResource("strip")', "fps": str(fps)}
+        if s != 1.0:
+            props["scale"] = v2(s, s)
+        if z:
+            props["z_index"] = str(z)
         if flip:
             props["flip_h"] = "true"
         return node(name, parent, props)
@@ -274,7 +331,27 @@ def main():
         if score < 0.6:  # tall props (poles, the fountain) are anchored a little differently; search wider
             (x, y), score = solve(img, refs[p["layer"]], p["x"] - img.width // 2, p["y"] - bottom, radius=16)
         base =os.path.splitext(os.path.basename(p["asset"]))[0]
-        props = {"position": v2(x + DX, y + DY), "texture": 'ExtResource("%s")' % scene.ext(ROOT + p["asset"]), "centered": "false"}
+        s = PROP_SCALE.get(base, 1.0)
+        asset = SWAP_ASSET.get(p["asset"], p["asset"])
+        bb = img.getbbox()
+        foot = (x + (bb[0] + bb[2]) / 2, y + bb[3])  # bottom centre where the map drew it
+        if asset != p["asset"]:
+            img = Image.open(ROOT + asset).convert("RGBA")
+            if p.get("flip"):
+                img = img.transpose(Image.FLIP_LEFT_RIGHT)
+            bb = img.getbbox()
+        x, y = foot[0] - (bb[0] + bb[2]) / 2 * s, foot[1] - bb[3] * s  # keep the bottom centre in place
+        trim = TRIM_LEFT.get(base, 0)
+        if trim and p.get("flip"):
+            raise ValueError("TRIM_LEFT does not handle flipped props: " + base)
+        props = {"position": v2(x + trim + DX, y + DY), "texture": 'ExtResource("%s")' % scene.ext(ROOT + asset), "centered": "false"}
+        if trim:
+            props["region_enabled"] = "true"
+            props["region_rect"] = "Rect2(%d, 0, %d, %d)" % (trim, img.width - trim, img.height)
+        if s != 1.0:
+            props["scale"] = v2(s, s)
+        if p["layer"] == "L5f":
+            props["z_index"] = str(FRONT_Z)
         if p.get("flip"):
             props["flip_h"] = "true"
         block = node(uid(base), "Props", props)
@@ -284,7 +361,7 @@ def main():
         if a["anim"] == "fir_sway" and "ordinary" in a["dest"]:
             prop_blocks.append(anim_block(uid("fir_sway"), "Props", "fir_sway", a["x"], a["y"]))
         if a["anim"] in CURB_ANIMS and "ordinary" in a["dest"]:
-            curb_blocks.append(anim_block(uid(a["anim"]), "Props", a["anim"], a["x"], a["y"]))
+            curb_blocks.append(anim_block(uid(a["anim"]), "Props", a["anim"], a["x"], a["y"], z=FRONT_Z))
 
     scene.insert_after("Ground", ground_blocks, last_descendant=False)
     scene.insert_after("Buildings/SettingsCarving", building_blocks)
@@ -329,6 +406,7 @@ def main():
     l_img = Image.open(ROOT + light["asset"]).convert("RGBA")
     (lx, ly), _ = solve(l_img, refs["L5f"], light["x"] - l_img.width // 2, light["y"] - l_img.getbbox()[3])
     scene.set("Props/traffic_light", "position", v2(lx + DX, ly + DY))
+    scene.set("Props/traffic_light", "z_index", str(FRONT_Z))  # the near corner's light is on the curb row too
     # the balloon cart is the brief's cart_roll (frame 0 until it rolls), parked at the alley mouth
     scene.set("Props/BalloonCart", "texture", 'ExtResource("%s")' % scene.ext("assets/consequences/cart_roll.png"))
     scene.set("Props/BalloonCart", "hframes", "4")

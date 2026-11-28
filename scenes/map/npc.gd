@@ -32,7 +32,7 @@ func setup(npc_name: String, start: float, end: float, speed: float) -> void:
 	frames.add_animation("idle")
 	frames.add_frame("idle", load("res://assets/city/npc/%s_idle.png" % npc_name))
 	sprite_frames = frames
-	scale = Vector2.ONE * 0.5  # same pixel size as the crow; adults stand about twice its height
+	scale = Vector2.ONE * 0.65  # ~36 px adults, the scale the street props are sized against
 	offset = Vector2(0, CELL.y / 2.0 - FEET)  # boots on the pavement line
 	from_x = start
 	to_x = end
