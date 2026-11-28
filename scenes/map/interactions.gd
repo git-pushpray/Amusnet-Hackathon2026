@@ -21,8 +21,10 @@ const SNOW_LEDGE_AT := Vector2(2600, 60)   # 2.10 a roof between two pigeon perc
 const GREEN_X := Vector2(690, 760)         # 1.3 the man in green's range (inside the cat's reach: see green())
 const EARLY_END := 700.0                   # past this x the early chances have gone
 const CORNER_END := 1900.0
+const BELL_SECONDS := 8.0
 
 var street: Node2D
+var bell_at := BELL_AT  # set to the door's side once the doorbell is offered
 
 
 func setup(owner_street: Node2D) -> void:
@@ -48,7 +50,7 @@ func fur_man() -> void:
 		return
 	var man = _villager("man_fur")
 	if await _choice(man, &"fur_man", &"villager", _near(man, VILLAGER_REACH), _past(EARLY_END)) == 1:
-		_act("crow snatches the baguette (38_snatching_item)")
+		await _act("crow snatches the baguette", "38_snatching_item")
 
 
 ## ROADMAP 2.2 bird feeder, Peck. Prop on the park railing.
@@ -57,7 +59,7 @@ func feeder() -> void:
 		return
 	var box := _prop("bird_feeder.png", FEEDER_AT)
 	if await _choice(box, &"feeder", &"prop", _near(box, PROP_REACH), _past(EARLY_END)) == 1:
-		_act("crow pecks the feeder (41_pecking_box)")
+		await _act("crow pecks the feeder", "22_pecking_delivery_bag")
 
 
 ## ROADMAP 2.3 girl in winter coat, Return. Villager, x 380-640. Her red mitten drops as she passes;
@@ -66,9 +68,10 @@ func girl() -> void:
 	if not Roadmap.INTERACTIONS[&"girl"]:
 		return
 	var her = _villager("girl_winter")
-	_act("drop the mitten (mitten_drop) and let the crow pick it up")
+	# shortcut: the mitten tumbles at her feet and stays there; the crow carrying it back is not built yet
+	street.dominoes._anim_prop("mitten_drop", Vector2(_at(her).x, street.GROUND - 6.0), 0.4, 8.0)
 	if await _choice(her, &"girl", &"villager", _near(her, VILLAGER_REACH), _past(EARLY_END)) == 1:
-		_act("crow drops the mitten back (40_dropping_item)")
+		await _act("crow drops the mitten back", "40_dropping_item")
 
 
 ## ROADMAP 2.4 man in green, Startle. Villager; only his x 690-760 stretch counts. The cat (x 800, reach
@@ -81,7 +84,7 @@ func green() -> void:
 		var x: float = street._crow_centre().x
 		return x >= GREEN_X.x and x <= GREEN_X.y and absf(x - _at(man).x) < VILLAGER_REACH
 	if await _choice(man, &"green", &"villager", near, _past(GREEN_X.y + 200.0)) == 1:
-		_act("crow swoops past him")
+		await _act("crow swoops past him", "38_snatching_item")
 
 
 ## ROADMAP 2.5 busker coin case, Steal. Offered only while the busker has a crowd (ROADMAP 1.2).
@@ -96,19 +99,22 @@ func busker() -> void:
 	var case := _prop("guitar_case_coins.png", COIN_CASE_AT)
 	var gone := func() -> bool: return passed.call() or not street.dominoes.crowd
 	if await _choice(case, &"busker", &"prop", _near(case, PROP_REACH), gone) == 1:
-		_act("crow snatches a coin (38_snatching_item, coin_spin)")
+		await _act("crow snatches a coin", "38_snatching_item")
 
 
 ## ROADMAP 2.6 brick house doorbell, Ring. Only on the Leave-bag route: street._deliver_pizza() awaits
 ## this while the rider stands at the door. While it is on, the door waits for this choice instead of
-## opening when the crow comes within PIZZA_SIGHT. The chance ends as the crow heads for the sewer
-## grate, so the run never waits on the bell.
+## opening when the crow comes within PIZZA_SIGHT. The chance lasts BELL_SECONDS from when the rider
+## reaches the door, so the run never waits long on the bell. (It used to end at x SEWER - 60, which a
+## crow following the walnut has passed before the rider even reaches the door: the bell never came up.)
 func doorbell() -> void:
 	if not Roadmap.INTERACTIONS[&"doorbell"]:
 		return
-	var bell := _prop("brass_bell.png", BELL_AT)
-	if await _choice(bell, &"doorbell", &"prop", _near(bell, PROP_REACH), _past(street.SEWER.x - 60.0)) == 1:
-		_act("crow rings the bell (41_pecking_box)")
+	var house: Node2D = street.get_node("Buildings/wc_house_brick_corner")
+	bell_at = street.to_local(house.to_global(street.DOOR + Vector2(30, 10)))  # beside the door frame
+	var bell := _prop("brass_bell.png", bell_at)
+	if await _choice(bell, &"doorbell", &"prop", _near(bell, PROP_REACH), _for(BELL_SECONDS)) == 1:
+		await _act("crow rings the bell", "22_pecking_delivery_bag")
 
 
 ## ROADMAP 2.7 boy in winter coat, Drop. Villager, x 1330-1500, snow on a ledge above him.
@@ -118,7 +124,7 @@ func boy() -> void:
 		return
 	var him = _villager("boy_winter")
 	if await _choice(him, &"boy", &"villager", _near(him, VILLAGER_REACH), _past(CORNER_END)) == 1:
-		_act("crow pushes the snow off the ledge (42_pushing_snow, snow_clump_fall)")
+		await _act("crow pushes the snow off the ledge", "42_pushing_snow")
 
 
 ## ROADMAP 2.8 junction box, Peck. Prop on the crossroad light pole. Peck arms the live cable (4.4).
@@ -128,7 +134,7 @@ func junction() -> void:
 	var box := _prop("junction_box.png", JUNCTION_AT)
 	var gone := func() -> bool: return street.dominoes.reached.has(&"crossroad")  # the bus is coming
 	if await _choice(box, &"junction", &"prop", _near(box, PROP_REACH), gone) == 1:
-		_act("crow pecks the box (41_pecking_box, junction_sparks)")
+		await _act("crow pecks the box", "22_pecking_delivery_bag")
 
 
 ## ROADMAP 2.10 roof snow ledge, Knock. Mid pigeon chase; the pigeon only flies on when the crow
@@ -138,10 +144,16 @@ func roof_snow() -> void:
 		return
 	var ledge := _prop("snow_clump.png", SNOW_LEDGE_AT)
 	if await _choice(ledge, &"roof_snow", &"prop", _near(ledge, PROP_REACH), _past(SNOW_LEDGE_AT.x + 200.0)) == 1:
-		_act("crow knocks the snow loose (42_pushing_snow, roof_snow_slide)")
+		await _act("crow knocks the snow loose", "42_pushing_snow")
 
 
 # ---------------------------------------------------------------- shared
+
+## True once `seconds` of game time have passed from now.
+func _for(seconds: float) -> Callable:
+	var until: float = street.dominoes._clock + seconds
+	return func() -> bool: return street.dominoes._clock > until
+
 
 var _in_reach := {}  # target -> {"kind", "distance", "target"} for each new target the crow is near
 
@@ -195,10 +207,21 @@ func _past(x: float) -> Callable:
 	return func() -> bool: return street.crow.position.x > x
 
 
-## TEMPLATE: what the crow does on Act, until its sheet exists: printed once and shown as a blue card.
-func _act(text: String) -> void:
-	print("ROADMAP todo: ", text)
-	street.dominoes.template_card(text.get_slice(" (", 0), &"crow", street.crow.position.x)  # the sheet names stay in the print
+## What the crow does on Act: plays crow sheet `key` where it is, then hands control back. With no
+## sheet yet it prints once and shows a blue template card instead.
+func _act(text: String, key := "") -> void:
+	if key == "" or not street.crow.sprite_frames.has_animation(key):
+		print("ROADMAP todo: ", text)
+		street.dominoes.template_card(text, &"crow", street.crow.position.x)
+		return
+	street.control = false
+	street._bird(key, street.MID if street.airborne else street.FEET)
+	# the story may take the crow over mid-act (it pecks the walnut on): then it owns control, and a
+	# late control = true here would free the crow in the middle of its next scripted move
+	while street.crow.animation == key and street.crow.is_playing():
+		await street.ticked
+	if street.crow.animation == key:
+		street.control = true
 
 
 ## The villager walking that strip (street.NPCS), outlined and lit.

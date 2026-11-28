@@ -377,6 +377,132 @@
 		"frames": 6,
 		"play": "loop"
 	},
+	"cable_zap_flash": {
+		"w": 64,
+		"h": 64,
+		"frames": 6,
+		"play": "once"
+	},
+	"mitten_drop": {
+		"w": 32,
+		"h": 32,
+		"frames": 6,
+		"play": "once"
+	},
+	"coffee_spill": {
+		"w": 32,
+		"h": 32,
+		"frames": 5,
+		"play": "once"
+	},
+	"ice_glaze": {
+		"w": 32,
+		"h": 32,
+		"frames": 4,
+		"play": "once"
+	},
+	"window_crack": {
+		"w": 32,
+		"h": 32,
+		"frames": 4,
+		"play": "once"
+	},
+	"seed_spray": {
+		"w": 32,
+		"h": 32,
+		"frames": 6,
+		"play": "once"
+	},
+	"junction_sparks": {
+		"w": 32,
+		"h": 32,
+		"frames": 12,
+		"play": "loop"
+	},
+	"cat_swipe": {
+		"w": 48,
+		"h": 48,
+		"frames": 6,
+		"play": "once"
+	},
+	"coin_spin": {
+		"w": 16,
+		"h": 16,
+		"frames": 6,
+		"play": "loop"
+	},
+	"traffic_light_jam": {
+		"w": 64,
+		"h": 64,
+		"frames": 4,
+		"play": "loop"
+	},
+	"busker_stop": {
+		"w": 48,
+		"h": 64,
+		"frames": 4,
+		"play": "once"
+	},
+	"busker_flip_coin": {
+		"w": 48,
+		"h": 64,
+		"frames": 6,
+		"play": "once"
+	},
+	"grandma_door_tip": {
+		"w": 48,
+		"h": 64,
+		"frames": 8,
+		"play": "once"
+	},
+	"anomaly_orb_pulse": {
+		"w": 64,
+		"h": 64,
+		"frames": 4,
+		"play": "loop"
+	},
+	"car_parked": {
+		"w": 64,
+		"h": 32,
+		"frames": 1,
+		"play": "once"
+	},
+	"car_buried_alarm": {
+		"w": 64,
+		"h": 40,
+		"frames": 6,
+		"play": "loop"
+	},
+	"roof_snow_slide": {
+		"w": 64,
+		"h": 32,
+		"frames": 8,
+		"play": "once"
+	},
+	"snow_clump_fall": {
+		"w": 32,
+		"h": 32,
+		"frames": 6,
+		"play": "once"
+	},
+	"steam_wisp": {
+		"w": 32,
+		"h": 48,
+		"frames": 12,
+		"play": "loop"
+	},
+	"snowball_fly": {
+		"w": 16,
+		"h": 16,
+		"frames": 4,
+		"play": "loop"
+	},
+	"snowball_splat": {
+		"w": 32,
+		"h": 32,
+		"frames": 6,
+		"play": "once"
+	},
 	"spark_burst": {
 		"w": 32,
 		"h": 32,

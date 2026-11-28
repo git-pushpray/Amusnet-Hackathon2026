@@ -492,6 +492,58 @@
    "sheet_greyscale": "sheets_greyscale/36_stretching_wings.png",
    "walnut_layers": null,
    "note": ""
+  },
+  "38_snatching_item": {
+   "number": 38,
+   "category": "Interactions",
+   "frames": 6,
+   "fps": 12,
+   "playback": "action",
+   "starts_on": "flying",
+   "ends_on": "flying",
+   "sheet": "38_snatching_item.png",
+   "sheet_greyscale": null,
+   "walnut_layers": null,
+   "note": "swoop and beak snap, no item drawn; overlay baguette, coin or mitten in engine"
+  },
+  "40_dropping_item": {
+   "number": 40,
+   "category": "Interactions",
+   "frames": 4,
+   "fps": 10,
+   "playback": "action",
+   "starts_on": "flying",
+   "ends_on": "flying",
+   "sheet": "40_dropping_item.png",
+   "sheet_greyscale": null,
+   "walnut_layers": null,
+   "note": "hover head dip to let go, no item drawn; pair with consequences/mitten_drop"
+  },
+  "42_pushing_snow": {
+   "number": 42,
+   "category": "Interactions",
+   "frames": 6,
+   "fps": 10,
+   "playback": "action",
+   "starts_on": "perched",
+   "ends_on": "perched",
+   "sheet": "42_pushing_snow.png",
+   "sheet_greyscale": null,
+   "walnut_layers": null,
+   "note": "leans and shoves right; boy's ledge and roof snow ledge"
+  },
+  "43_zapped": {
+   "number": 43,
+   "category": "Reactions",
+   "frames": 6,
+   "fps": 12,
+   "playback": "action",
+   "starts_on": "flying",
+   "ends_on": "zapped (limp)",
+   "sheet": "43_zapped.png",
+   "sheet_greyscale": null,
+   "walnut_layers": null,
+   "note": "live cable ending: two flashes, then limp; pair with consequences/cable_zap_flash"
   }
  },
  "directional_flight": {

@@ -462,6 +462,8 @@ func _attach() -> void:
 func _process(delta: float) -> void:
 	if control:
 		_steer(delta)
+	else:
+		_last_crow = crow.position  # scripted moves are not flight speed: no spike when control returns
 	biker.position.x = move_toward(biker.position.x, ride_to, ride_speed * delta)
 	if not returning_camera:
 		camera.position.x = follow.position.x  # camera limits clamp both ends
@@ -478,6 +480,8 @@ func _process(delta: float) -> void:
 
 
 func _steer(delta: float) -> void:
+	crow_speed = crow.position.distance_to(_last_crow) / maxf(delta, 0.001)
+	_last_crow = crow.position
 	if Roadmap.HAZARDS:
 		_check_hazards()  # ROADMAP 1.5
 	var dir := Vector2(_axis(KEY_A, KEY_D), _axis(KEY_W, KEY_S)).normalized()
@@ -494,6 +498,7 @@ func _steer(delta: float) -> void:
 				fade.tween_callback(movement_hint.hide)
 			perched = false
 			crow.position -= PIVOT_STEP  # same pixels, flight pivot
+			_last_crow -= PIVOT_STEP  # a pivot change, not movement: it must not read as a fast obstacle hit
 			airborne = true
 			follow = crow
 			$CrowShadow.play("fly")
@@ -510,6 +515,7 @@ func _steer(delta: float) -> void:
 	crow.position = (crow.position + dir * SPEED * delta).clamp(Vector2(LEFT, TOP), Vector2(RIGHT, lowest))
 	if dir.y >= 0.0 and crow.position.y >= lowest:
 		crow.position += PIVOT_STEP
+		_last_crow += PIVOT_STEP
 		airborne = false
 		if String(crow.animation) in FLY_LEFT:
 			crow.flip_h = false  # still showing for this frame
@@ -539,6 +545,25 @@ func _pose(key: String, offset: Vector2, nut: String = "") -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if done and event.is_action_pressed("ui_accept"):
 		get_tree().reload_current_scene()
+	elif in_intro and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_SPACE:
+		_skip_intro(true)
+		get_viewport().set_input_as_handled()
+
+
+## Space during the opening fast-forwards it to the moment the player gets control: every tween,
+## timer and animation runs INTRO_SKIP_SPEED times faster, with the sound muted meanwhile.
+const INTRO_SKIP_SPEED := 12.0
+var in_intro := false
+
+
+func _skip_intro(on: bool) -> void:
+	Engine.time_scale = INTRO_SKIP_SPEED if on else 1.0
+	AudioServer.set_bus_mute(0, on)
+
+
+func _exit_tree() -> void:
+	if Engine.time_scale != 1.0:
+		_skip_intro(false)  # never leave the next scene fast-forwarded or muted
 
 
 func start() -> void:
@@ -885,8 +910,10 @@ func _deliver_pizza() -> void:
 	rider.play("43_back_view_standing")
 	if Roadmap.INTERACTIONS[&"doorbell"]:
 		await interactions.doorbell()  # ROADMAP 2.6: Ring opens the door early; Leave or timeout, on time
-	while absf(crow.position.x - step.x) > PIZZA_SIGHT:
+	while not door_early and absf(crow.position.x - step.x) > PIZZA_SIGHT:
 		await ticked
+	if door_late:
+		await _wait(2.5)  # ROADMAP 2.6 Leave: he waits on the cold step
 	var door := Sprite2D.new()
 	door.centered = false
 	door.position = DOOR
@@ -1283,6 +1310,8 @@ func _bus_pass() -> bool:
 			bus_frame = 0 if slide < 0.5 else 1
 			bus.flip_h = sway < 0.0
 			bus.position.x += slide * 14.0 * sway
+		if dominoes.bus_slide > 0.0 and depth < 2.4:  # ROADMAP 2.4 / meet_ice_spin: it slides on the ice
+			bus.position.x += dominoes.bus_slide * sin(depth * 4.0) * clampf((2.4 - depth) / 1.2, 0.0, 1.0)
 		Audio.volume(&"bus_engine", clampf(1.5 / depth, 0.15, 1.0))  # swells as it comes closer
 		bus.z_index = 9 if foot > GROUND + 2.0 else 0  # in front of the crow and the street lamps (8) once past its line
 		camera.offset = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * clampf((foot - 190.0) / 40.0, 0.0, 2.0) * dominoes.bus_shake
@@ -1352,6 +1381,14 @@ func _snap_power_line() -> void:
 	end.z_index = 6
 	add_child(end)
 	dominoes._sheet(end, "cable_spark_end", 12.0)
+	live_cable(end)
+
+
+## ROADMAP 4.4: a fizzing cable end the crow must not touch. Crackles while it is live.
+func live_cable(end: Sprite2D) -> void:
+	var area := Rect2(to_local(end.global_position) - Vector2(7, 7), Vector2(14, 14))
+	if clear_of_route(area):
+		add_hazard(area, func(): return true, _end_zap, end)
 
 
 ## A hazard knocks the crow down for a moment: it tumbles to the pavement and shakes it off.
@@ -1441,22 +1478,43 @@ var hazards: Array[Dictionary] = []
 var _hit := false  # one ending per run
 
 
-func add_hazard(area: Variant, active: Callable, hit: Callable) -> void:
+## `alive`: a node the hazard lasts as long as (a node `area` always does). Once it is freed the hazard
+## is dropped before `active` runs, since a lambda that captured it would error every frame.
+func add_hazard(area: Variant, active: Callable, hit: Callable, alive: Node = null) -> void:
 	var hazard := {"active": active, "hit": hit}
 	hazard["node" if area is CanvasItem else "rect"] = area
+	if area is CanvasItem or alive:
+		hazard["alive"] = area if area is CanvasItem else alive
 	hazards.append(hazard)
 
 
 func _check_hazards() -> void:
 	if _hit:
 		return
+	hazards = hazards.filter(func(h: Dictionary) -> bool: return not h.has("alive") or is_instance_valid(h.alive))
 	var at := _crow_centre()
 	for hazard in hazards:
+		if not hazard.active.call():
+			continue
 		var area: Rect2 = hazard.rect if hazard.has("rect") else _world_rect(hazard.node)
-		if area.has_point(at) and hazard.active.call():
+		if area.has_point(at):
 			_hit = true
+			print("HAZARD ", hazard.hit.get_method(), " at ", at, " in ", area)
 			hazard.hit.call()
 			return
+
+
+## True when `area` (grown by SAFE_MARGIN) keeps clear of every spot the crow has to reach: the pigeon's
+## perches, the final roof and the sewer grate. A lethal hazard there could not be avoided.
+const SAFE_MARGIN := 40.0
+
+
+func clear_of_route(area: Rect2) -> bool:
+	var grown := area.grow(SAFE_MARGIN)
+	for spot: Vector2 in PIGEON_PERCHES + [SEWER]:
+		if grown.has_point(spot + Vector2(0, -6)):
+			return false
+	return true
 
 
 ## `node`'s rect in the street's pixels, wherever it sits in the tree (the crow's coordinates).
@@ -1470,19 +1528,39 @@ func _world_rect(node: CanvasItem) -> Rect2:
 ## ROADMAP 4.2 obstacle collision ("Option C"): lamp posts and shop signs are solid. List their hit
 ## rects here and register each with add_hazard(rect, func(): return true, _end_obstacle).
 const OBSTACLES: Array[Rect2] = []
-const CRASH_SPEED := 70.0  # px/s: a faster hit is the ending, a slower one only stuns
+const CRASH_SPEED := SPEED * 1.5  # px/s: only a hit faster than normal flight is the ending; a flying bump stuns
 
 
 ## Fast hit: crash. Slow hit: stun() and carry on. Measure speed from the crow's last positions.
 func _end_obstacle() -> void:
-	print("ROADMAP todo: obstacle speed check")
-	await _crash()
+	if crow_speed > CRASH_SPEED:
+		await _crash("31_cartoon_collision_reaction", &"crash_boing", false)
+		return
+	await stun()
+	await _wait(0.8)
+	_hit = false  # a bump, not an ending: the posts stay solid
+
+
+## The street lamp posts, below their heads, are solid (ROADMAP 4.2).
+func _register_obstacles() -> void:
+	for lamp in dominoes._lamps(0.0):
+		var r := _world_rect(lamp)
+		var post := Rect2(r.position.x + r.size.x * LAMP_POST_X - 2.0, r.position.y + r.size.y * 0.5, 4.0, r.size.y * 0.45)
+		add_hazard(post, func(): return airborne, _end_obstacle)
+
+
+const LAMP_POST_X := 0.49  # the post's x as a share of street_lamp.png's width
+var door_early := false   # ROADMAP 2.6 Ring: the door opens without waiting for the crow
+var door_late := false    # ROADMAP 2.6 Leave: the rider waits on the cold step first
+var crow_speed := 0.0      # px/s over the last frame, for the obstacle speed check
+var _last_crow := Vector2.ZERO
 
 
 ## ROADMAP 4.4 live cable. Active after Wake (bus skid), Leave cart (balloon short) or Peck box.
 ## Telegraph: the fizzing cable_spark_end and a crackle loop. Needs the 43_zapped crow sheet.
 func _end_zap() -> void:
-	await _crash("31_cartoon_collision_reaction", &"crash_boing", false)  # TODO 43_zapped, zap sound
+	dominoes._anim_prop("cable_zap_flash", _crow_centre(), 0.6, 11.0)
+	await _crash("43_zapped", &"crash_boing", false)  # TODO zap sound
 
 
 ## ROADMAP 4.5 anomaly orb. Active after Startle + Wake, or Apocalypse >= 18 by the chase.
@@ -1500,34 +1578,72 @@ func _end_tangle() -> void:
 ## ROADMAP 4.7 cat ambush. Active after Wake. Telegraph: the glowing cat crouched on a chase roof,
 ## a tail flick and a meow. The swipe (cat_swipe) sends the crow off without the walnut.
 func _end_cat_ambush() -> void:
-	_bird("30_surprised_reaction", MID if airborne else FEET)  # TODO cat_swipe
+	dominoes._anim_prop("cat_swipe", _crow_centre(), 0.6, 12.0)
+	_bird("30_surprised_reaction", MID if airborne else FEET)
 	await _lose_walnut()
 
 
 ## ROADMAP 4.8 snowball hit. Active after the boy's Drop or Leave. Telegraph: kids winding up, a whoosh.
 func _end_snowball() -> void:
-	await _crash("31_cartoon_collision_reaction", &"crash_boing", false)  # TODO snowball_splat, thud
+	dominoes._anim_prop("snowball_splat", _crow_centre(), 0.8, 12.0)
+	await _crash("31_cartoon_collision_reaction", &"crash_boing", false)  # TODO thud
 
 
 ## ROADMAP 4.3 lost walnut. Decoys come from Snatch, Peck feeder or Peck bag; only the thief sparkles.
 const LOSE_DISTANCE := 300.0  # px behind the thief
-const LOSE_SECONDS := 3.0     # for this long, and the pigeon escapes off screen
+const LOSE_SECONDS := 4.0     # for this long, and the pigeon escapes off screen
 var decoys: Array[Sprite2D] = []
 var _behind := 0.0
 
 
 ## Adds `count` extra pigeons (pigeon_fly, pigeon_perched_idle) that hop between perches near the thief.
 func add_decoys(count: int) -> void:
-	print("ROADMAP todo: add_decoys ", count)
+	_decoy_count = mini(_decoy_count + count, 8)
+
+
+var _decoy_count := 0
+
+
+## Spawns the decoys around the thief as the chase starts.
+func _spawn_decoys() -> void:
+	for i in _decoy_count:
+		var bird := Sprite2D.new()
+		bird.centered = false
+		bird.offset = PIGEON_FEET
+		bird.scale = Vector2.ONE * PIGEON_SCALE
+		bird.position = pigeon.position + Vector2(randf_range(-80, 80), randf_range(-60, -20))
+		$Props.add_child(bird)
+		dominoes._sheet(bird, "pigeon_perched_idle", 6.0)
+		decoys.append(bird)
+
+
+## Each decoy flaps to a spot near the thief's new perch, so the real one is easy to lose among them.
+func _scatter_decoys(perch: Vector2) -> void:
+	for bird in decoys:
+		var to := perch + Vector2(randf_range(-70, 70), randf_range(-30, 30))
+		bird.flip_h = to.x < bird.position.x
+		dominoes._sheet(bird, "pigeon_fly", 12.0)
+		var fly := bird.create_tween()
+		fly.tween_interval(randf_range(0.0, 0.4))
+		fly.tween_property(bird, "position", to, randf_range(0.7, 1.1)).set_trans(Tween.TRANS_SINE)
+		fly.tween_callback(func(): dominoes._sheet(bird, "pigeon_perched_idle", 6.0))
 
 
 ## True once the crow has been too far behind the thief for too long. Call it every tick of the chase.
 func _walnut_lost(delta: float) -> bool:
 	if decoys.is_empty():
 		return false
-	var far := _crow_centre().distance_to(pigeon.position) > LOSE_DISTANCE
+	var far := _crow_centre().distance_to(pigeon.position) > maxf(LOSE_DISTANCE, _lose_gap)
 	_behind = _behind + delta if far else 0.0
 	return _behind >= LOSE_SECONDS
+
+
+var _lose_gap := 0.0  # the thief's last hop plus some slack: the crow is not behind just because it hopped
+
+
+func _lose_reset(from: Vector2, to: Vector2) -> void:
+	_behind = 0.0
+	_lose_gap = from.distance_to(to) + 120.0
 
 
 ## ROADMAP 1.3: the one rule for which outlined target an E press goes to. `candidates` is
@@ -1612,6 +1728,7 @@ func _story() -> void:
 	_bird("01_perched_idle")
 	if wait_for_start:
 		await started
+	in_intro = true
 	var intro_delay := (0.6 if wait_for_start else 2.0) * INTRO_PACE
 	var intro := intro_delay + (1.0 + 0.5 + 0.6 + 0.3) * INTRO_PACE
 	ride_speed = RIDE_SPEED
@@ -1686,12 +1803,17 @@ func _story() -> void:
 	_bike("13_cycling_normal")
 	await _wait(BAG_FOLLOW_SECONDS)
 	await _pan_to_crow()
+	in_intro = false
+	if Engine.time_scale != 1.0:
+		_skip_intro(false)
 	crow.speed_scale = 1.0
 	walnut.speed_scale = 1.0
 	biker.speed_scale = 1.0
 	movement_hint.show()
 	control = true
 	interactions.start()  # ROADMAP 2: the new street interactions, each off until its switch is on
+	if Roadmap.HAZARDS:
+		_register_obstacles()
 
 	# 4. go for the bag: he jolts forward until the third peck, then brakes; the walnut rolls to a stop,
 	#    the cat nudges it on, it rests against the balloon cart and is pecked on to the crossroad.
@@ -1827,8 +1949,11 @@ func _pigeon_steals() -> void:
 func _chase_pigeon() -> bool:
 	dominoes.at_chase()
 	interactions.roof_snow()  # ROADMAP 2.10, off until its switch is on
+	_spawn_decoys()
 	_waiting(true)
 	for i in PIGEON_PERCHES.size():
+		_scatter_decoys(PIGEON_PERCHES[i])
+		_lose_reset(pigeon.position, PIGEON_PERCHES[i])
 		await _fly_pigeon(PIGEON_PERCHES[i])
 		while _crow_centre().distance_to(pigeon.position + Vector2(0, -6)) > PIGEON_SPOOK:
 			pigeon.flip_h = crow.position.x < pigeon.position.x  # keeps an eye on the crow
