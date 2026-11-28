@@ -638,13 +638,35 @@ func _cat_exit(cat: Sprite2D) -> void:
 	await up.finished
 	_cat_run(cat)
 	cat.flip_h = false
+	var feet := cat.position.y + 8.0
 	while cat.position.x < minf(street.camera.get_screen_center_position().x + 260.0, street.RIGHT):
 		var dt := street.get_process_delta_time()
-		cat.position.x += 80.0 * dt
-		var feet := _roof_at(cat.position.x, cat.position.y + 8.0)
-		cat.position.y = move_toward(cat.position.y, feet - 8.0, 120.0 * dt)  # steps up and down between roofs
+		var x := cat.position.x + 80.0 * dt
+		var roof := _roof_at(x, street.GROUND)
+		if absf(roof - feet) <= 6.0:  # the same roof, its pitch or its snow: run along it
+			feet = move_toward(feet, roof, 120.0 * dt)
+			cat.position = Vector2(x, feet - 8.0)
+		else:  # a chimney, an edge, a gap or a step: leap to the next roof
+			var land := _landing(x, feet)
+			var top := minf(feet, land.y)  # the arc clears whatever it passes over, a chimney or a higher roof
+			for over in range(int(x), int(land.x), 2):
+				top = minf(top, _roof_at(over, street.GROUND))
+			await _leap(cat, land - Vector2(0, 8), 6.0 + (feet + land.y) / 2.0 - top, 0.35)
+			feet = land.y
 		await street.ticked
 	cat.hide()
+
+
+## Where the leaping cat lands: the first steady roof within a jump at its own height (over a chimney),
+## else up or down a storey, else what is right ahead.
+func _landing(x: float, feet: float) -> Vector2:
+	for reach in [8.0, 40.0]:
+		for dx in range(4, 64, 2):
+			var near := _roof_at(x + dx, street.GROUND)
+			var on := _roof_at(x + dx + 4.0, street.GROUND)
+			if absf(near - feet) < reach and absf(on - near) <= 3.0:
+				return Vector2(x + dx + 4.0, on)
+	return Vector2(x + 8.0, _roof_at(x + 8.0, street.GROUND))
 
 
 var _roof_images := {}  # building -> Image, so the roof line is read from the art once
