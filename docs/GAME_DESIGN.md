@@ -66,7 +66,7 @@ Eventually, the delivery man approaches an intersection. The walnut becomes disl
 
 The player must observe the environment and decide how to continue.
 
-- If the player immediately rushes towards the walnut, they risk being hit by a passing bus. The crow is briefly knocked towards the camera in a stylized cartoon animation, scattering feathers as the frame tears apart. The street fades out and the opening fades in.
+- If the player immediately rushes towards the walnut, they risk being hit by a passing bus. The crow is briefly knocked towards the camera in a stylized cartoon animation, scattering feathers as the screen breaks like glass and the shards fall. The street fades out and the opening fades in.
 - If the player waits for the bus to pass or navigates around it, they can continue the pursuit.
 - If the walnut falls into the sewer, the game transitions to another playable animal.
 
@@ -237,7 +237,7 @@ Possible premature endings include:
 - **Festival decorations:** The crow becomes tangled in decorations and cannot continue.
 - **Surreal anomaly:** The animal encounters a strange environmental disturbance during the Apocalypse destiny.
 
-Premature endings are communicated through short, stylized animations, followed by feathers scattering across the torn frame and a fade into the reset.
+Premature endings are communicated through short, stylized animations, followed by the screen breaking like glass amid scattered feathers and a fade into the reset.
 
 There is no need for explanatory text or realistic depictions of injury.
 
@@ -268,7 +268,7 @@ All narrative information should be communicated through graphics, animations an
 - **Long-term consequences:** Environmental transformations, changes in NPC behaviour and atmosphere.
 - **Destiny progression:** Gradual changes in lighting, colour grading, music and sound effects.
 - **Animal transitions:** Continuous cinematic camera movements.
-- **Premature endings:** Feather scatter, torn frame and a fade into the reset.
+- **Premature endings:** Feather scatter, breaking glass and a fade into the reset.
 - **Successful endings:** Walnut retrieval and panoramic reveal of the city.
 
 The player should be able to understand the general chain of consequences through observation alone.
