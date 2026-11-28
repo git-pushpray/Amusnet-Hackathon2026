@@ -493,5 +493,71 @@
    "walnut_layers": null,
    "note": ""
   }
+ },
+ "directional_flight": {
+  "fly_dir_1_right": {
+   "frames": 24,
+   "fps": 16,
+   "playback": "loop",
+   "wingbeats": 3,
+   "sheet": "sheets/fly_dir_1_right.png",
+   "sheet_greyscale": "sheets_greyscale/fly_dir_1_right.png"
+  },
+  "fly_dir_2_up_right": {
+   "frames": 24,
+   "fps": 16,
+   "playback": "loop",
+   "wingbeats": 3,
+   "sheet": "sheets/fly_dir_2_up_right.png",
+   "sheet_greyscale": "sheets_greyscale/fly_dir_2_up_right.png"
+  },
+  "fly_dir_3_up": {
+   "frames": 24,
+   "fps": 16,
+   "playback": "loop",
+   "wingbeats": 3,
+   "sheet": "sheets/fly_dir_3_up.png",
+   "sheet_greyscale": "sheets_greyscale/fly_dir_3_up.png"
+  },
+  "fly_dir_4_up_left": {
+   "frames": 24,
+   "fps": 16,
+   "playback": "loop",
+   "wingbeats": 3,
+   "sheet": "sheets/fly_dir_4_up_left.png",
+   "sheet_greyscale": "sheets_greyscale/fly_dir_4_up_left.png"
+  },
+  "fly_dir_5_left": {
+   "frames": 24,
+   "fps": 16,
+   "playback": "loop",
+   "wingbeats": 3,
+   "sheet": "sheets/fly_dir_5_left.png",
+   "sheet_greyscale": "sheets_greyscale/fly_dir_5_left.png"
+  },
+  "fly_dir_6_down_left": {
+   "frames": 24,
+   "fps": 16,
+   "playback": "loop",
+   "wingbeats": 3,
+   "sheet": "sheets/fly_dir_6_down_left.png",
+   "sheet_greyscale": "sheets_greyscale/fly_dir_6_down_left.png"
+  },
+  "fly_dir_7_down": {
+   "frames": 24,
+   "fps": 16,
+   "playback": "loop",
+   "wingbeats": 3,
+   "sheet": "sheets/fly_dir_7_down.png",
+   "sheet_greyscale": "sheets_greyscale/fly_dir_7_down.png"
+  },
+  "fly_dir_8_down_right": {
+   "frames": 24,
+   "fps": 16,
+   "playback": "loop",
+   "wingbeats": 3,
+   "sheet": "sheets/fly_dir_8_down_right.png",
+   "sheet_greyscale": "sheets_greyscale/fly_dir_8_down_right.png"
+  }
  }
 }

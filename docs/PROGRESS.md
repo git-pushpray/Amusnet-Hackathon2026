@@ -1,6 +1,6 @@
 # Progress
 
-What is in the game as of 2026-11-28 (commit `f55b7ea` on `main`), and what the design still asks for. The design itself is in [GAME_DESIGN.md](GAME_DESIGN.md).
+What is in the game as of 2026-11-28 (after commit `7f139ec` on `main`, plus the rooftop ending), and what the design still asks for. The design itself is in [GAME_DESIGN.md](GAME_DESIGN.md).
 
 ## Commit history
 
@@ -29,7 +29,12 @@ What is in the game as of 2026-11-28 (commit `f55b7ea` on `main`), and what the 
    - A crow in the bus's path when it reaches the crow's line (on or low over the walnut) is knocked toward the camera, the screen shatters and the run restarts (premature ending).
    - A crow that waits, or flies above or beside the bus, is safe. The bus's draught flicks the walnut to the far curb, where it drops through a sewer grate.
    - If the cat knocked over the paint, glowing footprints cross the zebra.
-9. The grate flashes. The crow lands on it and peers in; the camera sinks into the dark sewer, then a beam from the grate lights the walnut on a ledge. **Enter** restarts. The mouse section starts here once it is built.
+9. The grate flashes. The crow lands on it and peers in; the camera sinks into the dark sewer, then a beam from the grate lights the walnut on a ledge. The mouse section will start here once it is built; for now the street fades out after 2 s (**Enter** restarts during that pause).
+10. **Rooftop ending** (`scenes/map/rooftop.tscn`): the same shot for every destiny. The camera starts close on a snowy rooftop, the crow glides in, lands and picks up the walnut. As it looks around, the camera pulls back to show the city, then the crow flies off with the walnut. After a hold the scene fades and the game returns to the main menu.
+   - **Ordinary:** dusk sky, the sun sinking behind the hills, snowfall, chimney smoke.
+   - **Apocalypse:** red sky, black sun, a crimson rift, floating debris and anomaly particles, a bent violet lamp on the roof, and a low camera rumble every few seconds.
+   - **Miracle:** fireworks, confetti, balloons drifting up out of the city, fairy lights, bunting and a decorated tree on the roof.
+   - **Which city:** a full destiny ring always wins. Otherwise apocalypse and miracle are compared, and the higher one wins: disturbing the cat starts the apocalypse chain and tugging a balloon starts the miracle chain. When they are equal (neither chain started, or both), the city stays ordinary. "Leave" choices fill the ordinary ring but do not cancel a chain.
 
 ## Systems
 
@@ -48,8 +53,8 @@ What is in the game as of 2026-11-28 (commit `f55b7ea` on `main`), and what the 
 ## Content
 
 - **Maps:** park (lawn, fence, trees, frozen fountain), one street of winter houses and shops, and a crossroad at its end with a dark sewer below, with parallax sky, hills and town layers.
-- **Generated art:** `tools/gen_crossroad_art.py` draws the perspective cross road, the front-facing bus and the sewer ledge in the city palette into `assets/city/crossroad/`.
-- **Characters:** crow (37 animations), walnut (39 sheets), delivery rider (21 sheets plus a generated parked-bike frame), cat (sleeping and walking sprites).
+- **Generated art:** `tools/gen_crossroad_art.py` draws the perspective cross road, the front-facing bus and the sewer ledge in the city palette into `assets/city/crossroad/`. `tools/gen_dog_art.py` draws the balloon dog (brown terrier, red scarf) as `dog_sit`, `dog_look` and `dog_run` sheets in `assets/city/details/`: it sits wagging, looks up at the tugged balloon, hops, then trots along under it, always facing it, and runs off the way it floated. `tools/gen_balloon_art.py` draws that balloon (`assets/city/destiny/balloon_single.png`, red with a knot and string).
+- **Characters:** crow (37 animations and 8 directional flight loops), walnut (39 sheets), delivery rider (21 sheets plus a generated parked-bike frame), cat (sleeping and walking sprites).
 - **Props in use:** front-facing bus, balloon cart, dog, glowing footprints, traffic lights, crossing sign, paint cans and splatter, sewer grate, steam, benches and street furniture.
 - **Asset library already in the repo but unused:** rooftop building, destiny sets (crimson cracks, anomaly orb, bunting, fairy lights, festival stall), parallax variants for apocalypse, dusk and miracle, LUTs, fireworks and confetti effects, more animals (pigeon, sparrow), the side-view bus.
 
@@ -57,10 +62,10 @@ What is in the game as of 2026-11-28 (commit `f55b7ea` on `main`), and what the 
 
 | Design item | Status |
 | --- | --- |
-| Main menu (play, music and sound volume) | Not started |
-| Opening cinematic (zoom out from the crow) | Not started; the story starts on the tree directly |
+| Main menu (play, music and sound volume) | Play (click the walnut) and pause menu exist; no volume sliders |
+| Opening cinematic (zoom out from the crow) | Built: the menu camera zooms out from the crow when Play is pressed |
 | Mouse and the sewer section, both animal transitions | Crow-to-mouse transition up to the beam on the walnut; no mouse yet |
-| Rooftop final scene with three city panoramas | Not started; the run ends on the street |
+| Rooftop final scene with three city panoramas | Built; reached straight from the sewer reveal until the mouse section exists |
 | Miracle chain (balloons, dog, crowd, celebration) | Only the first step (balloon tug, dog follows) |
 | Apocalypse chain past the spilled paint | Only the first step (cat knocks the paint) |
 | Visual and audio change as destiny shifts | Not started; parallax and LUT variants exist |
@@ -75,3 +80,5 @@ What is in the game as of 2026-11-28 (commit `f55b7ea` on `main`), and what the 
 - The balloon cart and crossroad were checked with an automated run (tug and leave, safe and crash), not by keyboard. Only the leave-the-bag path was driven through them.
 - The bus has no sound yet; its warning is the traffic light, headlights and screen shake.
 - The debug panel is still in `scenes/main.tscn`; remove it before shipping.
+- The rooftop ending was checked by running it alone for each destiny (`godot --path . res://scenes/map/rooftop.tscn -- miracle`) and by a temporary jump from the street. It has not been reached by a full keyboard playthrough.
+- After pulling new art, run `godot --headless --path . --import` (or open the editor) once, or the game stops on a missing `.ctex` file.

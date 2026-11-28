@@ -2,10 +2,12 @@ extends Sprite2D
 
 const FRAME_SECONDS := 0.04
 const DOWNSWING_FRAMES := {
-	&"11_normal_flying": [2, 7, 12, 16, 22],
-	&"13_slow_flying": [2, 7, 12, 17],
-	&"15_flying_upward": [1, 5, 10, 16],
-	&"16_diving_downward": [3],
+	&"fly_dir_1_right": [1, 7, 13, 19],
+	&"fly_dir_2_up_right": [1, 9, 17],
+	&"fly_dir_4_up_left": [1, 9, 17],
+	&"fly_dir_5_left": [1, 7, 13, 19],
+	&"fly_dir_6_down_left": [1, 7, 13, 19],
+	&"fly_dir_8_down_right": [1, 10, 18],
 }
 
 @onready var crow: AnimatedSprite2D = $"../Crow"
@@ -21,7 +23,7 @@ func _ready() -> void:
 func _on_crow_frame_changed() -> void:
 	if not DOWNSWING_FRAMES.has(crow.animation) or crow.frame not in DOWNSWING_FRAMES[crow.animation]:
 		return
-	flip_h = crow.flip_h
+	flip_h = String(crow.animation).ends_with("left")
 	var tip := Vector2(39 if flip_h else 9, 25)
 	var trailing_offset := 4.0 if flip_h else -4.0
 	global_position = crow.to_global(crow.offset + tip) + Vector2(trailing_offset, 0)

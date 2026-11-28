@@ -57,8 +57,7 @@
 [ext_resource type="Texture2D" path="res://assets/city/crossroad/bus_front.png" id="bus_front"]
 [ext_resource type="Texture2D" path="res://assets/city/crossroad/sewer_ledge.png" id="ledge"]
 [ext_resource type="Texture2D" path="res://assets/city/large/balloon_cart.png" id="cart"]
-[ext_resource type="Texture2D" path="res://assets/city/destiny/balloons_bunch.png" id="balloons"]
-[ext_resource type="Texture2D" path="res://assets/city/details/dog_sitting.png" id="dog"]
+[ext_resource type="Texture2D" path="res://assets/city/destiny/balloon_single.png" id="balloon"]
 [ext_resource type="Texture2D" path="res://assets/city/destiny/footprints_glow.png" id="prints"]
 [ext_resource type="Texture2D" path="res://assets/city/details/sewer_grate.png" id="grate"]
 
@@ -82,10 +81,6 @@ shader = ExtResource("outline")
 
 [sub_resource type="ShaderMaterial" id="grate_mat"]
 shader = ExtResource("outline")
-
-[sub_resource type="AtlasTexture" id="one_balloon"]
-atlas = ExtResource("balloons")
-region = Rect2(24, 1, 14, 18)
 
 [sub_resource type="Gradient" id="glow_ramp"]
 colors = PackedColorArray(1, 0.95, 0.8, 1, 1, 0.9, 0.6, 0)
@@ -1142,10 +1137,9 @@ position = Vector2(2660, 150)
 texture = ExtResource("28")
 centered = false
 
-[node name="Dog" type="Sprite2D" parent="Props"]
-position = Vector2(1560, 216)
-scale = Vector2(0.5, 0.5)
-texture = ExtResource("dog")
+[node name="Dog" type="AnimatedSprite2D" parent="Props"]
+position = Vector2(1560, 212)
+scale = Vector2(0.75, 0.75)
 
 [node name="BalloonCart" type="Sprite2D" parent="Props"]
 material = SubResource("cart_mat")
@@ -1158,7 +1152,7 @@ centered = false
 visible = false
 z_index = 4
 scale = Vector2(0.5, 0.5)
-texture = SubResource("one_balloon")
+texture = ExtResource("balloon")
 
 [node name="Sewer" type="Node2D" parent="."]
 
@@ -1222,7 +1216,7 @@ texture = ExtResource("cat")
 [node name="Biker" type="AnimatedSprite2D" parent="."]
 material = SubResource("bag_mat")
 position = Vector2(-150, 224)
-scale = Vector2(0.5, 0.5)
+scale = Vector2(0.6, 0.6)
 centered = false
 offset = Vector2(-48, -75)
 

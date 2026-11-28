@@ -7,14 +7,16 @@ const LEAVE_SPEED := 90.0
 const STOP_X := 1180.0               # where the rider stops at the intersection
 const ROAD := Vector2(1200, GROUND)  # where the walnut ends up at the intersection, on the pavement
 const RIDE_Y := GROUND               # the rider's wheels, on the pavement
-const HEAD := Vector2(-1, -30)       # walnut on the rider's head, from the wheels' ground point
-const BAG := Vector2(-8.5, -22.5)    # walnut on top of the delivery bag
-const BAG_AIR := BAG + Vector2(0, -3.25)  # first frame of the bag bounce, as a centre-pivot position
+const BIKE := 1.2                    # biker is drawn at 0.6; the anchors below were authored at 0.5
+const HEAD := Vector2(-1, -30) * BIKE       # walnut on the rider's head, from the wheels' ground point
+const BAG := Vector2(-8.5, -22.5) * BIKE    # walnut on top of the delivery bag
+const BAG_AIR := BAG + Vector2(0, -3.25 * BIKE)  # first frame of the bag bounce, as a centre-pivot position
 const BAG_FOLLOW_SECONDS := 2.5
 const CROW_CAMERA_RETURN_SECONDS := 1.6
 const STAND := Vector2(-10, 2)       # standing rider's feet beside the parked bike
 const BAG_REACH := 36.0              # distance that opens the bag choice
 const CAT_SPEED := 55.0
+const DOG_SPEED := 80.0
 const PECK_REACH := 16.0             # horizontal distance at which a low crow pecks the dropped walnut on
 const PECK_HOP := 160.0              # how far one peck sends it
 const GINGER := Color(1.7, 1.1, 0.7) # the walking sprite is grey, the sleeping cat is ginger
@@ -44,6 +46,10 @@ const FEET := Vector2(-24, -42)      # crow cell offset, perched pivot
 const MID := Vector2(-24, -24)       # crow cell offset, flight pivot
 const PIVOT_STEP := Vector2(0, 9)    # distance between the two pivots at crow scale 0.5
 const SPEED := 90.0
+const FLY_DIRS: Array[String] = [     # by steering angle, clockwise from right
+	"fly_dir_1_right", "fly_dir_8_down_right", "fly_dir_7_down", "fly_dir_6_down_left",
+	"fly_dir_5_left", "fly_dir_4_up_left", "fly_dir_3_up", "fly_dir_2_up_right"]
+const FLY_LEFT: Array[String] = ["fly_dir_4_up_left", "fly_dir_5_left", "fly_dir_6_down_left"]
 const CAT_REACH := 40.0              # horizontal distance that opens the cat choice
 const LEFT := -308.0
 const RIGHT := 2748.0
@@ -95,6 +101,7 @@ var sunk := false       # the walnut has dropped through the crossroad grate
 
 func _ready() -> void:
 	_load_sprites()
+	_spawn_npcs()
 	follow = walnut
 	cat.show()
 	_make_arrow()
@@ -103,34 +110,30 @@ func _ready() -> void:
 	_story()
 
 
-func _load_sprites() -> void:
-	var w := SpriteFrames.new()
-	for s in _json("res://assets/walnut/manifest.json").sheets:
-		var path := "res://assets/walnut/" + String(s.image).get_file()
-		_add(w, s.name, path, Vector2i(24, 24), s.fps, s.loop)
-		pivots[s.name] = s.pivot
-	walnut.sprite_frames = w
-	$Particles.sprite_frames = w
+const NpcScript := preload("res://scenes/map/npc.gd")
+## Villagers on the pavement: strip, start x, end x, speed. Ranges are kept apart so they never bunch up.
+const NPCS := [
+	["fur_teal", 40.0, 330.0, 16.0],
+	["girl_pink", 380.0, 640.0, 18.0],
+	["green_mustard", 690.0, 960.0, 15.0],
+	["blue_brick", 1010.0, 1280.0, 17.0],
+	["boy_lime", 1330.0, 1500.0, 22.0],
+	["cloak_purple", -220.0, -60.0, 14.0],
+]
 
-	var c := SpriteFrames.new()
-	var anims: Dictionary = _json("res://assets/crow/manifest.json").animations
-	for key in anims:
-		var a: Dictionary = anims[key]
-		_add(c, key, "res://assets/crow/%s.png" % key, Vector2i(48, 48), a.fps, a.playback == "loop")
-	for key in ["27_picking_up_walnut", "28_idle_with_walnut_in_beak", "29_flying_with_walnut", "34_final_scene_looking_around"]:
-		var a: Dictionary = anims[key]
-		var bare: String = key + "_bare"
-		_add(c, bare, "res://assets/crow/%s__crow_only.png" % key, Vector2i(48, 48), a.fps, a.playback == "loop")
-		var sheet: Image = load("res://assets/crow/%s__walnut_only.png" % key).get_image()
-		var points: Array[Vector2] = []
-		var last := Vector2(42, 28)
-		for i in sheet.get_width() / 48:
-			var used := sheet.get_region(Rect2i(i * 48, 0, 48, 48)).get_used_rect()
-			if used.has_area():
-				last = Vector2(used.get_center())
-			points.append(last)
-		beaks[bare] = points
-	crow.sprite_frames = c
+
+func _spawn_npcs() -> void:
+	for spec in NPCS:
+		var npc := NpcScript.new()
+		$Props.add_child(npc)
+		npc.setup("res://assets/city/npc/%s.png" % spec[0], spec[1], spec[2], spec[3])
+		npc.position.y = GROUND
+
+
+func _load_sprites() -> void:
+	walnut.sprite_frames = load_walnut_frames(pivots)
+	$Particles.sprite_frames = walnut.sprite_frames
+	crow.sprite_frames = load_crow_frames(beaks)
 
 	var shadow := SpriteFrames.new()
 	_add(shadow, "fly", "res://assets/crow/37_flying_shadow_8f.png", Vector2i(48, 16), 16, true)
@@ -149,12 +152,57 @@ func _load_sprites() -> void:
 	biker.sprite_frames = bike
 	rider.sprite_frames = foot
 
+	var dog := SpriteFrames.new()
+	dog.remove_animation("default")
+	_add(dog, "sit", "res://assets/city/details/dog_sit.png", Vector2i(40, 32), 3, true)
+	_add(dog, "look", "res://assets/city/details/dog_look.png", Vector2i(40, 32), 6, true)
+	_add(dog, "run", "res://assets/city/details/dog_run.png", Vector2i(40, 32), 12, true)
+	$Props/Dog.sprite_frames = dog
+	$Props/Dog.play("sit")
 
-func _json(path: String) -> Dictionary:
+
+## Walnut sheets; fills `pivot_names` with each sheet's pivot name.
+static func load_walnut_frames(pivot_names: Dictionary) -> SpriteFrames:
+	var w := SpriteFrames.new()
+	for s in _json("res://assets/walnut/manifest.json").sheets:
+		var path := "res://assets/walnut/" + String(s.image).get_file()
+		_add(w, s.name, path, Vector2i(24, 24), s.fps, s.loop)
+		pivot_names[s.name] = s.pivot
+	return w
+
+
+## Crow sheets, plus "_bare" walnut-less versions; fills `beak_points` with their per-frame walnut positions.
+static func load_crow_frames(beak_points: Dictionary) -> SpriteFrames:
+	var c := SpriteFrames.new()
+	var manifest: Dictionary = _json("res://assets/crow/manifest.json")
+	for key in manifest.directional_flight:
+		var a: Dictionary = manifest.directional_flight[key]
+		_add(c, key, "res://assets/crow/%s.png" % key, Vector2i(48, 48), a.fps, true)
+	var anims: Dictionary = manifest.animations
+	for key in anims:
+		var a: Dictionary = anims[key]
+		_add(c, key, "res://assets/crow/%s.png" % key, Vector2i(48, 48), a.fps, a.playback == "loop")
+	for key in ["27_picking_up_walnut", "28_idle_with_walnut_in_beak", "29_flying_with_walnut", "34_final_scene_looking_around"]:
+		var a: Dictionary = anims[key]
+		var bare: String = key + "_bare"
+		_add(c, bare, "res://assets/crow/%s__crow_only.png" % key, Vector2i(48, 48), a.fps, a.playback == "loop")
+		var sheet: Image = load("res://assets/crow/%s__walnut_only.png" % key).get_image()
+		var points: Array[Vector2] = []
+		var last := Vector2(42, 28)
+		for i in sheet.get_width() / 48:
+			var used := sheet.get_region(Rect2i(i * 48, 0, 48, 48)).get_used_rect()
+			if used.has_area():
+				last = Vector2(used.get_center())
+			points.append(last)
+		beak_points[bare] = points
+	return c
+
+
+static func _json(path: String) -> Dictionary:
 	return JSON.parse_string(FileAccess.get_file_as_string(path))
 
 
-func _add(frames: SpriteFrames, key: String, path: String, cell: Vector2i, fps: float, loop: bool) -> void:
+static func _add(frames: SpriteFrames, key: String, path: String, cell: Vector2i, fps: float, loop: bool) -> void:
 	var texture: Texture2D = load(path)
 	assert(texture != null, "missing sheet: " + path)
 	frames.add_animation(key)
@@ -198,8 +246,11 @@ func _process(delta: float) -> void:
 
 func _steer(delta: float) -> void:
 	var dir := Vector2(_axis(KEY_A, KEY_D), _axis(KEY_W, KEY_S)).normalized()
+	# the left-facing flight loops are drawn facing left, so they remember the facing instead of flip_h
+	var left := crow.flip_h or String(crow.animation) in FLY_LEFT
 	if dir.x != 0.0:
-		crow.flip_h = dir.x < 0.0
+		left = dir.x < 0.0
+	crow.flip_h = left
 	if not airborne:
 		if dir.y < 0.0 or (perched and dir != Vector2.ZERO):
 			if perched and movement_hint.visible:
@@ -224,12 +275,16 @@ func _steer(delta: float) -> void:
 	if dir.y >= 0.0 and crow.position.y >= lowest:
 		crow.position += PIVOT_STEP
 		airborne = false
+		if String(crow.animation) in FLY_LEFT:
+			crow.flip_h = false  # still showing for this frame
 	elif holding:
 		_pose("29_flying_with_walnut_bare", MID, "carried_by_flying_crow")
-	elif dir.y != 0.0:
-		_pose("15_flying_upward" if dir.y < 0.0 else "16_diving_downward", MID)
 	else:
-		_pose("11_normal_flying" if dir.x != 0.0 else "13_slow_flying", MID)
+		crow.flip_h = false
+		var key: String = "fly_dir_5_left" if left else "fly_dir_1_right"  # hovering
+		if dir != Vector2.ZERO:
+			key = FLY_DIRS[posmod(roundi(dir.angle() / (PI / 4.0)), 8)]
+		_pose(key, MID)
 
 
 func _axis(negative: Key, positive: Key) -> float:
@@ -356,13 +411,13 @@ func _peck_bag() -> void:
 		$CrowShadow.play("fly")
 	perched = false
 	crow.flip_h = false
-	_bird("11_normal_flying", MID)
+	_bird("fly_dir_1_right", MID)
 	await _move(crow, biker.position + BAG + Vector2(-11, 0), 0.35, Tween.TRANS_SINE, Tween.EASE_OUT)
 	_bird("22_pecking_delivery_bag", MID)
 	biker.play("17_braking_suddenly_RAW")
 	_bump(2.0)
 	await crow.animation_finished
-	_bird("13_slow_flying", MID)
+	_bird("fly_dir_1_right", MID)
 	_move(crow, Vector2(crow.position.x - 6, GROUND - PIVOT_STEP.y), 0.3, Tween.TRANS_SINE, Tween.EASE_OUT)
 	riding = false
 	_rider_wonders()
@@ -597,11 +652,11 @@ func _balloon_event() -> void:
 func _tug_balloon() -> void:
 	var cart: Sprite2D = $Props/BalloonCart
 	var balloon: Sprite2D = $Props/Balloon
-	var dog: Sprite2D = $Props/Dog
+	var dog: AnimatedSprite2D = $Props/Dog
 	await _land(walnut.position.x - 10)
 	_bird("24_interacting_with_balloons")
 	await _until_frame(crow, 10)
-	balloon.position = cart.position + Vector2(36, 12)
+	balloon.position = cart.position + Vector2(36, 18)
 	balloon.show()
 	var wobble := create_tween()
 	wobble.tween_property(cart, "rotation", -0.04, 0.08)
@@ -612,23 +667,37 @@ func _tug_balloon() -> void:
 	drift.tween_method(func(t: float): balloon.rotation = sin(t * 5.0) * 0.2, 0.0, 7.0, 7.0)
 	drift.chain().tween_callback(balloon.hide)
 	# the dog looks up at it, hops once and trots after it
-	await _wait(0.6)
+	await _wait(0.3)
+	dog.flip_h = balloon.position.x < dog.position.x
+	dog.play("look")
+	await _wait(0.5)
 	var perk := create_tween()
 	perk.tween_property(dog, "position:y", dog.position.y - 4.0, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	perk.tween_property(dog, "position:y", dog.position.y, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	await perk.finished
-	dog.flip_h = true
 	ring.hud.push_destiny(&"miracle")  # only once the consequence is on screen
-	var run := func():
-		var trot := create_tween().set_loops()
-		trot.tween_property(dog, "offset:y", -2.0, 0.12)
-		trot.tween_property(dog, "offset:y", 0.0, 0.12)
-		await _move(dog, dog.position + Vector2(-420, 0), 5.0)
-		trot.kill()
-		dog.hide()
-	run.call()
+	_chase_balloon(dog, balloon)
 	if crow.is_playing():
 		await crow.animation_finished
+
+
+## The dog stays under the drifting balloon, always facing it, then trots off the way it floated.
+func _chase_balloon(dog: AnimatedSprite2D, balloon: Sprite2D) -> void:
+	var heading := -1.0
+	while balloon.visible:
+		var gap := balloon.position.x - dog.position.x
+		dog.flip_h = gap < 0.0
+		if absf(gap) > 6.0:
+			heading = signf(gap)
+			dog.position.x += heading * minf(absf(gap), DOG_SPEED * get_process_delta_time())
+			dog.play("run")
+		else:
+			dog.play("look")
+		await ticked
+	dog.flip_h = heading < 0.0
+	dog.play("run")
+	await _move(dog, dog.position + Vector2(heading * 200.0, 0), 200.0 / DOG_SPEED)
+	dog.hide()
 
 
 ## Lights one lamp of the corner traffic light, which faces the crow: red while the bus comes.
