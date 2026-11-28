@@ -15,6 +15,8 @@ extends Node2D
 const DETAILS := "res://assets/city/details/"
 const DESTINY := "res://assets/city/destiny/"
 const NPC := "res://assets/city/npc/"
+## The final consequence art from the animation brief: one PNG strip per sheet, cut by sheets.json.
+const ANIM := "res://assets/consequences/"
 const STEPS := 16                 # ring steps for a full destiny ring
 const DO_NOTHING_STEPS := 4       # a timed-out choice: the world just goes on
 const AHEAD := 170.0              # a street consequence starts when the crow is this far from its spot
@@ -207,6 +209,30 @@ func at_ending() -> void:
 
 func _wait(seconds: float) -> void:
 	await get_tree().create_timer(seconds, false).timeout
+
+
+var _sheets: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ANIM + "sheets.json"))
+
+
+## Plays a sheet from assets/consequences on `sprite`. A loop repeats, a "once" sheet holds its last
+## frame; a still or held sheet just shows frame `hold` and returns null.
+func _sheet(sprite: Sprite2D, sheet: String, fps := 10.0, hold := 0) -> Tween:
+	if sprite.has_meta(&"sheet"):
+		(sprite.get_meta(&"sheet") as Tween).kill()
+	var spec: Dictionary = _sheets[sheet]
+	sprite.texture = load(ANIM + sheet + ".png")
+	sprite.hframes = int(spec.frames)
+	sprite.vframes = 1
+	sprite.frame = hold
+	if spec.play in ["still", "held"]:
+		return null
+	var last := sprite.hframes - 1
+	var play := sprite.create_tween()
+	if spec.play == "loop":
+		play.set_loops()
+	play.tween_method(func(f: float): sprite.frame = mini(int(f), last), 0.0, float(sprite.hframes), sprite.hframes / fps)
+	sprite.set_meta(&"sheet", play)
+	return play
 
 
 func _prop(file: String, at: Vector2, size := 0.5, fade := 0.4, parent: Node = null) -> Sprite2D:
@@ -607,33 +633,52 @@ func _c_wake_glow_trail(id: StringName) -> void:
 ## third landing. It falls straight down onto the pavement, a hazard for a low crow.
 func _c_wake_flowerpot(id: StringName) -> void:
 	var cat: Sprite2D = street.cat
+	if street.cat_anim:
+		street.cat_anim.kill()  # the street's own sleep and wake sheets
 	cat.show()
-	cat.modulate = Color(1.3, 0.9, 1.4)  # PLACEHOLDER glowing paws
-	cat.texture = load(DETAILS + "cat_walking.png")
+	cat.modulate = Color.WHITE
+	cat.rotation = 0.0
+	cat.scale = Vector2.ONE * 0.5  # 32 px cells; the position is 8 px above the paws
+	_cat_run(cat)
 	cat.position = Vector2(1090, street.GROUND - 8.0)
 	await _walk(cat, Vector2(ESCAPE_X.x - 2.0, street.GROUND - 8.0), 90.0)
+	_cat_climb(cat)
 	await _leap(cat, Vector2(ESCAPE_X.x, 205.0 - 8.0), 10.0, 0.3)      # onto the stone base
 	await _leap(cat, Vector2(ESCAPE_X.x, LANDINGS[0] - 8.0), 12.0, 0.3)  # up to the first landing
+	_cat_run(cat)
 	for floor_i in 2:  # up two flights of stairs, along each landing
 		await _walk(cat, Vector2(ESCAPE_X.y, LANDINGS[floor_i + 1] - 8.0), 45.0)
 		if floor_i == 0:
 			await _walk(cat, Vector2(ESCAPE_X.x, LANDINGS[1] - 8.0), 60.0)
 	await _wait(0.3)
-	var swat := cat.create_tween()  # a paw at the pot
-	swat.tween_property(cat, "rotation", 0.25, 0.1)
-	swat.tween_property(cat, "rotation", 0.0, 0.15)
-	await swat.finished
+	cat.offset = Vector2.ZERO
+	await _sheet(cat, "cat_knock_pot", 12.0).finished  # a paw at the pot
+	_sheet(_pot, "flowerpot_fall", 12.0)
 	await _drop(_pot, street.GROUND - 5.0, 3.0)
 	Audio.sfx(&"glass_shatter")  # PLACEHOLDER smash
-	street._puff(_pot.position + Vector2(0, 4))
-	_pot.rotation = PI / 2  # lies broken on its side
+	_pot.rotation = 0.0
+	_sheet(_pot, "flowerpot_smash", 12.0)
 	_count(id)
 	if absf(street._crow_centre().x - _pot.position.x) < 14.0 and street._crow_centre().y > street.GROUND - 30.0:
 		street.stun()
+	_cat_run(cat)
 	await _walk(cat, Vector2(ESCAPE_X.x, LANDINGS[3] - 8.0), 45.0)  # on up to the roof
+	_cat_climb(cat)
 	await _leap(cat, Vector2(ESCAPE_X.x + 10.0, 40.0 - 8.0), 16.0, 0.4)
+	_cat_run(cat)
 	await _walk(cat, Vector2(1140, 40.0 - 8.0), 70.0)
 	cat.hide()
+
+
+## The paint-pawed cat's run and climb; cat_bolt's paws sit 5 px above the bottom of its cell.
+func _cat_run(cat: Sprite2D) -> void:
+	cat.offset = Vector2(0, 5)
+	_sheet(cat, "cat_bolt", 12.0)
+
+
+func _cat_climb(cat: Sprite2D) -> void:
+	cat.offset = Vector2.ZERO
+	_sheet(cat, "cat_climb", 12.0)
 
 
 ## The cat's dash past the cart sends the dog to cower behind it.

@@ -26,7 +26,9 @@ const CAT_SPEED := 55.0
 const DOG_SPEED := 80.0
 const PECK_REACH := 16.0             # horizontal distance at which a low crow pecks the dropped walnut on
 const PECK_HOP := 160.0              # how far one peck sends it
-const GINGER := Color(1.7, 1.1, 0.7) # the walking sprite is grey, the sleeping cat is ginger
+const ANIMALS := "res://assets/city/animals/"
+const CAT_SCALE := 0.4               # the cat sheets are 64 px cells
+const CAT_FEET := 27.0               # paws, in sheet pixels below the cell centre
 const CENTRE := Vector2(-12, -12)    # walnut cell offsets for centre and ground pivots
 const BASE := Vector2(-12, -21)
 const CART_STOP := 1664.0            # the walnut rolls up against the balloon cart's front wheel
@@ -122,6 +124,7 @@ var jolt: Tween         # the rider's speed burst after a peck
 var at_light := false   # the rider is stopped at the red light, out of the bus's way
 var light_started := false
 var tugging := false    # the balloon choice or tug is playing out
+var cat_anim: Tween         # steps the cat sprite through its sheet
 
 
 func _ready() -> void:
@@ -131,6 +134,7 @@ func _ready() -> void:
 	add_child(dominoes)
 	dominoes.setup(self, owner.get_node("CharacterFrameHUD"))  # ring.hud is not ready yet
 	follow = walnut
+	_cat_play("cat_sleep", 6.0, true)
 	cat.show()
 	_make_arrow()
 	_make_pigeon()
@@ -190,9 +194,9 @@ func _load_sprites() -> void:
 
 	var dog := SpriteFrames.new()
 	dog.remove_animation("default")
-	_add(dog, "sit", "res://assets/city/details/dog_sit.png", Vector2i(40, 32), 3, true)
-	_add(dog, "look", "res://assets/city/details/dog_look.png", Vector2i(40, 32), 6, true)
-	_add(dog, "run", "res://assets/city/details/dog_run.png", Vector2i(40, 32), 12, true)
+	_add(dog, "sit", ANIMALS + "dog/dog_idle.png", Vector2i(64, 64), 6, true)
+	_add(dog, "look", ANIMALS + "dog/dog_notice.png", Vector2i(64, 64), 6, true, 11)  # head up, tail wagging
+	_add(dog, "run", ANIMALS + "dog/dog_walk.png", Vector2i(64, 64), 16, true)
 	$Props/Dog.sprite_frames = dog
 	$Props/Dog.play("sit")
 
@@ -238,13 +242,13 @@ static func _json(path: String) -> Dictionary:
 	return JSON.parse_string(FileAccess.get_file_as_string(path))
 
 
-static func _add(frames: SpriteFrames, key: String, path: String, cell: Vector2i, fps: float, loop: bool) -> void:
+static func _add(frames: SpriteFrames, key: String, path: String, cell: Vector2i, fps: float, loop: bool, first := 0) -> void:
 	var texture: Texture2D = load(path)
 	assert(texture != null, "missing sheet: " + path)
 	frames.add_animation(key)
 	frames.set_animation_speed(key, fps)
 	frames.set_animation_loop(key, loop)
-	for i in texture.get_width() / cell.x:
+	for i in range(first, texture.get_width() / cell.x):
 		var atlas := AtlasTexture.new()
 		atlas.atlas = texture
 		atlas.region = Rect2(i * cell.x, 0, cell.x, cell.y)
@@ -641,8 +645,8 @@ func _cat_arrives(push: bool) -> void:
 			await ticked
 		# wakes: a quick breath while curled, then stands and stretches, facing where it lands
 		await _cat_pose(Vector2(1.08, 0.88), 0.2).finished
-		cat.texture = load("res://assets/city/details/cat_walking.png")
-		cat.modulate = GINGER
+		await _cat_pose(Vector2.ONE, 0.1).finished
+		await _cat_play("cat_lie_down", 12.0, false, true).finished  # gets up
 		await _cat_pose(Vector2(1.15, 0.85), 0.2).finished
 		await _cat_pose(Vector2.ONE, 0.15).finished
 		while walnut.animation != "gradually_stopping":  # it has landed and bounced
@@ -679,20 +683,37 @@ func _cat_arrives(push: bool) -> void:
 		for i in 2:
 			cat.flip_h = not cat.flip_h
 			await _wait(0.15)
-		await _cat_pose(Vector2(1.1, 0.75), 0.2).finished
-		cat.texture = load("res://assets/city/details/cat_sleeping.png")
-		cat.modulate = Color.WHITE
-		await _cat_pose(Vector2.ONE, 0.2).finished
+		await _cat_play("cat_lie_down", 12.0).finished
+		_cat_play("cat_sleep", 6.0, true)
 	_cat_event()
+
+
+## Steps the cat through one of its sheets (a row of 64 px cells). A looping sheet never finishes;
+## otherwise she holds the last frame, or the first when played backwards.
+func _cat_play(sheet: String, fps: float, loop := false, backwards := false) -> Tween:
+	if cat_anim:
+		cat_anim.kill()
+	cat.texture = load(ANIMALS + "cat/" + sheet + ".png")
+	cat.hframes = cat.texture.get_width() / 64
+	var last := cat.hframes - 1
+	cat.frame = last if backwards else 0
+	cat_anim = create_tween()
+	if loop:
+		cat_anim.set_loops()
+	cat_anim.tween_method(func(f: float):
+		var i := mini(int(f), last)
+		cat.frame = last - i if backwards else i,
+		0.0, float(cat.hframes), cat.hframes / fps)
+	return cat_anim
 
 
 ## Squashes or stretches the cat by `k` with her paws kept on the pavement.
 func _cat_pose(k: Vector2, seconds: float) -> Tween:
 	var tween := create_tween()
 	tween.tween_method(func(v: Vector2):
-		cat.scale = 0.5 * v
-		cat.position.y = GROUND - 8.0 * v.y,  # half of the 32 px sprite at half scale
-		cat.scale / 0.5, k, seconds).set_trans(Tween.TRANS_SINE)
+		cat.scale = CAT_SCALE * v
+		cat.position.y = GROUND - CAT_FEET * CAT_SCALE * v.y,
+		cat.scale / CAT_SCALE, k, seconds).set_trans(Tween.TRANS_SINE)
 	return tween
 
 
@@ -1061,11 +1082,15 @@ func _crash() -> void:
 
 ## Optional interaction: wake the sleeping cat, or leave it.
 func _cat_event() -> void:
+	var stirred := false
 	while true:
 		var distance := absf(crow.position.x - cat.position.x)
 		var outlined := distance < CAT_REACH
 		if _interact_pressed(outlined):
 			break
+		if outlined and not stirred:  # she half wakes as the crow comes near, then dozes off again
+			stirred = true
+			_cat_play("cat_wake", 16.0).finished.connect(_cat_play.bind("cat_sleep", 6.0, true))
 		cat.material.set_shader_parameter("active", outlined)
 		await ticked
 	if await _offer(cat, "Wake") == 1:
@@ -1084,9 +1109,7 @@ func _disturb_cat() -> void:
 	_bird("23_disturbing_cat")
 	await crow.animation_finished
 	Audio.sfx(&"cat_meow")
-	cat.texture = load("res://assets/city/details/cat_walking.png")
-	cat.modulate = GINGER
-	cat.position.y -= 0.5
+	await _cat_play("cat_lie_down", 16.0, false, true).finished  # jumps up
 	await _move(cat, Vector2($PaintCans.position.x, cat.position.y), 0.7)
 	$PaintCans.rotation = PI / 2
 	$PaintCans.position.y += 2

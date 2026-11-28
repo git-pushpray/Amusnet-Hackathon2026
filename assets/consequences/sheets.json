@@ -1,0 +1,416 @@
+{
+	"grandma_hang_laundry": {
+		"w": 48,
+		"h": 64,
+		"frames": 8,
+		"play": "loop"
+	},
+	"grandma_shocked": {
+		"w": 48,
+		"h": 64,
+		"frames": 6,
+		"play": "once"
+	},
+	"grandma_reach": {
+		"w": 48,
+		"h": 64,
+		"frames": 6,
+		"play": "loop"
+	},
+	"grandma_give_up": {
+		"w": 48,
+		"h": 64,
+		"frames": 4,
+		"play": "once"
+	},
+	"rider_ring_bell": {
+		"w": 96,
+		"h": 80,
+		"frames": 6,
+		"play": "once"
+	},
+	"rider_pizza_box_falls": {
+		"w": 96,
+		"h": 80,
+		"frames": 8,
+		"play": "once"
+	},
+	"rider_pedal_hard": {
+		"w": 96,
+		"h": 80,
+		"frames": 6,
+		"play": "loop"
+	},
+	"rider_buy_balloon": {
+		"w": 96,
+		"h": 80,
+		"frames": 8,
+		"play": "once"
+	},
+	"rider_cycling_with_balloon": {
+		"w": 96,
+		"h": 80,
+		"frames": 8,
+		"play": "loop"
+	},
+	"family_window_wave": {
+		"w": 32,
+		"h": 32,
+		"frames": 4,
+		"play": "loop"
+	},
+	"villager_glow_walk": {
+		"w": 48,
+		"h": 64,
+		"frames": 8,
+		"play": "loop"
+	},
+	"villager_slip": {
+		"w": 48,
+		"h": 64,
+		"frames": 8,
+		"play": "once"
+	},
+	"passerby_pet_cat": {
+		"w": 48,
+		"h": 64,
+		"frames": 6,
+		"play": "once"
+	},
+	"artist_walk": {
+		"w": 48,
+		"h": 64,
+		"frames": 8,
+		"play": "loop"
+	},
+	"artist_paint_wall": {
+		"w": 48,
+		"h": 64,
+		"frames": 8,
+		"play": "loop"
+	},
+	"seller_idle_with_bunch": {
+		"w": 48,
+		"h": 64,
+		"frames": 4,
+		"play": "loop"
+	},
+	"seller_run_after_dog": {
+		"w": 48,
+		"h": 64,
+		"frames": 8,
+		"play": "loop"
+	},
+	"seller_walk_with_bunch": {
+		"w": 48,
+		"h": 64,
+		"frames": 8,
+		"play": "loop"
+	},
+	"seller_offer_balloon": {
+		"w": 48,
+		"h": 64,
+		"frames": 6,
+		"play": "once"
+	},
+	"kid_jump_grab_balloon": {
+		"w": 32,
+		"h": 48,
+		"frames": 6,
+		"play": "once"
+	},
+	"kid_walk_with_balloon": {
+		"w": 32,
+		"h": 48,
+		"frames": 8,
+		"play": "loop"
+	},
+	"kid_cheer": {
+		"w": 32,
+		"h": 48,
+		"frames": 4,
+		"play": "loop"
+	},
+	"busker_play_guitar": {
+		"w": 48,
+		"h": 64,
+		"frames": 6,
+		"play": "loop"
+	},
+	"watcher_clap": {
+		"w": 48,
+		"h": 64,
+		"frames": 4,
+		"play": "loop"
+	},
+	"watcher_cheer": {
+		"w": 48,
+		"h": 64,
+		"frames": 4,
+		"play": "loop"
+	},
+	"pigeon_fly": {
+		"w": 32,
+		"h": 32,
+		"frames": 6,
+		"play": "loop"
+	},
+	"pigeon_carry_walnut": {
+		"w": 32,
+		"h": 32,
+		"frames": 6,
+		"play": "loop"
+	},
+	"pigeon_grab_walnut": {
+		"w": 32,
+		"h": 32,
+		"frames": 6,
+		"play": "once"
+	},
+	"pigeon_perched_idle": {
+		"w": 32,
+		"h": 32,
+		"frames": 4,
+		"play": "loop"
+	},
+	"pigeon_land": {
+		"w": 32,
+		"h": 32,
+		"frames": 6,
+		"play": "once"
+	},
+	"pigeon_peck_ground": {
+		"w": 32,
+		"h": 32,
+		"frames": 4,
+		"play": "loop"
+	},
+	"pigeon_takeoff": {
+		"w": 32,
+		"h": 32,
+		"frames": 6,
+		"play": "once"
+	},
+	"cat_ears_twitch": {
+		"w": 32,
+		"h": 32,
+		"frames": 4,
+		"play": "once"
+	},
+	"cat_bolt": {
+		"w": 32,
+		"h": 32,
+		"frames": 6,
+		"play": "loop"
+	},
+	"cat_climb": {
+		"w": 32,
+		"h": 32,
+		"frames": 8,
+		"play": "loop"
+	},
+	"cat_knock_pot": {
+		"w": 32,
+		"h": 32,
+		"frames": 6,
+		"play": "once"
+	},
+	"cat_glow_sit": {
+		"w": 32,
+		"h": 32,
+		"frames": 4,
+		"play": "loop"
+	},
+	"cat_sleep_chimney": {
+		"w": 32,
+		"h": 32,
+		"frames": 4,
+		"play": "loop"
+	},
+	"dog_hide": {
+		"w": 40,
+		"h": 32,
+		"frames": 4,
+		"play": "loop"
+	},
+	"dog_jump_at_balloon": {
+		"w": 40,
+		"h": 32,
+		"frames": 6,
+		"play": "loop"
+	},
+	"dog_swipe_walnut": {
+		"w": 40,
+		"h": 32,
+		"frames": 4,
+		"play": "once"
+	},
+	"dog_run_front": {
+		"w": 40,
+		"h": 32,
+		"frames": 6,
+		"play": "loop"
+	},
+	"laundry_line": {
+		"w": 48,
+		"h": 16,
+		"frames": 1,
+		"play": "still"
+	},
+	"laundry_basket": {
+		"w": 16,
+		"h": 16,
+		"frames": 1,
+		"play": "still"
+	},
+	"shirt_flutter": {
+		"w": 16,
+		"h": 16,
+		"frames": 4,
+		"play": "loop"
+	},
+	"shirt_carried": {
+		"w": 16,
+		"h": 24,
+		"frames": 4,
+		"play": "loop"
+	},
+	"pizza_box_open": {
+		"w": 32,
+		"h": 32,
+		"frames": 1,
+		"play": "still"
+	},
+	"crumbs": {
+		"w": 16,
+		"h": 8,
+		"frames": 1,
+		"play": "still"
+	},
+	"flowerpot_fall": {
+		"w": 32,
+		"h": 32,
+		"frames": 4,
+		"play": "loop"
+	},
+	"flowerpot_smash": {
+		"w": 32,
+		"h": 32,
+		"frames": 6,
+		"play": "once"
+	},
+	"glow_footprint": {
+		"w": 12,
+		"h": 6,
+		"frames": 1,
+		"play": "still"
+	},
+	"glow_pawprints": {
+		"w": 16,
+		"h": 8,
+		"frames": 1,
+		"play": "still"
+	},
+	"glow_skid_marks": {
+		"w": 64,
+		"h": 16,
+		"frames": 1,
+		"play": "still"
+	},
+	"mural_stages": {
+		"w": 96,
+		"h": 64,
+		"frames": 4,
+		"play": "held"
+	},
+	"glow_art_splats": {
+		"w": 32,
+		"h": 32,
+		"frames": 4,
+		"play": "held"
+	},
+	"scarf_blow": {
+		"w": 32,
+		"h": 16,
+		"frames": 4,
+		"play": "loop"
+	},
+	"balloon_pop": {
+		"w": 16,
+		"h": 40,
+		"frames": 5,
+		"play": "once"
+	},
+	"balloon_pair": {
+		"w": 24,
+		"h": 40,
+		"frames": 1,
+		"play": "still"
+	},
+	"balloon_on_cable": {
+		"w": 16,
+		"h": 40,
+		"frames": 4,
+		"play": "loop"
+	},
+	"power_cable": {
+		"w": 128,
+		"h": 16,
+		"frames": 1,
+		"play": "still"
+	},
+	"cable_snap": {
+		"w": 128,
+		"h": 64,
+		"frames": 6,
+		"play": "once"
+	},
+	"cable_spark_end": {
+		"w": 16,
+		"h": 16,
+		"frames": 6,
+		"play": "loop"
+	},
+	"spark_burst": {
+		"w": 32,
+		"h": 32,
+		"frames": 8,
+		"play": "once"
+	},
+	"bus_skid": {
+		"w": 64,
+		"h": 72,
+		"frames": 2,
+		"play": "held"
+	},
+	"bus_brake": {
+		"w": 64,
+		"h": 72,
+		"frames": 3,
+		"play": "once"
+	},
+	"lamp_flicker": {
+		"w": 64,
+		"h": 64,
+		"frames": 4,
+		"play": "loop"
+	},
+	"fairy_lights_blink": {
+		"w": 64,
+		"h": 64,
+		"frames": 4,
+		"play": "loop"
+	},
+	"cart_roll": {
+		"w": 64,
+		"h": 64,
+		"frames": 4,
+		"play": "loop"
+	},
+	"smoke_dark": {
+		"w": 40,
+		"h": 80,
+		"frames": 32,
+		"play": "loop"
+	}
+}

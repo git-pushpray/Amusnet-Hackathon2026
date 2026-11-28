@@ -1,0 +1,24 @@
+The Butterfly Effect - winter city map (no walnut tree, crow or walnut)
+
+One folder per destiny: ordinary, apocalypse, miracle.
+
+map_full.png    3600 x 432. The whole map flattened over the sky and backdrop.
+map_street.png  3600 x 432. The street only, with a transparent sky.
+layers/         The map as separate transparent PNGs. Stack them in this order:
+  01_sky                 480 px wide, tile it horizontally (fixed)
+  02_sun                 low sun (ordinary and apocalypse only), place it around x 2120, y 250
+  03_clouds              tile horizontally, bottom edge at y 120, scroll 0.05
+  04_hills               tile horizontally, bottom edge at y 304, scroll 0.15
+  05_far_towers          tile horizontally, bottom edge at y 312, scroll 0.25
+  06_distant_town        tile horizontally, bottom edge at y 326, scroll 0.35
+  07_midground           tile horizontally, bottom edge at y 352, scroll 0.55
+  09_ground              3600 x 432, scroll 1. Sidewalk, road, back street, snowy knoll, decals and light pools
+  08_back_row            3600 x 432, scroll 1. Hazed buildings one street behind
+  10_buildings           3600 x 432, scroll 1. Street buildings with lit windows
+  11_props               3600 x 432, scroll 1. Facade and mid-pavement props (Miracle: bunting and lanterns too)
+  12_curb_props          3600 x 432, scroll 1. Lamps, poles, hydrant, traffic lights, bus shelter
+  13_foreground_silhouettes  3600 x 432, scroll 1.25, drawn last over everything
+
+Draw 09_ground before 08_back_row: the back row stands on the back street that is part of the ground.
+Base resolution is 480 x 270; buildings stand on y 350, the sidewalk is y 348-380 and the road y 384-432.
+Animated props (firs, balloons, bus shelter, traffic lights) are in their first frame.
