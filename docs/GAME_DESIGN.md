@@ -1,0 +1,318 @@
+# Game Concept — The Butterfly Effect
+
+## General Idea
+
+A 2D choice-driven adventure game that explores the butterfly effect through purely visual storytelling. The game follows the journey of a walnut through a city, with the player controlling different animals that attempt to retrieve it.
+
+The walnut is the protagonist of the story, while the animals are the protagonists of the gameplay. The player acts as an indirect participant and third-party observer, witnessing how seemingly insignificant interactions gradually alter the destiny of the city and its inhabitants.
+
+There is no dialogue, narration or explanatory text throughout the gameplay. Everything is communicated through animations, environmental changes, character behaviour, visual effects, music and sound design.
+
+The game features three main destinies:
+
+- **Apocalypse:** A series of unfortunate consequences leads to the destruction or chaotic transformation of the city.
+- **Ordinary:** Life continues normally, without any extraordinary events.
+- **Miracle:** A series of fortunate coincidences leads to an extraordinary citywide celebration.
+
+Throughout each playthrough, the player encounters optional interactions indicated by a flashing white outline. These interactions influence subsequent events and potentially alter the destiny of the city. The player is not informed whether an interaction will have positive or negative consequences.
+
+Additionally, not every playthrough reaches one of the three main destinies. Certain decisions, environmental hazards and careless movements may prematurely end the run.
+
+## Initial Game Flow
+
+### Main Menu
+
+- Play button.
+- Music volume slider.
+- Sound effects volume slider.
+
+### Opening Cinematic
+
+Upon pressing Play, the camera begins extremely zoomed in on a crow. It gradually zooms out, revealing the crow sitting on a walnut tree overlooking a peaceful, populated city.
+
+After a few seconds, the crow begins pecking at a walnut, eventually causing it to fall.
+
+The walnut lands on the head of a passing pizza delivery man riding a bicycle before bouncing onto his delivery bag.
+
+The walnut receives a flashing white outline, indicating that the player should follow it.
+
+The player gains control of the crow using WASD and begins chasing the delivery man through the city.
+
+## Initial Interaction — The Delivery Bag
+
+While following the delivery man, his delivery bag receives a white outline, indicating a possible interaction.
+
+### Option A — Interact with the delivery bag
+
+The crow pecks the bag, causing the delivery man to briefly stop. The walnut becomes dislodged and rolls away.
+
+This alters the timing of the delivery man's journey and introduces additional environmental interactions.
+
+### Option B — Ignore the delivery bag
+
+The delivery man continues riding normally, carrying the walnut further into the city.
+
+### Option C — Careless movement
+
+The player collides with an environmental obstacle, prematurely ending the run.
+
+## The Intersection
+
+Eventually, the delivery man approaches an intersection. The walnut becomes dislodged and rolls towards the road.
+
+The player must observe the environment and decide how to continue.
+
+- If the player immediately rushes towards the walnut, they risk being hit by a passing bus. The crow is briefly knocked towards the camera in a stylized cartoon animation, causing the screen to shatter and the game to reset.
+- If the player waits for the bus to pass or navigates around it, they can continue the pursuit.
+- If the walnut falls into the sewer, the game transitions to another playable animal.
+
+## Animal Transition — Crow to Mouse
+
+The walnut falls through a sewer grate.
+
+The crow lands on top of the grate and looks down. Initially, the sewer appears completely dark.
+
+The camera gradually moves downwards. A small beam of light reveals the walnut lying underground.
+
+Shortly afterwards, a mouse emerges and catches the walnut.
+
+The camera shifts towards the mouse, seamlessly transferring control from the crow to the mouse.
+
+The gameplay changes from aerial movement to ground-based platforming.
+
+The mouse subsequently loses the walnut while navigating the sewer, continuing the pursuit through underground tunnels, pipes and environmental obstacles.
+
+The mouse may interact with certain objects underground, potentially influencing events above ground.
+
+Eventually, the walnut returns to street level, where the original crow spots it again. The camera moves upwards, transferring control back to the crow.
+
+Animal transitions are independent of the three main destinies. Controlling the mouse does not automatically determine which ending the player receives.
+
+## Destiny I — Apocalypse
+
+### Visual Progression
+
+Peaceful → Strange → Chaotic → Apocalyptic
+
+The city initially appears completely normal. However, a series of insignificant interactions gradually develops into an increasingly absurd and catastrophic chain of consequences.
+
+### Example Roadmap
+
+1. The crow pecks the delivery bag, causing the cyclist to stop and the walnut to roll away.
+2. The walnut rolls past a sleeping cat.
+3. The player is presented with the option to disturb the cat.
+4. The startled cat runs away and knocks over a street artist's unusual glowing paint.
+5. Pedestrians unknowingly spread the mysterious colour throughout the city.
+6. The fictional substance begins behaving strangely, causing surreal environmental transformations.
+7. The city gradually descends into chaos. People scatter, buildings distort, the sky turns red and the atmosphere becomes increasingly apocalyptic.
+8. The crow continues chasing the walnut, completely indifferent to the surrounding catastrophe.
+9. The crow eventually retrieves the walnut on a rooftop overlooking the devastated city.
+
+The glowing paint and surreal transformation are exaggerated fictional elements intended to create a visually memorable catastrophe without requiring a realistic destruction simulation.
+
+### Possible Decisions
+
+- Disturb the cat, initiating the chain of consequences.
+- Ignore the cat, preventing this particular chain from occurring.
+- Follow the walnut immediately across the intersection, risking a premature ending.
+- Wait for passing traffic before continuing.
+- Follow the walnut underground, potentially introducing alternative consequences.
+- Approach a surreal environmental anomaly, risking a premature ending.
+
+### Final Scene
+
+The crow lands on a rooftop overlooking the apocalyptic city.
+
+The background features a red sky, distorted buildings, smoke-like visual effects and distant emergency sounds.
+
+Despite everything that has happened, the crow peacefully retrieves the walnut.
+
+The game ends and returns to the beginning.
+
+## Destiny II — Ordinary
+
+### Visual Progression
+
+Morning → Afternoon → Evening
+
+The city continues functioning normally. Minor disturbances may occur, but they do not develop into extraordinary consequences.
+
+This destiny serves as the baseline against which the Apocalypse and Miracle destinies can be compared.
+
+### Example Roadmap
+
+1. The delivery man continues his journey normally.
+2. The crow follows the walnut through the city.
+3. The delivery man completes his pizza delivery.
+4. The walnut falls from the delivery bag and rolls into the sewer.
+5. The camera transitions from the crow to the mouse.
+6. The mouse chases the walnut through underground obstacles.
+7. The walnut eventually returns to street level.
+8. The original crow spots the walnut and resumes the pursuit.
+9. The crow eventually retrieves the walnut on a rooftop.
+10. The city continues its ordinary routines as the sun sets.
+
+### Possible Decisions
+
+- Leave the sleeping cat undisturbed.
+- Interact with minor environmental objects without initiating a major chain reaction.
+- Navigate around underground obstacles.
+- Wait for moving obstacles to pass.
+- Interact with small objects underground, potentially changing the destiny.
+- Approach a cat while controlling the mouse, causing it to retreat and ending the run.
+- Follow the walnut through a closing opening, risking becoming trapped and losing it.
+
+### Final Scene
+
+The crow lands on the same rooftop used in the other destinies.
+
+The city is peaceful. People continue walking, vehicles pass through the streets, shops close and the sun gradually sets.
+
+The crow retrieves the walnut.
+
+Nothing extraordinary has happened.
+
+The game ends and returns to the beginning.
+
+## Destiny III — Miracle
+
+### Visual Progression
+
+Peaceful → Colourful → Extraordinary
+
+A series of seemingly insignificant interactions creates an increasingly positive and absurd chain of consequences, eventually resulting in a spontaneous citywide celebration.
+
+### Example Roadmap
+
+1. The walnut falls from the delivery man's bicycle and rolls towards a street vendor.
+2. The crow approaches a bunch of balloons.
+3. The player is presented with the option to interact with the balloons.
+4. One balloon escapes and floats through the street.
+5. A curious dog begins following the balloon.
+6. Pedestrians notice the dog and gather around a nearby street performer.
+7. The gathering attracts increasingly more people.
+8. Additional performers appear, people begin dancing and decorations gradually fill the streets.
+9. The spontaneous celebration spreads throughout the city.
+10. The crow continues pursuing the walnut through the increasingly colourful environment.
+11. The crow eventually retrieves the walnut on a rooftop overlooking the illuminated city.
+
+### Possible Decisions
+
+- Interact with the balloons, initiating the chain of consequences.
+- Ignore the balloons, preventing this particular celebration from occurring.
+- Distract the dog, changing where the crowd gathers.
+- Interact with decorations, potentially influencing later events.
+- Fly through hanging decorations, risking becoming tangled and losing the walnut.
+- Allow a squirrel to intercept the walnut, potentially introducing another animal transition or premature ending.
+- Navigate around the gathered crowds and continue safely.
+
+### Final Scene
+
+The crow lands on the same rooftop overlooking the city.
+
+The city is illuminated with colourful lights, decorations and celebrations. People dance, music plays and colourful visual effects fill the skyline.
+
+The crow peacefully retrieves the walnut, completely unaware of its contribution to the celebration.
+
+The game ends and returns to the beginning.
+
+## Premature Endings
+
+Not every playthrough should allow the player to witness the final destiny of the city.
+
+The player must pay attention to their surroundings rather than blindly chase the walnut or interact with every highlighted object.
+
+Possible premature endings include:
+
+- **Bus collision:** The crow carelessly flies into the path of a passing bus.
+- **Environmental collision:** The crow collides with a building, sign or other obstacle.
+- **Cat encounter:** The mouse encounters a cat and retreats, leaving the walnut behind.
+- **Closing passage:** The mouse becomes trapped behind a closing opening.
+- **Lost walnut:** The player fails to keep up with the walnut and loses sight of it.
+- **Stolen walnut:** Another animal retrieves the walnut before the player reaches it.
+- **Festival decorations:** The crow becomes tangled in decorations and cannot continue.
+- **Surreal anomaly:** The animal encounters a strange environmental disturbance during the Apocalypse destiny.
+
+Premature endings are communicated through short, stylized animations, followed by the camera-shattering effect and a reset.
+
+There is no need for explanatory text or realistic depictions of injury.
+
+## Interaction System
+
+Interactable objects are indicated by a flashing white outline when the player approaches them.
+
+Interactions are optional and should appear insignificant at the moment they occur.
+
+The player is never explicitly informed whether an action will produce a positive, negative or neutral consequence.
+
+There should be no morality system or visible destiny meter. Instead, interactions alter the state of the environment and influence subsequent events.
+
+Certain interactions may produce different consequences depending on previous decisions.
+
+The three destinies should emerge from interconnected events rather than simply being selected through a single obvious decision.
+
+## Visual Storytelling
+
+All narrative information should be communicated through graphics, animations and audio.
+
+- **Current objective:** Flashing white outline around the walnut.
+- **Available interaction:** White outline around an environmental object.
+- **Upcoming danger:** Visible obstacles, movement, shadows and sound cues.
+- **Immediate consequences:** Character reactions and brief camera movements.
+- **Long-term consequences:** Environmental transformations, changes in NPC behaviour and atmosphere.
+- **Destiny progression:** Gradual changes in lighting, colour grading, music and sound effects.
+- **Animal transitions:** Continuous cinematic camera movements.
+- **Premature endings:** Camera-shattering effect and reset.
+- **Successful endings:** Walnut retrieval and panoramic reveal of the city.
+
+The player should be able to understand the general chain of consequences through observation alone.
+
+## Final Ending Composition
+
+All three main destinies should end using the same camera composition, rooftop location and crow animation.
+
+The only major difference is the city in the background.
+
+- **Apocalypse:** A devastated city beneath an ominous red sky.
+- **Ordinary:** A peaceful city during sunset.
+- **Miracle:** A colourful, illuminated city celebrating.
+
+In every ending, the crow performs the same action: it retrieves the walnut, briefly looks around and flies away.
+
+Regardless of the destiny of the city, the animal has achieved exactly the same objective.
+
+This contrast represents the central message of the game.
+
+## Development Scope
+
+To ensure the game remains achievable within the 36-hour hackathon:
+
+- **Two playable animals:** crow and mouse.
+- Three main destinies.
+- **Three primary environments:** city streets, sewers and rooftops.
+- Approximately five or six meaningful environmental interactions.
+- Two or three polished premature endings, with additional ones if time permits.
+- Two cinematic animal transitions.
+- One reusable camera-shattering reset animation.
+- Three variations of the same final city panorama.
+- No dialogue system.
+- No NPC backstories.
+- No complex city simulation.
+- No visible morality system.
+- No narration.
+
+Reuse environmental assets, NPC animations and locations across the different destinies wherever possible.
+
+Prioritize visually understandable chains of consequences rather than the number of available choices.
+
+## Core Message
+
+The game demonstrates how seemingly insignificant actions can produce enormous and unpredictable consequences.
+
+The animals do not understand the significance of their actions. They are simply pursuing a walnut.
+
+The player, however, witnesses how their interactions gradually reshape the world around them.
+
+One walnut. Two animals. Three destinies. Countless unintended consequences.
+
+For the crow, it was just a walnut. For everyone else, it was the day that changed everything.
