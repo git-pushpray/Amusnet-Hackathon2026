@@ -42,15 +42,17 @@ Once the walnut settles on the bag, the camera follows the rider for 2.5 seconds
 
 While following the delivery man, his delivery bag receives a white outline, indicating a possible interaction.
 
+While the walnut is on the bag, the delivery man cycles slowly so the crow can catch up.
+
 ### Option A — Interact with the delivery bag
 
-The crow pecks the bag, causing the delivery man to briefly stop. The walnut becomes dislodged and rolls away.
+The crow pecks the bag. Each peck makes the startled delivery man lurch forward with the walnut still on the bag. On the third peck, or when he reaches the sleeping cat after any peck, he brakes and the walnut drops off and rolls away.
 
 This alters the timing of the delivery man's journey and introduces additional environmental interactions.
 
 ### Option B — Ignore the delivery bag
 
-The delivery man continues riding normally, carrying the walnut further into the city.
+The delivery man continues riding normally, carrying the walnut to the intersection. On the way the crow can still tug a balloon from the cart. At the intersection the light turns red, he stops so hard that his back wheel lifts, and the walnut flies off the bag into the road, straight into the bus sequence.
 
 ### Option C — Careless movement
 

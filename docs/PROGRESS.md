@@ -17,14 +17,14 @@ What is in the game as of 2026-11-28 (commit `f55b7ea` on `main`), and what the 
 ## What plays now
 
 1. The crow sits on the walnut tree in the snowy park, looks down and pecks the walnut loose.
-2. A delivery rider cycles in on the pavement. The walnut hits his helmet, spins in an arc onto his delivery bag and rides along. The player gets control of the crow.
+2. A delivery rider cycles in on the pavement. The walnut hits his helmet, spins in an arc onto his delivery bag and rides along. He then cycles slowly (30 px/s against the crow's 90) so the crow can catch him. The player gets control of the crow.
 3. While the rider is before x 740, flying close to the bag opens the **Peck / Leave** choice.
-   - **Peck:** the rider brakes and the walnut lands in the gutter, rolls and stops.
-   - **Leave**, timeout, or no choice made: the rider stops at the intersection and the walnut flies off the bag onto the road.
-4. On both paths the rider gets off, looks around confused twice, gets back on and rides away.
+   - **Peck:** each peck (flying close again, or E) makes him lurch forward, the walnut hopping on the bag. On the third peck, or when he reaches x 720 after any peck, he brakes and the walnut drops in the gutter, always before the cat. He gets off, looks around confused twice, gets back on and rides away. Steps 5 to 8 follow.
+   - **Leave**, timeout, or never going near the bag: he speeds up and carries the walnut to the crossroad, passing the balloon cart (the **Leave / Tug** choice opens if the crow flies to it). He waits at x 1700 until the crow is within 160 px, the corner light turns amber, he hurries, it turns red and he stops so hard the back wheel lifts (a stoppie). The walnut flies off the bag into the bus lane and the bus sequence (step 8) plays. When the light is green again he gets off, looks around and rides away.
+4. Every route was checked by an automated driver flying the crow at player speed (`never`, `leave`, `timeout`, `peck3`, `peck1`, Leave with tug and cat, Peck with tug and cat, crash at the light); all reach the sewer, and the crash resets.
 5. About 3 s after the bag choice (or after the bag stretch ends), a cat walks in along the gutter. On the peck path it nudges the resting walnut on. It hops onto the curb and falls asleep.
 6. Near the sleeping cat the **Leave / Disturb** choice opens. Disturb makes the cat knock over the glowing paint and pushes destiny one step toward Apocalypse.
-7. The walnut rolls on down the street and stops against a balloon cart's wheel. When the crow comes down to it the **Leave / Tug** choice opens. Tug pulls one balloon free; it drifts back up the street, a dog trots after it, and destiny moves one step toward Miracle. Either way the crow then pecks the walnut on to the end of the pavement.
+7. (Peck path) The walnut rolls on down the street and stops against a balloon cart's wheel. When the crow comes down to it the **Leave / Tug** choice opens. Tug pulls one balloon free; it drifts back up the street, a dog trots after it, and destiny moves one step toward Miracle. Either way the crow then pecks the walnut on to the end of the pavement.
 8. **The crossroad** at the end of the street: a cross road runs between the buildings and drops away over a rise, with a zebra crossing and traffic lights. When the crow comes near, the walnut rolls into the bus lane and waits there, flashing. The corner light turns amber, then red, and a bus comes over the rise roof first, then straight at the camera, growing, with its headlights on and the screen shaking.
    - A crow in the bus's path when it reaches the crow's line (on or low over the walnut) is knocked toward the camera, the screen shatters and the run restarts (premature ending).
    - A crow that waits, or flies above or beside the bus, is safe. The bus's draught flicks the walnut to the far curb, where it drops through a sewer grate.
@@ -69,7 +69,8 @@ What is in the game as of 2026-11-28 (commit `f55b7ea` on `main`), and what the 
 
 ## Known limits
 
-- Nobody has played the rider sequence by keyboard yet; it was checked with an automated run of the leave, peck and crash paths.
+- Nobody has played the rider sequence by keyboard yet. The automated driver flies at the crow's real speed, which showed that before the slow bag stretch a player could never reach the bag at all.
+- The stoppie is the braking sheet tipped forward around the front tyre in code, not drawn frames. The lurch after a peck has no sound of its own.
 - The bag can be pecked only before x 740, so the cat always lands next to the paint cans.
 - The walnut's ground shadow shows only on the pavement line, not in the gutter.
 - The balloon cart and crossroad were checked with an automated run (tug and leave, safe and crash), not by keyboard. Only the leave-the-bag path was driven through them.
