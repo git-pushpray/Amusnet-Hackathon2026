@@ -4,8 +4,14 @@ extends Node2D
 const GROUND := 224.0                # sidewalk line
 const RIDE_SPEED := 55.0
 const LEAVE_SPEED := 90.0
-const STOP_X := 1180.0               # where the rider stops at the intersection
-const ROAD := Vector2(1200, GROUND)  # where the walnut ends up at the intersection, on the pavement
+const ROAD := Vector2(1200, GROUND)  # where the cat's push leaves the walnut, on the pavement
+const PECKS_TO_DROP := 3             # the third peck at the bag makes the rider brake and lose the walnut
+const BAG_SPEED := 30.0              # the rider cycles slowly while the walnut is on the bag, so the crow can catch up
+const JOLT_SPEED := 100.0            # the rider's burst of speed each time the bag is pecked
+const APPROACH_X := 1700.0           # left alone, the rider waits here until the crow catches up
+const LIGHT_SIGHT := 160.0           # how near the crow must be before the corner light changes
+const STOPPIE_X := 1896.0            # the rider's hard stop at the red light, short of the bus lane
+const FRONT_WHEEL := Vector2(12, 0) * 1.2  # front tyre's ground point from the rider's wheels' point
 const RIDE_Y := GROUND               # the rider's wheels, on the pavement
 const BIKE := 1.2                    # biker is drawn at 0.6; the anchors below were authored at 0.5
 const HEAD := Vector2(-1, -30) * BIKE       # walnut on the rider's head, from the wheels' ground point
@@ -22,7 +28,6 @@ const PECK_HOP := 160.0              # how far one peck sends it
 const GINGER := Color(1.7, 1.1, 0.7) # the walking sprite is grey, the sleeping cat is ginger
 const CENTRE := Vector2(-12, -12)    # walnut cell offsets for centre and ground pivots
 const BASE := Vector2(-12, -21)
-const SIGHT := 200.0                 # how near the crow must be before the intersection plays out
 const CART_STOP := 1664.0            # the walnut rolls up against the balloon cart's front wheel
 const CART_REACH := 120.0
 const CURB_X := 1928.0               # end of the pavement at the crossroad
@@ -103,6 +108,10 @@ var cat_alert := false  # the last peck has sent the walnut to the cat
 var arrow: Polygon2D    # points at a waiting walnut that is off screen
 var waiting_for_walnut := false
 var sunk := false       # the walnut has dropped through the crossroad grate
+var jolt: Tween         # the rider's speed burst after a peck
+var at_light := false   # the rider is stopped at the red light, out of the bus's way
+var light_started := false
+var tugging := false    # the balloon choice or tug is playing out
 
 
 func _ready() -> void:
@@ -394,27 +403,40 @@ func _offer(target: CanvasItem, label: String) -> int:
 	return pick
 
 
-## Rides to the intersection. True when the crow pecks the bag on the way.
-## The bag can be pecked only before the cat's spot; once it is decided or missed, the cat comes.
+## True when the crow goes for the bag: each peck makes the rider jolt forward, and the third one (or
+## reaching the cat's spot after any peck) makes him brake and drop the walnut before the cat.
+## False when the crow leaves the bag alone or the chance passes; then the cat just sleeps.
 func _bag_event() -> bool:
-	var open := true
-	while biker.position.x < ride_to:
-		if open and biker.position.x > cat_spot.x - 60.0:
-			open = false
+	var cutoff := cat_spot.x - 60.0
+	var pecks := 0
+	while true:
+		var x := biker.position.x
+		if x > cutoff and pecks == 0:
+			break
+		if pecks > 0 and x >= cutoff - 20.0:
 			biker.material.set_shader_parameter("active", false)
-			_cat_arrives(false)
-		elif open:
-			var distance := _crow_centre().distance_to(biker.position + BAG)
-			var outlined := distance < BAG_REACH
-			biker.material.set_shader_parameter("active", outlined)
-			if _interact_pressed(outlined):
-				open = false
-				if await _offer(biker, "Peck") == 1:
-					return true
+			return true
+		var distance := _crow_centre().distance_to(biker.position + BAG)
+		var outlined := distance < BAG_REACH
+		biker.material.set_shader_parameter("active", outlined)
+		if _interact_pressed(outlined):
+			if pecks == 0 and await _offer(biker, "Peck") == 0:
 				control = true
-				_cat_arrives(false)
+				break
+			pecks += 1
+			if pecks >= PECKS_TO_DROP:
+				biker.material.set_shader_parameter("active", false)
+				return true
+			ride_to = minf(ride_to, cutoff)  # he cannot carry it past the cat once the crow has tried
+			await _peck_jolt()
+			continue
 		await ticked
 	biker.material.set_shader_parameter("active", false)
+	if jolt:
+		jolt.kill()
+	ride_speed = RIDE_SPEED  # the chance has passed; he rides on at his usual pace
+	biker.play("13_cycling_normal")
+	_cat_arrives(false)
 	return false
 
 
@@ -422,8 +444,39 @@ func _interact_pressed(in_range: bool) -> bool:
 	return in_range and control and not ring.hud.is_deciding() and Input.is_action_just_pressed(&"interact")
 
 
+## A peck that misses its chance: the rider jolts forward with the walnut still on the bag.
+func _peck_jolt() -> void:
+	control = false
+	if not airborne:
+		crow.position -= PIVOT_STEP
+		airborne = true
+		$CrowShadow.play("fly")
+	perched = false
+	crow.flip_h = false
+	_bird("fly_dir_1_right", MID)
+	await _move(crow, biker.position + BAG + Vector2(-11, 0), 0.2, Tween.TRANS_SINE, Tween.EASE_OUT)
+	_bird("22_pecking_delivery_bag", MID)
+	_bump(2.0)
+	if jolt:
+		jolt.kill()
+	biker.play("14_cycling_quickly")
+	ride_speed = JOLT_SPEED
+	jolt = create_tween()
+	jolt.tween_property(self, "ride_speed", BAG_SPEED, 1.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	jolt.tween_callback(biker.play.bind("15_cycling_slowly"))
+	var hop := create_tween()  # the walnut jumps on the bag
+	hop.tween_property(self, "nut_at", BAG + Vector2(0, -4), 0.1).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	hop.tween_property(self, "nut_at", BAG, 0.15).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	await _until_frame(crow, 10)
+	_bird("fly_dir_1_right", MID)
+	control = true
+
+
 func _peck_bag() -> void:
 	ride_to = biker.position.x
+	if jolt:
+		jolt.kill()  # its last step would put him back to cycling over the brake
+	ride_speed = RIDE_SPEED
 	control = false
 	if not airborne:
 		crow.position -= PIVOT_STEP
@@ -443,6 +496,7 @@ func _peck_bag() -> void:
 	riding = false
 	_rider_wonders()
 	await _hop(Vector2(biker.position.x + 10, GROUND), 6.0, 0.35)  # just drops off the bag
+	assert(walnut.position.x < walnut_rest(), "walnut dropped past the cat; the peck path would stall")
 	control = true
 	_nut("bouncing_on_pavement")
 	_puff(walnut.position)
@@ -674,7 +728,7 @@ func _tug_balloon() -> void:
 	var cart: Sprite2D = $Props/BalloonCart
 	var balloon: Sprite2D = $Props/Balloon
 	var dog: AnimatedSprite2D = $Props/Dog
-	await _land(walnut.position.x - 10)
+	await _land(CART_STOP - 10)  # beside the cart; on the Leave path the walnut is still on the bag
 	_bird("24_interacting_with_balloons")
 	await _until_frame(crow, 10)
 	balloon.position = cart.position + Vector2(36, 18)
@@ -735,20 +789,100 @@ func _to_crossroad() -> void:
 	while absf(crow.position.x - walnut.position.x) > CROSS_SIGHT:
 		await ticked
 	_waiting(false)
-	$Ground/GlowPrints.visible = $PaintSplatter.visible  # the spilled paint has been walked all the way here
 	_nut("rolling_right")
 	await _move(walnut, Vector2(LANE_X, GROUND), (LANE_X - walnut.position.x) / 50.0, Tween.TRANS_SINE, Tween.EASE_OUT)
 	_nut("gradually_stopping")
 
 
+## Left alone, the rider carries the walnut to the crossroad. He waits short of it until the crow is
+## close, the light turns amber, he hurries to make it, the light turns red and he stops so hard the
+## back wheel lifts and the walnut flies off the bag into the bus lane.
+func _run_the_light() -> void:
+	_balloon_pass()
+	var stopped := false
+	while biker.position.x < APPROACH_X - 0.5 or absf(crow.position.x - biker.position.x) > LIGHT_SIGHT or ring.is_open() or tugging:
+		if biker.position.x >= APPROACH_X - 0.5 and not stopped:
+			stopped = true
+			_waiting(true)
+			biker.play("16_stopping_at_intersection")
+		elif stopped and not biker.is_playing():
+			biker.play("27_stationary_on_bicycle")
+		await ticked
+	_waiting(false)
+	light_started = true
+	_lamp(&"Amber")
+	if stopped:
+		biker.play("21_resuming_cycling")
+		await _wait(0.3)
+	biker.play("14_cycling_quickly")
+	ride_speed = 80.0
+	ride_to = STOPPIE_X
+	while biker.position.x < STOPPIE_X - 40.0:
+		await ticked
+	_lamp(&"Red")
+	while biker.position.x < STOPPIE_X - 0.5:
+		await ticked
+	await _stoppie()
+
+
+## The rider brakes so hard the bike tips onto its front wheel; the walnut flies on into the bus lane.
+func _stoppie() -> void:
+	at_light = true
+	ride_speed = 0.0  # holds him while the bike tips around its front tyre
+	riding = false
+	biker.play("17_braking_suddenly_RAW")
+	Audio.sfx(&"bike_brake")
+	var base := biker.position
+	var pivot := base + FRONT_WHEEL
+	var tip := func(angle: float):
+		biker.rotation = angle
+		biker.position = pivot + (base - pivot).rotated(angle)
+	var tilt := create_tween()
+	tilt.tween_method(tip, 0.0, 0.35, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tilt.tween_interval(0.12)
+	tilt.tween_method(tip, 0.35, 0.0, 0.22).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	await _hop(Vector2(LANE_X, GROUND), 30.0, 0.7)
+	_nut("bouncing_on_pavement")
+	_puff(walnut.position)
+	if tilt.is_running():
+		await tilt.finished
+	biker.rotation = 0.0
+	biker.position = base
+	ride_to = base.x
+	ride_speed = RIDE_SPEED
+	biker.play("27_stationary_on_bicycle")
+	await walnut.animation_finished
+	_nut("gradually_stopping")
+
+
+## While the rider carries the walnut past the balloon cart, the crow can still tug a balloon free.
+func _balloon_pass() -> void:
+	var cart: Sprite2D = $Props/BalloonCart
+	while not light_started:
+		var distance := _crow_centre().distance_to(cart.position)
+		var outlined := distance < CART_REACH
+		cart.material.set_shader_parameter("active", outlined)
+		if _interact_pressed(outlined):
+			tugging = true
+			if await _offer(cart, "Tug") == 1:
+				await _tug_balloon()
+			control = true
+			tugging = false
+			break
+		await ticked
+	cart.material.set_shader_parameter("active", false)
+
+
 ## A bus comes down the cross street straight at the camera, over the walnut. False when it hits the crow.
 func _bus_pass() -> bool:
-	while biker.position.x > CURB_X - 400.0 and biker.position.x < SEWER.x + 60.0:  # the rider is clear of the junction
+	# the rider is clear of the junction, or stopped at the red light out of the bus's way
+	while not at_light and biker.position.x > CURB_X - 400.0 and biker.position.x < SEWER.x + 60.0:
 		await ticked
 	_waiting(true)
-	_lamp(&"Amber")
-	await _wait(0.8)
-	_lamp(&"Red")
+	if not at_light:  # stopped at the light, it is red already
+		_lamp(&"Amber")
+		await _wait(0.8)
+		_lamp(&"Red")
 	bus.show()
 	Audio.sfx(&"bus_horn")  # the hazard is heard before it is over the rise
 	Audio.loop(&"bus_engine", true)
@@ -901,7 +1035,7 @@ func _story() -> void:
 	await _move(walnut, Vector2(BRANCH.x, RIDE_Y + HEAD.y), fall, Tween.TRANS_QUAD, Tween.EASE_IN)
 
 	# 3. a knock on the helmet, a spinning hop back onto the bag, and away
-	ride_to = STOP_X
+	ride_to = APPROACH_X
 	nut_at = HEAD
 	riding = true
 	_bump(2.0)
@@ -915,13 +1049,16 @@ func _story() -> void:
 	_bump(1.0)
 	await walnut.animation_finished
 	_nut("wobbling_on_bicycle")
+	ride_speed = BAG_SPEED
+	biker.play("15_cycling_slowly")
 	await _wait(BAG_FOLLOW_SECONDS)
 	await _pan_to_crow()
 	movement_hint.show()
 	control = true
 
-	# 4. peck the bag: the walnut rolls to a stop and the cat nudges it on.
-	#    Or leave it: the rider stops at the intersection and the walnut flies off the bag.
+	# 4. go for the bag: he jolts forward until the third peck, then brakes; the walnut rolls to a stop,
+	#    the cat nudges it on, it rests against the balloon cart and is pecked on to the crossroad.
+	#    Or leave it: he carries it to the crossroad, stops hard at the red light and it flies into the bus lane.
 	if await _bag_event():
 		await _peck_bag()
 		_cat_arrives(true)
@@ -931,30 +1068,22 @@ func _story() -> void:
 		await _move(walnut, walnut.position + Vector2(6, 0), 0.9, Tween.TRANS_QUAD, Tween.EASE_IN)
 		_nut("rolling_right")
 		await _move(walnut, ROAD, (ROAD.x - walnut.position.x) / 70.0)
+
+		# 5. the walnut rolls on down the street and comes to rest against the balloon cart's wheel
+		_nut("rolling_right")
+		await _move(walnut, Vector2(CART_STOP, GROUND), (CART_STOP - walnut.position.x) / 75.0)
+		_nut("gradually_stopping")
+		await _balloon_event()
+		await _to_crossroad()
 	else:
-		biker.play("16_stopping_at_intersection")
-		await biker.animation_finished
-		biker.play("27_stationary_on_bicycle")
-		while absf(crow.position.x - biker.position.x) > SIGHT:
-			await ticked
-		riding = false
-		_bump(2.0)
-		await _hop(ROAD, 12.0, 0.55)
-		_nut("bouncing_on_pavement")
-		_puff(walnut.position)
-		_rider_wonders()
-		await walnut.animation_finished
+		await _run_the_light()
 
-	# 5. the walnut rolls on down the street and comes to rest against the balloon cart's wheel
-	_nut("rolling_right")
-	await _move(walnut, Vector2(CART_STOP, GROUND), (CART_STOP - walnut.position.x) / 75.0)
-	_nut("gradually_stopping")
-	await _balloon_event()
-
-	# 6. the crossroad: the walnut rolls into the bus lane and a bus comes down the cross street
-	await _to_crossroad()
+	# 6. the crossroad: a bus comes down the cross street over the walnut in its lane
+	$Ground/GlowPrints.visible = $PaintSplatter.visible  # the spilled paint has been walked all the way here
 	if not await _bus_pass():
 		return
+	if at_light:
+		_rider_wonders()  # the light is green again; he looks round for what flew off and rides on
 	while not sunk:
 		await ticked
 
