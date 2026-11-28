@@ -60,6 +60,16 @@ func choose() -> void:
 
 func push_destiny(ending: StringName) -> void:
 	add_destiny(ending, 1.0 / destiny_steps)
+	Audio.sfx(StringName("destiny_" + ending))
+
+
+## The ending the city is heading for; ties go to Ordinary.
+func leading_destiny() -> StringName:
+	var best: StringName = &"ordinary"
+	for ending: StringName in [&"apocalypse", &"miracle"]:
+		if _destiny[ending] > _destiny[best]:
+			best = ending
+	return best
 
 
 func add_destiny(ending: StringName, amount: float) -> void:

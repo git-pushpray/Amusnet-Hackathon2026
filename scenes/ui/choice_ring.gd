@@ -47,6 +47,7 @@ func ask(texts: Array, leave_index := -1) -> void:
 	_open = true
 	_refresh()
 	hud.start_decision()
+	Audio.sfx(&"ui_choice_open")
 
 
 func is_open() -> bool:
@@ -58,6 +59,7 @@ func confirm() -> void:
 		return
 	var pick := _selected
 	_open = false
+	Audio.sfx(&"ui_choice_pick")
 	hud.choose()
 	if pick == _leave:
 		hud.push_destiny(&"ordinary")
