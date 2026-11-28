@@ -46,7 +46,16 @@ static func reckon(picked: Dictionary, dog_hiding: bool) -> Dictionary:
 	if paint and crowd and carry > 0:
 		why.append("the crowd paints with the glow instead: no CARRY")
 		carry = 0
+	# the fire (fire_chain.gd): the woken cat brings the garland cable down onto the corner house. Stealing
+	# the hydrant's valve lets it rage, and the people who flee in panic carry it across town.
+	var panic := 0
+	if paint and did.call(&"hydrant", &"act"):
+		panic = 2
+		why.append("hydrant valve stolen, the fire rages, people flee in panic: 2 CARRY")
 	var dark := 0
+	if paint:
+		dark = 1
+		why.append("the cat's garland cable and the snapped line set the corner house alight, the power fails: DARK")
 	if did.call(&"cart", &"leave"):
 		dark = 1
 		why.append("unsold balloons short the cable: DARK")
@@ -62,6 +71,6 @@ static func reckon(picked: Dictionary, dog_hiding: bool) -> Dictionary:
 			why.append("Miracle step: %s %s" % [st[0], st[1]])
 	var miracle: float = LINKS if steps == MIRACLE_STEPS.size() else MIRACLE_PART * steps / MIRACLE_STEPS.size()
 	return {
-		&"apocalypse": spill + mini(carry, 2) + dark,
+		&"apocalypse": spill + mini(carry + panic, 2) + dark,
 		&"miracle": miracle,
 		&"why": why}

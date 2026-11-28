@@ -1,0 +1,158 @@
+{
+ "firefighter_walk": {
+  "w": 68,
+  "h": 68,
+  "frames": 8,
+  "feet": 58,
+  "cx": 35.0
+ },
+ "firefighter_spray": {
+  "w": 68,
+  "h": 68,
+  "frames": 6,
+  "feet": 58,
+  "cx": 38.5
+ },
+ "firefighter_baffled": {
+  "w": 68,
+  "h": 68,
+  "frames": 10,
+  "feet": 58,
+  "cx": 33.5
+ },
+ "firefighter_turn_valve": {
+  "w": 68,
+  "h": 68,
+  "frames": 8,
+  "feet": 58,
+  "cx": 34.0
+ },
+ "firefighter_idle": {
+  "w": 48,
+  "h": 48,
+  "frames": 1,
+  "feet": 48,
+  "cx": 23.0
+ },
+ "man_green_panic_run": {
+  "w": 48,
+  "h": 48,
+  "frames": 8,
+  "feet": 40,
+  "cx": 23.0
+ },
+ "woman_blue_panic_run": {
+  "w": 48,
+  "h": 48,
+  "frames": 8,
+  "feet": 40,
+  "cx": 23.0
+ },
+ "man_fur_panic_run": {
+  "w": 48,
+  "h": 48,
+  "frames": 8,
+  "feet": 40,
+  "cx": 23.5
+ },
+ "girl_winter_panic_run": {
+  "w": 48,
+  "h": 48,
+  "frames": 8,
+  "feet": 40,
+  "cx": 24.5
+ },
+ "rider_sit_shock": {
+  "w": 64,
+  "h": 64,
+  "frames": 13
+ },
+ "fire_truck": {
+  "w": 109,
+  "h": 45
+ },
+ "garland_bow": {
+  "size": [
+   30,
+   22
+  ]
+ },
+ "garland_bell": {
+  "size": [
+   30,
+   25
+  ]
+ },
+ "garland_lights": {
+  "size": [
+   30,
+   21
+  ]
+ },
+ "star": {
+  "size": [
+   24,
+   28
+  ]
+ },
+ "bauble_red": {
+  "size": [
+   18,
+   27
+  ]
+ },
+ "bauble_green": {
+  "size": [
+   18,
+   27
+  ]
+ },
+ "bell": {
+  "size": [
+   18,
+   26
+  ]
+ },
+ "bow": {
+  "size": [
+   22,
+   20
+  ]
+ },
+ "valve_wheel": {
+  "size": [
+   20,
+   20
+  ]
+ },
+ "hose_nozzle": {
+  "size": [
+   29,
+   12
+  ]
+ },
+ "hose_roll": {
+  "size": [
+   28,
+   28
+  ]
+ },
+ "light_string": {
+  "size": [
+   30,
+   28
+  ]
+ },
+ "candy_cane": {
+  "size": [
+   14,
+   30
+  ]
+ },
+ "snowflake": {
+  "size": [
+   20,
+   29
+  ]
+ }
+}

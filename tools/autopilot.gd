@@ -12,8 +12,8 @@ const RUN_LIMIT := 420.0      # seconds of game time before a run counts as stuc
 const DETOUR_REACH := 260.0
 const DETOUR_GIVE_UP := 12.0
 const IDS := [&"bag", &"fur_man", &"feeder", &"girl", &"cat", &"green", &"cart", &"busker", &"boy",
-	&"junction", &"doorbell", &"roof_snow"]
-const PROP_FILES := {&"feeder": "bird_feeder.png", &"busker": "guitar_case_coins.png",
+	&"junction", &"doorbell", &"hydrant", &"roof_snow"]
+const PROP_FILES := {&"hydrant": "fire_hydrant.png", &"feeder": "bird_feeder.png", &"busker": "guitar_case_coins.png",
 	&"doorbell": "brass_bell.png", &"junction": "junction_box.png", &"roof_snow": "snow_clump.png"}
 const VILLAGERS := {&"fur_man": "man_fur", &"girl": "girl_winter", &"green": "man_green", &"boy": "boy_winter"}
 
@@ -25,10 +25,10 @@ var forced := ""  # --plan=apocalypse or miracle: a fixed intent instead of rand
 const PLANS := {
 	"apocalypse": {&"bag": &"act", &"fur_man": &"act", &"feeder": &"act", &"girl": &"leave", &"cat": &"act",
 		&"green": &"act", &"cart": &"leave", &"busker": &"skip", &"boy": &"leave", &"junction": &"act",
-		&"doorbell": &"leave", &"roof_snow": &"leave"},
+		&"doorbell": &"leave", &"hydrant": &"act", &"roof_snow": &"leave"},
 	"miracle": {&"bag": &"leave", &"fur_man": &"leave", &"feeder": &"leave", &"girl": &"act", &"cat": &"leave",
 		&"green": &"leave", &"cart": &"act", &"busker": &"leave", &"boy": &"act", &"junction": &"leave",
-		&"doorbell": &"act", &"roof_snow": &"act"},
+		&"doorbell": &"act", &"hydrant": &"leave", &"roof_snow": &"act"},
 }
 
 var scene: Node
@@ -227,7 +227,7 @@ func _drive(delta: float) -> void:
 			if spot == null:
 				continue
 			var dist: float = absf(spot.x - street.crow.position.x)
-			if dist < best_d:
+			if dist < (maxf(best_d, 420.0) if id == &"hydrant" else best_d):  # the hydrant is a way back from the grate
 				best_d = dist
 				best = id
 		if best != &"":
@@ -249,6 +249,8 @@ func _story_target() -> Vector2:
 		return s.pigeon.position + Vector2(-20, -10)
 	if s.bus.visible:
 		return Vector2(minf(s.crow.position.x, s.LANE_X - 110.0), 90.0)
+	if s.sunk and plan[&"hydrant"] != &"skip" and not handled.has(&"hydrant") and _spot(&"hydrant") != null:
+		return _spot(&"hydrant")  # the hydrant before the grate: once down the grate its chance is gone
 	if s.sunk:
 		return Vector2(s.SEWER.x, ground)
 	if s.riding:
@@ -345,6 +347,10 @@ func _spot(id: StringName) -> Variant:
 			return cart.position + cart.get_rect().size * 0.5
 		&"green":
 			return Vector2(clampf(at.x, 700.0, 750.0), at.y - 20.0)
+		&"hydrant":
+			if street.fire_chain.state != &"hosed" or street.fire_chain.hydrant_closed:
+				return null  # offered only while the firefighters hose the fire
+			return at + Vector2(0, -14)
 	if VILLAGERS.has(id):
 		return at + Vector2(0, -20)
 	return at

@@ -42,7 +42,8 @@ const CHOICES := {"Peck": &"bag", "Wake": &"cat", "Pull": &"cart"}
 ## the street passes the id to chosen(), so a label only has to be unique on its own ring.
 const LABELS := {
 	&"fur_man": "Snatch", &"feeder": "Peck", &"girl": "Return", &"green": "Startle", &"busker": "Steal",
-	&"doorbell": "Ring", &"boy": "Drop", &"junction": "Peck", &"valve": "Turn", &"roof_snow": "Knock"}
+	&"doorbell": "Ring", &"boy": "Drop", &"junction": "Peck", &"valve": "Turn", &"roof_snow": "Knock",
+	&"hydrant": "Steal"}
 ## Each option's clip tone (template cards only; the ending is reckoning.gd).
 const SIDE := {
 	&"bag": {&"act": &"apocalypse", &"leave": &"miracle"},
@@ -58,7 +59,8 @@ const SIDE := {
 	&"boy": {&"act": &"miracle", &"leave": &"apocalypse"},
 	&"junction": {&"act": &"apocalypse", &"leave": &"miracle"},
 	&"valve": {&"act": &"miracle", &"leave": &"apocalypse"},
-	&"roof_snow": {&"act": &"apocalypse", &"leave": &"miracle"}}
+	&"roof_snow": {&"act": &"apocalypse", &"leave": &"miracle"},
+	&"hydrant": {&"act": &"apocalypse", &"leave": &"miracle"}}
 
 ## id: [choice, option, when, street x]. `when` is now, street, crossroad, chase or ending.
 ## An option's now and street entries are its chain, in the order written here: cause, then effect.
@@ -179,6 +181,11 @@ const LIST := {
 	&"knock_alarms_wail": [&"roof_snow", &"act", &"ending", 0.0],
 	&"roof_sled_ramp": [&"roof_snow", &"leave", &"now", 0.0],
 	&"roof_sled_tracks": [&"roof_snow", &"leave", &"ending", 0.0],
+	# fire hydrant, Steal / Leave (fire_chain.gd): offered while the firefighters hose the burning house
+	&"hydrant_water_stops": [&"hydrant", &"act", &"now", 0.0],   # the jet sputters out, the crew is at a loss
+	&"hydrant_panic": [&"hydrant", &"act", &"now", 0.0],         # everyone near it runs
+	&"hydrant_fire_spreads": [&"hydrant", &"act", &"now", 0.0],  # the fire takes the roof and the next house
+	&"hydrant_doused": [&"hydrant", &"leave", &"now", 0.0],      # the hose wins, the house steams
 	# ROADMAP 3: crossovers
 	&"meet_swarm": [&"", &"", &"chase", 0.0],
 	&"meet_dozens": [&"", &"", &"chase", 0.0],
@@ -482,9 +489,8 @@ func _escalate_miracle_3(side: StringName) -> void:
 	_villagers_react(side)
 	for i in 6:
 		_prop(DESTINY + "confetti_snow.png", Vector2(2300.0 + i * 160.0, 40.0 + (i % 2) * 30.0), 0.5, 1.0)
-	var cables: Node2D = street.get_node("Props/wc_overhead_cables_sway_1")
-	for i in 3:
-		_prop(DESTINY + "lantern_red.png", cables.position + Vector2(30.0 + i * 50.0, 18.0), 0.4, 1.0)
+	for i in 3:  # on the wire between the corner pole and the next
+		_prop(DESTINY + "lantern_red.png", street.fire_chain.wire_point(0.2 + i * 0.3) + Vector2(0, 5), 0.4, 1.0)
 
 
 ## 4 links. Miracle: festival_stall_small in the square, extra fairy_lights.
@@ -582,6 +588,16 @@ func _actor(anims: Dictionary, at: Vector2, size := 0.5, fps := 10.0, start := "
 					cell.region = Rect2(i * 48, 0, 48, 64)
 					frames.add_frame(anim, cell)
 				frames.set_animation_speed(anim, 20.0)
+			feet[anim] = Vector2(32, 59)
+			continue
+		if src.begins_with("fire:"):  # a villager's panic run from assets/city/fire: its last four frames loop, arms up
+			var run: Texture2D = load("res://assets/city/fire/" + src.substr(5) + "_panic_run.png")
+			for i in range(4, int(run.get_width() / 64)):
+				var cell := AtlasTexture.new()
+				cell.atlas = run
+				cell.region = Rect2(i * 64, 0, 64, 64)
+				frames.add_frame(anim, cell)
+			frames.set_animation_speed(anim, 10.0)
 			feet[anim] = Vector2(32, 59)
 			continue
 		if src.begins_with("npcsheet:"):  # a villager reaction strip from assets/city/npc
@@ -937,7 +953,8 @@ func _cat_exit(cat: Sprite2D) -> void:
 	_cat_run(cat)
 	cat.flip_h = false
 	var feet := cat.position.y + 8.0
-	while cat.position.x < minf(street.camera.get_screen_center_position().x + 260.0, street.RIGHT):
+	var to_cable: bool = street.fire_chain.takes_cat()  # it runs to the garland over the side street instead
+	while cat.position.x < (street.fire_chain.CAT_STOP_X if to_cable else minf(street.camera.get_screen_center_position().x + 260.0, street.RIGHT)):
 		var dt := street.get_process_delta_time()
 		var x := cat.position.x + 80.0 * dt
 		var roof := _roof_at(x, street.GROUND)
@@ -952,6 +969,9 @@ func _cat_exit(cat: Sprite2D) -> void:
 			await _leap(cat, land - Vector2(0, 8), 6.0 + (feet + land.y) / 2.0 - top, 0.35)
 			feet = land.y
 		await street.ticked
+	if to_cable:
+		await street.fire_chain.cat_to_cable(cat)
+		return
 	cat.hide()
 
 
@@ -1414,9 +1434,8 @@ func _c_pull_festival(id: StringName) -> void:
 
 ## Balloons let go by the crowd drift up and tangle on the overhead cables at the crossroad.
 func _c_pull_cable_balloons(id: StringName) -> void:
-	var cables: Node2D = street.get_node("Props/wc_overhead_cables_sway_1")
-	for i in 4:
-		var knot := cables.position + Vector2(24.0 + i * 36.0, 14.0 + 4.0 * sin(i))
+	for i in 4:  # on the wire between the corner pole and the next
+		var knot: Vector2 = street.fire_chain.wire_point(0.15 + i * 0.23)
 		var balloon := _prop(DESTINY + "balloon_single.png", knot + Vector2(0, 160), 0.5, 0.0)
 		balloon.modulate = Color.from_hsv(i / 4.0, 0.5, 1.0)
 		var rise := balloon.create_tween()  # drifts up from the street until its string catches
@@ -1464,8 +1483,7 @@ func _c_cart_seller_walks(id: StringName) -> void:
 
 ## The seller's unsold bunch slips from his hand at the crossing, drifts into the power cable and shorts it.
 func _c_cart_cable_short(id: StringName) -> void:
-	var cable: Sprite2D = street.power_cable
-	var at := cable.position + Vector2(64, 6)
+	var at: Vector2 = street.fire_chain.wire_point(0.45)
 	var bunch := _prop(DESTINY + "balloons_bunch.png", Vector2(_camera_left() - 20.0, 170.0), 0.4, 0.0)
 	var drift := bunch.create_tween()
 	drift.tween_property(bunch, "position", at + Vector2(0, -12), 3.0).set_trans(Tween.TRANS_SINE)
@@ -2252,3 +2270,36 @@ func _v_valve() -> void:
 ## Snow slides off harmlessly.
 func _v_roof_snow() -> void:
 	_anim_prop("roof_snow_slide", street.interactions.SNOW_LEDGE_AT, 0.6, 8.0)
+## The hose keeps on: the firefighters put the fire out.
+func _v_hydrant() -> void:
+	pass  # leaving the hydrant alone is what the hose needs: fire_chain douses the house on its own
+
+
+# ---------------------------------------------------------------- fire hydrant (fire_chain.gd)
+
+## With the valve wheel gone the jet sputters out, and the firefighters cannot turn the water on again.
+func _c_hydrant_water_stops(id: StringName) -> void:
+	await street.fire_chain.stop_water()
+	_count(id)
+
+
+## With nothing to stop it the fire climbs to the roof and catches the next house.
+func _c_hydrant_fire_spreads(id: StringName) -> void:
+	while street.fire_chain.heat < 0.86:
+		await street.ticked
+	_count(id)
+
+
+## Once the fire is big, everyone near the house runs, and more come, see it and run.
+func _c_hydrant_panic(id: StringName) -> void:
+	while street.fire_chain.heat < 0.55:
+		await street.ticked
+	street.fire_chain.start_panic()
+	_count(id)
+
+
+## The hose wins: the flames shrink and the house steams.
+func _c_hydrant_doused(id: StringName) -> void:
+	if street.fire_chain.state != &"out":
+		await street.fire_chain.fire_out
+	_count(id)
