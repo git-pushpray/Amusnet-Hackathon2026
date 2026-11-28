@@ -8,27 +8,31 @@ extends RefCounted
 ##
 ## Stubs that are not built yet print "ROADMAP todo: <id>" once, so a test run shows what is missing.
 
+## TEMPLATE: every stub shows a coloured card with its name where it fires (dominoes.template_card()),
+## so the wiring can be seen in play before any art exists. Turn off to hide them.
+const TEMPLATE_CARDS := true
+
 ## 2.x: each new interaction offers its choice only while its switch is on.
 const INTERACTIONS := {
-	&"fur_man": false,    # 2.1 Snatch
-	&"feeder": false,     # 2.2 Peck
-	&"girl": false,       # 2.3 Return
-	&"green": false,      # 2.4 Startle
-	&"busker": false,     # 2.5 Steal
-	&"doorbell": false,   # 2.6 Ring
-	&"boy": false,        # 2.7 Drop
-	&"junction": false,   # 2.8 Peck
-	&"valve": false,      # 2.9 Turn (also needs MOUSE)
-	&"roof_snow": false,  # 2.10 Knock
+	&"fur_man": true,    # 2.1 Snatch
+	&"feeder": true,     # 2.2 Peck
+	&"girl": true,       # 2.3 Return
+	&"green": true,      # 2.4 Startle
+	&"busker": true,     # 2.5 Steal
+	&"doorbell": true,   # 2.6 Ring
+	&"boy": true,        # 2.7 Drop
+	&"junction": true,   # 2.8 Peck
+	&"valve": true,      # 2.9 Turn (also needs MOUSE)
+	&"roof_snow": true,  # 2.10 Knock
 }
 
 # 1.3: the new interactions always use street.pick_target() among themselves and give way to an
 # outlined bag, cat or cart. The bag, cat and cart keep their own hand-written rules.
 const HAZARDS := false        # 1.5 and 4.x: the hazard registry is checked each frame in _steer()
 const LOST_WALNUT := false     # 4.3: decoy pigeons and the lost-walnut tracker in the pigeon chase
-const VIGNETTES := false       # 1.6 and 7: a timeout plays a small Ordinary moment
-const ESCALATION := false      # 1.7 and 5: destiny props at 10 and 18 consequences
-const MOUSE := false           # 6: the mouse sequence replaces the pigeon dropping into the sewer
+const VIGNETTES := true        # 1.6 and 7: a timeout plays a small Ordinary moment
+const ESCALATION := true       # 1.7 and 5: destiny props at 10 and 18 consequences
+const MOUSE := true            # 6: the mouse sequence replaces the pigeon dropping into the sewer
 
 ## 9: sounds the stubs will need. Audio.sfx() warns about a missing name, so add each clip to
 ## scenes/audio/audio.gd before a stub plays it.

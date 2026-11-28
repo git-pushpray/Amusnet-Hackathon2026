@@ -36,28 +36,42 @@ func setup(owner_street: Node2D) -> void:
 func play() -> void:
 	# 2. a mouse runs in and catches the walnut (mouse_run, mouse_catch_walnut);
 	#    the camera eases onto the mouse and control transfers (reuse the street's down-move).
-	print("ROADMAP todo: mouse catches the walnut, camera to the mouse")
+	await _step("mouse catches the walnut")
 	# 3. one sewer screen: ledges, pipes, a drip, the valve choice (2.9) and the flush gate (4.9).
 	street.dominoes.at_sewer()
 	await valve()
+	await _flush_gate()
 	# 4. the mouse loses the walnut (mouse_lose_walnut); it rolls into an updraft or a bucket and up a drain.
-	print("ROADMAP todo: mouse loses the walnut up a drain")
+	await _step("mouse loses the walnut up a drain")
 	# 5. the walnut pops out of a street drain; the camera moves up (the _pan_to_crow() pattern) and
 	#    the street's pigeon steal or the crow takes over.
-	print("ROADMAP todo: walnut pops out of a street drain, camera back to the crow")
+	await _step("walnut pops out of a drain")
 
 
-## ROADMAP 2.9 sewer valve, Turn. Needs an outlined valve wheel sprite (2 states, 8.2).
+## TEMPLATE: one step of the sequence that has no scene yet: printed, shown as a card, given a moment.
+func _step(text: String) -> void:
+	print("ROADMAP todo: ", text)
+	street.dominoes.template_card(text, &"crow", 0.0)
+	await street.dominoes._wait(1.2)
+
+
+## ROADMAP 2.9 sewer valve, Turn. TEMPLATE: until the mouse can walk up to it, the valve (a manhole
+## cover standing in for the wheel, 8.2) sits on the sewer ledge and its ring opens at once.
 func valve() -> void:
 	if not Roadmap.INTERACTIONS[&"valve"]:
 		return
-	print("ROADMAP todo: valve wheel prop and its choice: street._offer(valve, Dominoes.LABELS[&\"valve\"], &\"valve\")")
+	var wheel: Sprite2D = street.interactions._prop("manhole_cover.png", street.UNDER + Vector2(-46, -8))
+	await street.dominoes._wait(0.5)
+	if await street._offer(wheel, Dominoes.LABELS[&"valve"], &"valve") == 1:
+		await _step("mouse turns the valve")
+	wheel.queue_free()
 
 
 ## ROADMAP 4.9 flush gate. Telegraph: a rumble and water sound from the left, then the gate closes
 ## (flush gate, 6 frames) and the mouse is washed back (mouse_washed_away), then the feather tear.
+## TEMPLATE: shown as a step; it does not end the run yet.
 func _flush_gate() -> void:
-	print("ROADMAP todo: flush gate")
+	await _step("flush gate rumbles (hazard)")
 
 
 ## ROADMAP 6.2 optional: the mouse meets the cat (design doc "Cat encounter").

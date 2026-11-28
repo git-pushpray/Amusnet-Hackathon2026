@@ -48,7 +48,7 @@ func fur_man() -> void:
 		return
 	var man = _villager("man_fur")
 	if await _choice(man, &"fur_man", &"villager", _near(man, VILLAGER_REACH), _past(EARLY_END)) == 1:
-		print("ROADMAP todo: crow snatches the baguette (38_snatching_item)")
+		_act("crow snatches the baguette (38_snatching_item)")
 
 
 ## ROADMAP 2.2 bird feeder, Peck. Prop on the park railing.
@@ -57,7 +57,7 @@ func feeder() -> void:
 		return
 	var box := _prop("bird_feeder.png", FEEDER_AT)
 	if await _choice(box, &"feeder", &"prop", _near(box, PROP_REACH), _past(EARLY_END)) == 1:
-		print("ROADMAP todo: crow pecks the feeder (41_pecking_box)")
+		_act("crow pecks the feeder (41_pecking_box)")
 
 
 ## ROADMAP 2.3 girl in winter coat, Return. Villager, x 380-640. Her red mitten drops as she passes;
@@ -66,9 +66,9 @@ func girl() -> void:
 	if not Roadmap.INTERACTIONS[&"girl"]:
 		return
 	var her = _villager("girl_winter")
-	print("ROADMAP todo: drop the mitten (mitten_drop) and let the crow pick it up")
+	_act("drop the mitten (mitten_drop) and let the crow pick it up")
 	if await _choice(her, &"girl", &"villager", _near(her, VILLAGER_REACH), _past(EARLY_END)) == 1:
-		print("ROADMAP todo: crow drops the mitten back (40_dropping_item)")
+		_act("crow drops the mitten back (40_dropping_item)")
 
 
 ## ROADMAP 2.4 man in green, Startle. Villager; only his x 690-760 stretch counts. The cat (x 800, reach
@@ -81,7 +81,7 @@ func green() -> void:
 		var x: float = street._crow_centre().x
 		return x >= GREEN_X.x and x <= GREEN_X.y and absf(x - _at(man).x) < VILLAGER_REACH
 	if await _choice(man, &"green", &"villager", near, _past(GREEN_X.y + 200.0)) == 1:
-		print("ROADMAP todo: crow swoops past him")
+		_act("crow swoops past him")
 
 
 ## ROADMAP 2.5 busker coin case, Steal. Offered only while the busker has a crowd (ROADMAP 1.2).
@@ -96,7 +96,7 @@ func busker() -> void:
 	var case := _prop("guitar_case_coins.png", COIN_CASE_AT)
 	var gone := func() -> bool: return passed.call() or not street.dominoes.crowd
 	if await _choice(case, &"busker", &"prop", _near(case, PROP_REACH), gone) == 1:
-		print("ROADMAP todo: crow snatches a coin (38_snatching_item, coin_spin)")
+		_act("crow snatches a coin (38_snatching_item, coin_spin)")
 
 
 ## ROADMAP 2.6 brick house doorbell, Ring. Only on the Leave-bag route: street._deliver_pizza() awaits
@@ -108,7 +108,7 @@ func doorbell() -> void:
 		return
 	var bell := _prop("brass_bell.png", BELL_AT)
 	if await _choice(bell, &"doorbell", &"prop", _near(bell, PROP_REACH), _past(street.SEWER.x - 60.0)) == 1:
-		print("ROADMAP todo: crow rings the bell (41_pecking_box)")
+		_act("crow rings the bell (41_pecking_box)")
 
 
 ## ROADMAP 2.7 boy in winter coat, Drop. Villager, x 1330-1500, snow on a ledge above him.
@@ -118,7 +118,7 @@ func boy() -> void:
 		return
 	var him = _villager("boy_winter")
 	if await _choice(him, &"boy", &"villager", _near(him, VILLAGER_REACH), _past(CORNER_END)) == 1:
-		print("ROADMAP todo: crow pushes the snow off the ledge (42_pushing_snow, snow_clump_fall)")
+		_act("crow pushes the snow off the ledge (42_pushing_snow, snow_clump_fall)")
 
 
 ## ROADMAP 2.8 junction box, Peck. Prop on the crossroad light pole. Peck arms the live cable (4.4).
@@ -128,7 +128,7 @@ func junction() -> void:
 	var box := _prop("junction_box.png", JUNCTION_AT)
 	var gone := func() -> bool: return street.dominoes.reached.has(&"crossroad")  # the bus is coming
 	if await _choice(box, &"junction", &"prop", _near(box, PROP_REACH), gone) == 1:
-		print("ROADMAP todo: crow pecks the box (41_pecking_box, junction_sparks)")
+		_act("crow pecks the box (41_pecking_box, junction_sparks)")
 
 
 ## ROADMAP 2.10 roof snow ledge, Knock. Mid pigeon chase; the pigeon only flies on when the crow
@@ -138,7 +138,7 @@ func roof_snow() -> void:
 		return
 	var ledge := _prop("snow_clump.png", SNOW_LEDGE_AT)
 	if await _choice(ledge, &"roof_snow", &"prop", _near(ledge, PROP_REACH), _past(SNOW_LEDGE_AT.x + 200.0)) == 1:
-		print("ROADMAP todo: crow knocks the snow loose (42_pushing_snow, roof_snow_slide)")
+		_act("crow knocks the snow loose (42_pushing_snow, roof_snow_slide)")
 
 
 # ---------------------------------------------------------------- shared
@@ -193,6 +193,12 @@ func _near(target: Node2D, reach: float) -> Callable:
 
 func _past(x: float) -> Callable:
 	return func() -> bool: return street.crow.position.x > x
+
+
+## TEMPLATE: what the crow does on Act, until its sheet exists: printed once and shown as a blue card.
+func _act(text: String) -> void:
+	print("ROADMAP todo: ", text)
+	street.dominoes.template_card(text.get_slice(" (", 0), &"crow", street.crow.position.x)  # the sheet names stay in the print
 
 
 ## The villager walking that strip (street.NPCS), outlined and lit.

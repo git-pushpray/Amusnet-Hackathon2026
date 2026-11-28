@@ -1,8 +1,15 @@
 extends Node2D
-## The butterfly effect. Each option of each choice sets off a fixed list of consequences. Each one
-## plays out on screen in front of the crow (now, further down the street, at the crossroad, over the
-## rooftops in the pigeon chase, or on the final rooftop), and only when it happens does it add one
-## step to the ending it belongs to. Doing nothing (letting the clock run out) adds to Ordinary.
+## The butterfly effect. Each option of each choice sets off a fixed list of consequences, and only
+## when one happens on screen does it add one step to the ending it belongs to. Doing nothing (letting
+## the clock run out) adds to Ordinary.
+##
+## Domino chains: every consequence of an option is one chain that starts the moment it is chosen,
+## played in LIST order, so each choice is felt at once. Each link starts as soon as the one before it
+## has shown, after a beat that gets shorter the more has happened, and no more than MAX_LIVE play at
+## once. A link whose spot is still ahead waits there until it is on screen while the chain goes on.
+## Crossroad, chase and ending consequences fire at the choice too: what they change stays (the bus is
+## set up, the roofs light, the final roof is dressed), so it is seen again on the way. Only AT_PLACE
+## waits for its place. Chains from different choices run side by side.
 ##
 ## Good and evil are fixed per option, never shown:
 ##   bag:  Peck = Apocalypse, Leave = Miracle
@@ -17,14 +24,23 @@ const DESTINY := "res://assets/city/destiny/"
 const NPC := "res://assets/city/npc/"
 const ANIM := "res://assets/consequences/"
 const PERSON_GROW := 1.3          # people are drawn 1.3x their sheet size, matching the villagers in npc.gd
-# ROADMAP 1.1 / 10: raise STEPS to about 40 once the new choices are live, and re-tune DO_NOTHING_STEPS
-# so three timeouts can still win Ordinary. Left at 16 so the three built choices play as before.
-const STEPS := 16                # ring steps for a full destiny ring
-const DO_NOTHING_STEPS := 4       # a timed-out choice: the world just goes on
+# ROADMAP 1.1 / 10: with the 13 choices live the ring is 40 steps (it was 16 for 3 choices). A timeout
+# keeps its old share, a quarter of the ring, so three timeouts can still win Ordinary. Tune by playtest.
+const STEPS := 40                # ring steps for a full destiny ring
+const DO_NOTHING_STEPS := 10      # a timed-out choice: the world just goes on
 const Roadmap := preload("res://scenes/map/roadmap.gd")
-const AHEAD := 170.0              # a street consequence starts when the crow is this far from its spot
-const FIRST_GAP := 2.0            # seconds after the choice before the first street consequence
-const NEXT_GAP := 1.5             # and between each of the next ones, so they never land at once
+const BEAT_START := 0.6           # seconds between one link showing and the next starting, at first
+const BEAT_END := 0.3             # and once RAMP_LINKS consequences have shown: the chaos speeds up
+const RAMP_LINKS := 12
+const LINK_TIMEOUT := 12.0        # a link that has not shown by then stops holding up its chain
+const MAX_LIVE := 6               # links playing at once, so cause and effect can still be followed
+const HALF_VIEW := 250.0          # half the camera's width: a street spot is on screen inside this
+## The few consequences that need their place to happen at all; every other one starts at the choice.
+const AT_PLACE: Array[StringName] = [
+	&"peck_late_rider",  # he has to be stopped at the red light as the bus comes
+	&"peck_flock",       # clears the crumb pigeons, so not while they are still landing
+	&"pull_fireworks",   # the finale over the final roof
+]
 
 ## Choices: the label on the ring -> choice id.
 const CHOICES := {"Peck": &"bag", "Wake": &"cat", "Pull": &"cart"}
@@ -51,6 +67,8 @@ const SIDE := {
 	&"roof_snow": {&"act": &"apocalypse", &"leave": &"miracle"}}
 
 ## id: [choice, option, when, street x]. `when` is now, street, crossroad, chase or ending.
+## An option's now and street entries are its chain, in the order written here: cause, then effect.
+## A street x is the spot the link waits to see on screen; 0 plays wherever the camera is.
 const LIST := {
 	# bag, Peck
 	&"peck_bell": [&"bag", &"act", &"now", 0.0],
@@ -59,15 +77,15 @@ const LIST := {
 	&"peck_flock": [&"bag", &"act", &"chase", 0.0],
 	&"peck_roof_pigeon": [&"bag", &"act", &"ending", 0.0],
 	# bag, Leave
-	&"bag_pizza_window": [&"bag", &"leave", &"street", 1300.0],
 	&"bag_buys_balloon": [&"bag", &"leave", &"street", 900.0],
+	&"bag_pizza_window": [&"bag", &"leave", &"street", 1300.0],
 	&"bag_warm_window": [&"bag", &"leave", &"ending", 0.0],
 	# cat, Wake
-	&"wake_paint": [&"cat", &"act", &"now", 0.0],
-	&"wake_barking": [&"cat", &"act", &"street", 1000.0],
-	&"wake_glow_trail": [&"cat", &"act", &"street", 1150.0],
-	&"wake_flowerpot": [&"cat", &"act", &"street", 1060.0],
-	&"wake_dog_hides": [&"cat", &"act", &"now", 0.0],      # flag at once, shown as the cat passes
+	&"wake_paint": [&"cat", &"act", &"now", 0.0],         # the bolting cat knocks the cans over
+	&"wake_barking": [&"cat", &"act", &"street", 1000.0],  # the dog barks after it
+	&"wake_dog_hides": [&"cat", &"act", &"now", 0.0],      # and cowers under the cart (its flag is set at the choice)
+	&"wake_flowerpot": [&"cat", &"act", &"street", 1060.0], # the cat, up on the balcony, swats the pot down
+	&"wake_glow_trail": [&"cat", &"act", &"street", 1150.0], # a villager slips in the paint and tracks it on
 	&"wake_bus_skid": [&"cat", &"act", &"crossroad", 0.0],
 	&"wake_blackout": [&"cat", &"act", &"chase", 0.0],
 	&"wake_paw_roofs": [&"cat", &"act", &"chase", 0.0],
@@ -205,9 +223,9 @@ var hud: Node
 var picked := {}            # choice -> act / leave / timeout
 var fired := {}             # consequence id -> true once it has started
 var shown: Array[StringName] = []  # consequences in the order they appeared on screen
-var _street_queue: Array[StringName] = []
-var _ready_at := {}         # street consequence -> earliest time it may play
 var _clock := 0.0
+var _playing := {}          # links that have started but not yet shown: what MAX_LIVE counts
+var _ended := {}            # consequence id -> true once its function has returned
 var _later := {&"crossroad": [], &"sewer": [], &"chase": [], &"ending": []}
 var reached := {}           # moment -> true once the run has got there (crossroad, sewer, chase, ending)
 var _escalated := {}        # ROADMAP 1.7: "<side>_<threshold>" -> true once its props are placed
@@ -251,10 +269,18 @@ func chosen(label: String, outcome: StringName, choice_id: StringName = &"") -> 
 		if Roadmap.VIGNETTES:
 			call(StringName("_v_" + String(choice)))  # ROADMAP 1.6: a small Ordinary moment, no extra steps
 		return
+	if choice == &"cat" and outcome == &"act" and _allowed(&"wake_dog_hides"):
+		dog_hiding = true  # judged at the choice, so a Pull made before the dog is seen hiding counts the same
+	var links: Array[StringName] = []
 	for id: StringName in LIST:
 		var spec: Array = LIST[id]
-		if spec[0] == choice and spec[1] == outcome and _allowed(id):
+		if spec[0] != choice or spec[1] != outcome or not _allowed(id):
+			continue
+		if id in AT_PLACE:
 			_schedule(id)
+		else:
+			links.append(id)  # crossroad, chase and ending ones too: the whole effect starts at the choice
+	_chain(links)
 	_crossovers(choice, outcome)
 
 
@@ -293,25 +319,63 @@ func _crossovers(choice: StringName, outcome: StringName) -> void:
 		_schedule(&"meet_steam_dance")
 
 
+## A crossover, or anything else not chosen directly: its own one-link chain, or its place's queue.
 func _schedule(id: StringName) -> void:
-	match LIST[id][2]:
-		&"now": _run(id)
-		&"street":
-			var waiting := _street_queue.size()
-			_ready_at[id] = _clock + FIRST_GAP + NEXT_GAP * waiting
-			_street_queue.append(id)
-		_:
-			if reached.has(LIST[id][2]):  # that moment has been and gone: it will never show or count
-				push_warning("dominoes: %s was chosen after the %s; it will not show" % [id, LIST[id][2]])
-			_later[LIST[id][2]].append(id)
+	if not id in AT_PLACE:
+		_chain([id])
+		return
+	if reached.has(LIST[id][2]):  # that moment has been and gone: it will never show or count
+		push_warning("dominoes: %s was chosen after the %s; it will not show" % [id, LIST[id][2]])
+	_later[LIST[id][2]].append(id)
+
+
+## Plays `links` one after another. Each starts once fewer than MAX_LIVE are playing, and the next waits
+## until this one has shown (or its function has returned without showing, or LINK_TIMEOUT has passed),
+## then a beat. A link whose street spot is still ahead of the camera is parked: it plays when the spot
+## comes on screen, and the chain carries on without it.
+func _chain(links: Array) -> void:
+	for id: StringName in links:
+		while _playing.size() >= MAX_LIVE:
+			await street.ticked
+		if not _on_screen(id):
+			_park(id)
+			continue
+		_run(id)
+		var give_up := _clock + LINK_TIMEOUT
+		while not (id in shown or _ended.has(id)) and _clock < give_up:
+			await street.ticked
+		_playing.erase(id)  # timed out: it may still show later, but no longer holds a place
+		await _wait(_beat())
+
+
+## Waits for a parked link's spot to come on screen, then plays it.
+func _park(id: StringName) -> void:
+	while not _on_screen(id) or _playing.size() >= MAX_LIVE:
+		await street.ticked
+	_run(id)
+
+
+## A link's street spot is on screen, or already behind the camera (it plays anyway, as before).
+func _on_screen(id: StringName) -> bool:
+	var x: float = LIST[id][3]
+	return x == 0.0 or reached.has(&"chase") or x <= street.camera.get_screen_center_position().x + HALF_VIEW
+
+
+## The pause before the next link: shorter the more the street has filled up.
+func _beat() -> float:
+	return lerpf(BEAT_START, BEAT_END, clampf(shown.size() / float(RAMP_LINKS), 0.0, 1.0))
 
 
 ## Plays a consequence; its function calls _count(id) at the moment it shows.
 func _run(id: StringName) -> void:
 	if fired.has(id):
+		_ended[id] = true
 		return
 	fired[id] = true
-	call(StringName("_c_" + String(id)), id)
+	_playing[id] = true
+	await call(StringName("_c_" + String(id)), id)
+	_playing.erase(id)
+	_ended[id] = true
 
 
 ## One step towards the consequence's ending, at the moment it is on screen.
@@ -320,14 +384,11 @@ func _count(id: StringName) -> void:
 	var ending: StringName = MEET_SIDE[id] if MEET_SIDE.has(id) else SIDE[spec[0]][spec[1]]
 	hud.push_destiny(ending)
 	shown.append(id)
+	_playing.erase(id)
 
 
 func _process(delta: float) -> void:
 	_clock += delta
-	for id in _street_queue.duplicate():
-		if _clock >= _ready_at[id] and street.crow.position.x > LIST[id][3] - AHEAD:
-			_street_queue.erase(id)
-			_run(id)
 
 
 ## The street calls these as the run reaches each place. Each returns once its consequences have begun.
@@ -339,13 +400,10 @@ func at_crossroad() -> void:
 		await _wait(bus_delay)
 
 
+## The chase payoffs chain one after another over the rooftops. Street links still waiting play now.
 func at_chase() -> void:
 	reached[&"chase"] = true
-	for id in _street_queue.duplicate():  # anything the crow flew past too fast
-		_street_queue.erase(id)
-		_run(id)
-	for id: StringName in _later[&"chase"]:
-		_run(id)
+	await _chain(_later[&"chase"].duplicate())
 	if Roadmap.ESCALATION:
 		_escalate()
 
@@ -353,8 +411,7 @@ func at_chase() -> void:
 ## ROADMAP 1.1 / 6: the mouse sequence calls this once the mouse is in the sewer.
 func at_sewer() -> void:
 	reached[&"sewer"] = true
-	for id: StringName in _later[&"sewer"]:
-		_run(id)
+	_chain(_later[&"sewer"].duplicate())
 
 
 func at_ending() -> void:
@@ -1448,13 +1505,76 @@ func _c_meet_two_balloons(id: StringName) -> void:
 # Each stub counts its step as soon as it runs, so the ring and the endings can be tested before the
 # art exists. Replace _todo(id) with the scene, and call _count(id) at the moment it shows.
 
-## Says once that a stub ran, and counts its ring step if it is a consequence.
+## Says once that a stub ran, shows its template card, and counts its ring step if it is a consequence.
 func _todo(id: StringName) -> void:
 	if not _todo_said.has(id):
 		_todo_said[id] = true
 		print("ROADMAP todo: ", id)
+	var name := String(id)
+	var kind: StringName = &"ordinary"
+	var x := 0.0
+	if LIST.has(id):
+		var spec: Array = LIST[id]
+		kind = MEET_SIDE[id] if MEET_SIDE.has(id) else SIDE[spec[0]][spec[1]]
+		x = spec[3]
+		if MEET_SIDE.has(id):
+			name = "+ " + name.trim_prefix("meet_")  # a crossover: two chains meeting
+	elif name.begins_with("escalate_"):
+		kind = StringName(name.get_slice("_", 1))
+		name = "%s props at %s" % [name.get_slice("_", 1), name.get_slice("_", 2)]
+	elif name.begins_with("v_"):
+		name = "timeout: " + name.trim_prefix("v_")
+	template_card(name.replace("_", " "), kind, x)
 	if LIST.has(id):
 		_count(id)
+
+
+# ---------------------------------------------------------------- TEMPLATE cards
+# Until a stub has its art, it shows a card with its name where it fires, so the wiring can be seen in
+# play. Red feeds Apocalypse, gold Miracle, grey is a timeout (Ordinary), blue is what the crow does.
+# Delete this section once every stub has its scene. Turn it off with Roadmap.TEMPLATE_CARDS.
+
+const CARD_FONT := preload("res://art/fonts/VT323-Regular.ttf")
+const CARD_COLOURS := {&"apocalypse": Color("#b8323c"), &"miracle": Color("#c99a1e"),
+	&"ordinary": Color("#6e6e80"), &"crow": Color("#2f78b8")}
+const CARD_SECONDS := 4.0
+var _card_slot := 0
+
+
+## Shows `text` on a coloured card over the street, at world x `x` when that is on screen, else ahead of
+## the crow. Cards stack down the top of the view, drift up a little and fade after CARD_SECONDS.
+func template_card(text: String, kind: StringName, x := 0.0) -> void:
+	if not Roadmap.TEMPLATE_CARDS:
+		return
+	var centre: Vector2 = street.camera.get_screen_center_position()
+	var slot := _card_slot % 8
+	_card_slot += 1
+	var card := Label.new()
+	card.text = text
+	card.add_theme_font_override("font", CARD_FONT)
+	card.add_theme_font_size_override("font_size", 10)
+	card.add_theme_color_override("font_color", Color.WHITE)
+	var box := StyleBoxFlat.new()
+	box.bg_color = CARD_COLOURS.get(kind, Color.DIM_GRAY)
+	box.content_margin_left = 3.0
+	box.content_margin_right = 3.0
+	box.corner_radius_top_left = 2
+	box.corner_radius_top_right = 2
+	box.corner_radius_bottom_left = 2
+	box.corner_radius_bottom_right = 2
+	card.add_theme_stylebox_override("normal", box)
+	var on_screen := x > 0.0 and absf(x - centre.x) < HALF_VIEW - 60.0
+	var at_x := x - 30.0 if on_screen else centre.x - 150.0 + (slot % 3) * 95.0
+	card.position = Vector2(at_x, centre.y - 118.0 + slot * 12.0)
+	card.z_index = 50
+	street.add_child(card)
+	street.city_lights.keep_bright(card)
+	card.modulate.a = 0.0
+	var life := card.create_tween()
+	life.tween_property(card, "modulate:a", 1.0, 0.15)
+	life.tween_property(card, "position:y", card.position.y - 5.0, CARD_SECONDS)
+	life.tween_property(card, "modulate:a", 0.0, 0.6)
+	life.tween_callback(card.queue_free)
 
 
 # ROADMAP 2.1 man in fur coat
