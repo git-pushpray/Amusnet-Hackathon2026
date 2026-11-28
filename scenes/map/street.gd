@@ -38,6 +38,10 @@ const SWAY := [0, 0, -1, -1, -1, 0, 0, 1, 1, 1, 1, 0, 0, 0, -1, -1, -1, 0, 0, 1,
 signal ticked
 ## The cat has nudged the resting walnut.
 signal pushed
+signal started
+
+## Hold the opening (crow perched, walnut on the branch) until start() is called.
+@export var wait_for_start := false
 
 @onready var walnut: AnimatedSprite2D = $Walnut
 @onready var crow: AnimatedSprite2D = $Crow
@@ -212,6 +216,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_tree().quit()
 	elif done and event.is_action_pressed("ui_accept"):
 		get_tree().reload_current_scene()
+
+
+func start() -> void:
+	started.emit()
 
 
 func _nut(key: String) -> void:
@@ -472,7 +480,11 @@ func _story() -> void:
 	on_branch = {walnut: BRANCH, crow: PERCH}
 	_nut("shaking_on_branch")
 	_bird("01_perched_idle")
-	await _wait(2.0)
+	if wait_for_start:
+		await started
+		await _wait(0.6)
+	else:
+		await _wait(2.0)
 	_bird("06_looking_down")
 	await crow.animation_finished
 	await _wait(0.5)

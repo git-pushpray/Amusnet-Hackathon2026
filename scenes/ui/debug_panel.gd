@@ -14,10 +14,11 @@ const TEST_CHOICES := ["Follow the bike", "Peck the bag"]
 
 var _marker_dir := 1.0
 var _last_result := ""
+var _testing := false
 
 
 func _ready() -> void:
-	hide()
+	$Toggle.pressed.connect(_toggle)
 	start_button.pressed.connect(_start)
 	choose_button.pressed.connect(_choose)
 	$Panel/Endings/Apocalypse.pressed.connect(hud.add_destiny.bind(&"apocalypse", 0.1))
@@ -29,9 +30,15 @@ func _ready() -> void:
 		choice_ring.chosen.connect(_on_chosen)
 
 
+func _toggle() -> void:
+	$Panel.visible = not $Panel.visible
+	marker.visible = $Panel.visible
+
+
 func _start() -> void:
 	if hud.is_deciding():
 		return
+	_testing = true
 	if choice_ring:
 		choice_ring.ask(TEST_CHOICES)
 	else:
@@ -49,8 +56,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not (event is InputEventKey and event.pressed and not event.echo):
 		return
 	if event.keycode == KEY_F1:
-		visible = not visible
-	elif event.keycode == KEY_T and visible:
+		_toggle()
+	elif event.keycode == KEY_T and $Panel.visible:
 		_start()
 
 
@@ -73,11 +80,18 @@ func _process(delta: float) -> void:
 
 
 func _on_chosen(index: int) -> void:
+	if not _testing:
+		return
+	_testing = false
 	_last_result = "Picked: " + TEST_CHOICES[index]
 	print("Decision: ", _last_result)
 
 
 func _on_decision_ended(timed_out: bool) -> void:
+	if not _testing:
+		return
+	if timed_out or not choice_ring:
+		_testing = false
 	if timed_out:
 		_last_result = "Time ran out: counted as \"do nothing\"."
 		print("Decision: ", _last_result)

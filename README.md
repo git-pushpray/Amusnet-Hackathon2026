@@ -6,13 +6,17 @@ A 2D choice-driven adventure about a crow chasing a walnut through a city (theme
 
 Open `project.godot` in **Godot 4.7.2** and press **F5**. The main scene is `scenes/main.tscn`.
 
+## Main menu
+
+The game opens zoomed in on the crow on the tree. Click the outlined walnut or press **Enter** or **Space** to start. The outline disappears on Play, and the HUD and debug button appear after the camera zooms out.
+
 ## Play
 
 The walnut bounces off the helmet of a delivery rider and lands on the bag. Steer the crow with **W A S D** and chase it. Fly down to land, use **A/D** to walk and **W** to take off. Near the delivery bag you can peck it or leave it; either way the rider later stops, looks around and rides on, and a cat strolls in a few seconds after the bag. At the intersection a low-flying crow can be hit by the bus, which restarts the run. Follow the walnut to the sewer grate, touch it to pick it up, then land at the far end of the street. **Enter** restarts.
 
 ## Test controls (debug panel, top right)
 
-- **F1**: show or hide the panel (hidden at start). **T** works only while it is shown.
+- **D button** or **F1** toggles the panel. **T** works while the panel is open.
 - **T** or **Start decision**: slows time, starts the 8 s clock and shows two test choices.
 - In the choice ring: **Left/Right** + **Enter**/**Space**, **1–2**, or the **mouse**. Doing nothing for 8 s counts as "do nothing" and pushes Ordinary one step.
 - **+10%** buttons push each ending (Apocalypse, Ordinary, Miracle); **Reset** clears them.

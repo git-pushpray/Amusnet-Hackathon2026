@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/choice_ring.tscn" id="3_choice"]
 [ext_resource type="PackedScene" path="res://scenes/map/street.tscn" id="4_street"]
 [ext_resource type="Shader" path="res://scenes/ui/shaders/shatter.gdshader" id="5_shatter"]
+[ext_resource type="PackedScene" path="res://scenes/ui/main_menu.tscn" id="6_menu"]
 
 [sub_resource type="ShaderMaterial" id="shatter_mat"]
 shader = ExtResource("5_shatter")
@@ -29,6 +30,7 @@ size_2d_override_stretch = true
 render_target_update_mode = 4
 
 [node name="Street" parent="World/MapView/Viewport" unique_id=1655326016 instance=ExtResource("4_street")]
+wait_for_start = true
 
 [node name="CharacterFrameHUD" parent="." unique_id=1083801925 instance=ExtResource("1_hud")]
 debug_keys = false
@@ -36,6 +38,8 @@ debug_keys = false
 [node name="ChoiceRing" parent="." unique_id=281574237 instance=ExtResource("3_choice")]
 
 [node name="DebugPanel" parent="." unique_id=2135573585 instance=ExtResource("2_debug")]
+
+[node name="MainMenu" parent="." instance=ExtResource("6_menu")]
 
 [node name="Shatter" type="CanvasLayer" parent="."]
 layer = 100
