@@ -70,7 +70,7 @@ What is in the game as of 2026-11-28 (after commit `7f139ec` on `main`, plus the
 | Apocalypse chain past the spilled paint | Only the first step (cat knocks the paint) |
 | Visual and audio change as destiny shifts | Not started; parallax and LUT variants exist |
 | Other premature endings (obstacle collision, lost walnut, cat in the sewer, closing passage) | Not started; only the bus crash exists |
-| Music and sound effects | None |
+| Music and sound effects | P1 set wired on branch `audio-files-integrated`; see [AUDIO_PLAN.md](AUDIO_PLAN.md). Rooftop ambiences and P2 polish not generated |
 
 ## Known limits
 

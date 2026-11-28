@@ -57,6 +57,12 @@ const TOP := 12.0
 const WALNUT_GROUND_ANIMATIONS := [
 	&"rolling_right", &"bouncing_on_pavement", &"gradually_stopping", &"being_pushed", &"fast_rolling",
 ]
+const WALNUT_ROLLING := [&"rolling_right", &"rolling_left", &"fast_rolling", &"slow_rolling"]
+const WALNUT_SOUNDS := {  # walnut animation -> one-shot sound when it starts
+	&"bouncing_on_pavement": &"walnut_bounce",
+	&"bounce_on_delivery_bag": &"walnut_bounce",
+	&"falling_through_sewer_grate": &"walnut_grate",
+}
 
 ## Per-frame wait for the story. Unlike the tree's signal it stops once a restart removes this node.
 signal ticked
@@ -100,6 +106,7 @@ var sunk := false       # the walnut has dropped through the crossroad grate
 
 
 func _ready() -> void:
+	Audio.reset()  # a reload after a crash or an ending starts on the main theme again
 	_load_sprites()
 	_spawn_npcs()
 	follow = walnut
@@ -262,6 +269,7 @@ func _steer(delta: float) -> void:
 			airborne = true
 			follow = crow
 			$CrowShadow.play("fly")
+			Audio.sfx(&"crow_flap")
 		else:
 			if not perched:
 				crow.position.x = clampf(crow.position.x + dir.x * SPEED * 0.5 * delta, LEFT, RIGHT)
@@ -323,11 +331,19 @@ func _nut(key: String) -> void:
 	else:
 		walnut.offset = Vector2(-12, -12)
 	walnut.play(key)
+	var anim := StringName(key)  # the tables are keyed by StringName
+	Audio.loop(&"walnut_roll", anim in WALNUT_ROLLING)
+	if WALNUT_SOUNDS.has(anim):
+		Audio.sfx(WALNUT_SOUNDS[anim])
 
 
 func _bird(key: String, offset: Vector2 = FEET) -> void:
 	crow.offset = offset
 	crow.play(key)
+	if key in ["09_pecking_walnut_on_tree", "22_pecking_delivery_bag"]:
+		Audio.sfx(&"crow_peck")
+	elif key == "30_surprised_reaction":
+		Audio.sfx(&"crow_caw")
 
 
 func _wait(seconds: float) -> void:
@@ -419,6 +435,7 @@ func _peck_bag() -> void:
 	await _move(crow, biker.position + BAG + Vector2(-11, 0), 0.35, Tween.TRANS_SINE, Tween.EASE_OUT)
 	_bird("22_pecking_delivery_bag", MID)
 	biker.play("17_braking_suddenly_RAW")
+	Audio.sfx(&"bike_brake")
 	_bump(2.0)
 	await crow.animation_finished
 	_bird("fly_dir_1_right", MID)
@@ -662,6 +679,7 @@ func _tug_balloon() -> void:
 	await _until_frame(crow, 10)
 	balloon.position = cart.position + Vector2(36, 18)
 	balloon.show()
+	Audio.sfx(&"balloon_squeak")
 	var wobble := create_tween()
 	wobble.tween_property(cart, "rotation", -0.04, 0.08)
 	wobble.tween_property(cart, "rotation", 0.03, 0.1)
@@ -674,6 +692,7 @@ func _tug_balloon() -> void:
 	await _wait(0.3)
 	dog.flip_h = balloon.position.x < dog.position.x
 	dog.play("look")
+	Audio.sfx(&"dog_bark")
 	await _wait(0.5)
 	var perk := create_tween()
 	perk.tween_property(dog, "position:y", dog.position.y - 4.0, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
@@ -731,6 +750,8 @@ func _bus_pass() -> bool:
 	await _wait(0.8)
 	_lamp(&"Red")
 	bus.show()
+	Audio.sfx(&"bus_horn")  # the hazard is heard before it is over the rise
+	Audio.loop(&"bus_engine", true)
 	var depth := BUS_FAR
 	var flicked := false
 	while depth > BUS_GONE:
@@ -745,6 +766,7 @@ func _bus_pass() -> bool:
 			lamp.visible = shown > 52.0  # headlight rows
 		bus.scale = Vector2.ONE * size
 		bus.position = Vector2(VANISH_X - BUS_DRIFT * (ahead - HORIZON), foot)
+		Audio.volume(&"bus_engine", clampf(1.5 / depth, 0.15, 1.0))  # swells as it comes closer
 		bus.z_index = 5 if foot > GROUND + 2.0 else 0  # in front of the crow once past its line
 		camera.offset = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * clampf((foot - 190.0) / 40.0, 0.0, 2.0)
 		if foot > GROUND - 4.0 and foot < GROUND + 24.0:
@@ -758,6 +780,7 @@ func _bus_pass() -> bool:
 				_flick()
 		await ticked
 	bus.hide()
+	Audio.loop(&"bus_engine", false)
 	camera.offset = Vector2.ZERO
 	_lamp(&"Green")
 	return true
@@ -789,11 +812,14 @@ func _crash() -> void:
 	crow.z_index = 10
 	crow.flip_h = false
 	_bird("31_cartoon_collision_reaction", MID)
+	Audio.loop(&"bus_engine", false)
+	Audio.sfx(&"crash_boing")
 	var tween := create_tween().set_parallel()
 	tween.tween_property(crow, "position", camera.get_screen_center_position(), 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tween.tween_property(crow, "scale", Vector2.ONE * 5.0, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	await tween.finished
 	shatter.get_parent().show()
+	Audio.sfx(&"glass_shatter")
 	var glass := create_tween()
 	glass.tween_method(func(v: float): shatter.material.set_shader_parameter("progress", v), 0.0, 1.0, 1.2)
 	await glass.finished
@@ -824,6 +850,7 @@ func _disturb_cat() -> void:
 	await _move(crow, Vector2(cat.position.x - 14, GROUND), 0.5, Tween.TRANS_SINE, Tween.EASE_OUT)
 	_bird("23_disturbing_cat")
 	await crow.animation_finished
+	Audio.sfx(&"cat_meow")
 	cat.texture = load("res://assets/city/details/cat_walking.png")
 	cat.modulate = GINGER
 	cat.position.y -= 0.5
@@ -831,6 +858,7 @@ func _disturb_cat() -> void:
 	$PaintCans.rotation = PI / 2
 	$PaintCans.position.y += 2
 	$PaintSplatter.show()
+	Audio.sfx(&"paint_spill")
 	_puff($PaintCans.position)
 	ring.hud.push_destiny(&"apocalypse")  # only once the consequence is on screen
 	await _move(cat, Vector2(cat.position.x + 260, cat.position.y), 2.8)
@@ -955,3 +983,5 @@ func _story() -> void:
 	light.tween_property(walnut, "modulate", Color.WHITE, 1.5)
 	await light.finished
 	done = true  # the mouse takes over here once the sewer is built
+	# shortcut: the ending track starts at the current end of the run; move this to the rooftop scene once it exists
+	Audio.to_ending(ring.hud.leading_destiny())

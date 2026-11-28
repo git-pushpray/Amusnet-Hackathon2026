@@ -30,7 +30,8 @@ scenes/main.tscn          Main scene. The map sits under the World node.
 scenes/map/               Street and park maps, walnut story, crow controls
 scenes/ui/                Character frame + decision clock, choice ring, debug panel
 scenes/ui/shaders/        Destiny colouring, time-stop grey, pixel scaling
-assets/                   City, crow and walnut sprites
+assets/                   City, crow and walnut sprites; assets/audio/ holds music and sound effects (docs/AUDIO_PLAN.md)
+scenes/audio/audio.gd     `Audio` autoload: music crossfades and sound effects
 art/ui/                   Frame, clock and choice ring sprites
 art/fonts/                VT323 (OFL licence included)
 docs/                     Game design document
