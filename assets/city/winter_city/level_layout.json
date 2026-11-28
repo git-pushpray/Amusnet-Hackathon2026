@@ -1,0 +1,3094 @@
+{
+ "world": [
+  3600,
+  432
+ ],
+ "base_line": 350,
+ "sidewalk": [
+  348,
+  380
+ ],
+ "road": [
+  384,
+  432
+ ],
+ "sidewalk_depths": {
+  "wall": 353,
+  "mid": 363,
+  "curb": 378
+ },
+ "side_street": [
+  2162,
+  2256
+ ],
+ "districts": {
+  "walnut_tree": [
+   0,
+   446
+  ],
+  "residential": [
+   446,
+   1227
+  ],
+  "alleyway": [
+   1227,
+   1338
+  ],
+  "commercial": [
+   1338,
+   2035
+  ],
+  "intersection": [
+   2035,
+   2500
+  ],
+  "town_square": [
+   2500,
+   3322
+  ],
+  "rooftops": [
+   3322,
+   3600
+  ]
+ },
+ "buildings": [
+  {
+   "id": "alley",
+   "name": "alley_passage",
+   "x": 1227,
+   "y": 216,
+   "w": 112,
+   "h": 134,
+   "wall": [
+    1227,
+    1338
+   ],
+   "district": "alleyway"
+  },
+  {
+   "id": "town_hall",
+   "name": "town_hall",
+   "x": 2839,
+   "y": 147,
+   "w": 143,
+   "h": 203,
+   "wall": [
+    2846,
+    2974
+   ],
+   "district": "town_square"
+  },
+  {
+   "id": "apartment",
+   "name": "apartment_fire_escape",
+   "x": 3341,
+   "y": 152,
+   "w": 113,
+   "h": 198,
+   "wall": [
+    3346,
+    3447
+   ],
+   "district": "rooftops"
+  },
+  {
+   "id": "house_cream",
+   "name": "house_cream",
+   "x": 852,
+   "y": 168,
+   "w": 117,
+   "h": 182,
+   "wall": [
+    857,
+    964
+   ],
+   "district": "residential"
+  },
+  {
+   "id": "house_blue",
+   "name": "house_blue",
+   "x": 2259,
+   "y": 168,
+   "w": 117,
+   "h": 182,
+   "wall": [
+    2264,
+    2371
+   ],
+   "district": "intersection"
+  },
+  {
+   "id": "house_bluegray",
+   "name": "house_bluegray",
+   "x": 961,
+   "y": 179,
+   "w": 97,
+   "h": 171,
+   "wall": [
+    965,
+    1049
+   ],
+   "district": "residential"
+  },
+  {
+   "id": "house_rose",
+   "name": "house_rose",
+   "x": 2368,
+   "y": 179,
+   "w": 97,
+   "h": 171,
+   "wall": [
+    2372,
+    2456
+   ],
+   "district": "intersection"
+  },
+  {
+   "id": "house_narrow_burgundy",
+   "name": "house_narrow_burgundy",
+   "x": 1163,
+   "y": 181,
+   "w": 96,
+   "h": 169,
+   "wall": [
+    1180,
+    1236
+   ],
+   "district": "residential"
+  },
+  {
+   "id": "house_brick",
+   "name": "house_brick",
+   "x": 757,
+   "y": 184,
+   "w": 104,
+   "h": 166,
+   "wall": [
+    761,
+    856
+   ],
+   "district": "residential"
+  },
+  {
+   "id": "house_brick_end",
+   "name": "house_brick",
+   "x": 3444,
+   "y": 184,
+   "w": 104,
+   "h": 166,
+   "wall": [
+    3448,
+    3543
+   ],
+   "district": "rooftops"
+  },
+  {
+   "id": "bookshop",
+   "name": "bookshop",
+   "x": 1926,
+   "y": 186,
+   "w": 100,
+   "h": 164,
+   "wall": [
+    1930,
+    2014
+   ],
+   "district": "commercial"
+  },
+  {
+   "id": "cafe",
+   "name": "cafe",
+   "x": 1321,
+   "y": 187,
+   "w": 119,
+   "h": 163,
+   "wall": [
+    1329,
+    1427
+   ],
+   "district": "commercial"
+  },
+  {
+   "id": "pizza",
+   "name": "pizza",
+   "x": 1516,
+   "y": 198,
+   "w": 109,
+   "h": 152,
+   "wall": [
+    1522,
+    1619
+   ],
+   "district": "commercial"
+  },
+  {
+   "id": "bakery",
+   "name": "bakery",
+   "x": 1415,
+   "y": 200,
+   "w": 111,
+   "h": 150,
+   "wall": [
+    1428,
+    1521
+   ],
+   "district": "commercial"
+  },
+  {
+   "id": "flowershop",
+   "name": "flowershop",
+   "x": 1834,
+   "y": 206,
+   "w": 104,
+   "h": 144,
+   "wall": [
+    1840,
+    1929
+   ],
+   "district": "commercial"
+  },
+  {
+   "id": "grocery",
+   "name": "grocery",
+   "x": 1730,
+   "y": 209,
+   "w": 118,
+   "h": 141,
+   "wall": [
+    1738,
+    1839
+   ],
+   "district": "commercial"
+  },
+  {
+   "id": "cornershop",
+   "name": "cornershop",
+   "x": 2058,
+   "y": 213,
+   "w": 99,
+   "h": 137,
+   "wall": [
+    2059,
+    2154
+   ],
+   "district": "intersection"
+  },
+  {
+   "id": "cottage",
+   "name": "house_wooden",
+   "x": 579,
+   "y": 237,
+   "w": 111,
+   "h": 113,
+   "wall": [
+    590,
+    676
+   ],
+   "district": "residential"
+  }
+ ],
+ "back_row": [
+  {
+   "name": "house_brick",
+   "wall_left": 1066
+  },
+  {
+   "name": "apartment_fire_escape",
+   "wall_left": 1640
+  },
+  {
+   "name": "house_cream",
+   "wall_left": 2010
+  },
+  {
+   "name": "house_bluegray",
+   "wall_left": 2170
+  },
+  {
+   "name": "house_brick",
+   "wall_left": 2492
+  },
+  {
+   "name": "house_blue",
+   "wall_left": 2589
+  },
+  {
+   "name": "house_narrow_burgundy",
+   "wall_left": 3052
+  },
+  {
+   "name": "house_bluegray",
+   "wall_left": 3109
+  }
+ ],
+ "props": [
+  {
+   "asset": "props/street_lamp.png",
+   "x": 452,
+   "y": 378,
+   "dest": [
+    "ordinary",
+    "miracle"
+   ],
+   "district": "",
+   "tag": "street_lamp",
+   "layer": "L5f",
+   "flip": false
+  },
+  {
+   "asset": "destiny/lamp_bent_violet.png",
+   "x": 452,
+   "y": 378,
+   "dest": [
+    "apocalypse"
+   ],
+   "district": "",
+   "tag": "street_lamp_bent",
+   "layer": "L5f",
+   "flip": false
+  },
+  {
+   "asset": "props/street_lamp.png",
+   "x": 859,
+   "y": 378,
+   "dest": [
+    "ordinary",
+    "miracle"
+   ],
+   "district": "",
+   "tag": "street_lamp",
+   "layer": "L5f",
+   "flip": false
+  },
+  {
+   "asset": "destiny/lamp_bent_violet.png",
+   "x": 859,
+   "y": 378,
+   "dest": [
+    "apocalypse"
+   ],
+   "district": "",
+   "tag": "street_lamp_bent",
+   "layer": "L5f",
+   "flip": false
+  },
+  {
+   "asset": "props/street_lamp.png",
+   "x": 1177,
+   "y": 378,
+   "dest": [
+    "ordinary",
+    "miracle"
+   ],
+   "district": "",
+   "tag": "street_lamp",
+   "layer": "L5f",
+   "flip": false
+  },
+  {
+   "asset": "destiny/lamp_bent_violet.png",
+   "x": 1177,
+   "y": 378,
+   "dest": [
+    "apocalypse"
+   ],
+   "district": "",
+   "tag": "street_lamp_bent",
+   "layer": "L5f",
+   "flip": false
+  },
+  {
+   "asset": "props/street_lamp.png",
+   "x": 1441,
+   "y": 378,
+   "dest": [
+    "ordinary",
+    "miracle"
+   ],
+   "district": "",
+   "tag": "street_lamp",
+   "layer": "L5f",
+   "flip": false
+  },
+  {
+   "asset": "destiny/lamp_bent_violet.png",
+   "x": 1441,
+   "y": 378,
+   "dest": [
+    "apocalypse"
+   ],
+   "district": "",
+   "tag": "street_lamp_bent",
+   "layer": "L5f",
+   "flip": false
+  },
+  {
+   "asset": "props/street_lamp.png",
+   "x": 1835,
+   "y": 378,
+   "dest": [
+    "ordinary",
+    "miracle"
+   ],
+   "district": "",
+   "tag": "street_lamp",
+   "layer": "L5f",
+   "flip": false
+  },
+  {
+   "asset": "destiny/lamp_bent_violet.png",
+   "x": 1835,
+   "y": 378,
+   "dest": [
+    "apocalypse"
+   ],
+   "district": "",
+   "tag": "street_lamp_bent",
+   "layer": "L5f",
+   "flip": false
+  },
+  {
+   "asset": "props/street_lamp.png",
+   "x": 2482,
+   "y": 378,
+   "dest": [
+    "ordinary",
+    "miracle"
+   ],
+   "district": "",
+   "tag": "street_lamp",
+   "layer": "L5f",
+   "flip": false
+  },
+  {
+   "asset": "destiny/lamp_bent_violet.png",
+   "x": 2482,
+   "y": 378,
+   "dest": [
+    "apocalypse"
+   ],
+   "district": "",
+   "tag": "street_lamp_bent",
+   "layer": "L5f",
+   "flip": false
+  },
+  {
+   "asset": "props/street_lamp.png",
+   "x": 2830,
+   "y": 378,
+   "dest": [
+    "ordinary",
+    "miracle"
+   ],
+   "district": "",
+   "tag": "street_lamp",
+   "layer": "L5f",
+   "flip": false
+  },
+  {
+   "asset": "destiny/lamp_bent_violet.png",
+   "x": 2830,
+   "y": 378,
+   "dest": [
+    "apocalypse"
+   ],
+   "district": "",
+   "tag": "street_lamp_bent",
+   "layer": "L5f",
+   "flip": false
+  },
+  {
+   "asset": "props/street_lamp.png",
+   "x": 2990,
+   "y": 378,
+   "dest": [
+    "ordinary",
+    "miracle"
+   ],
+   "district": "",
+   "tag": "street_lamp",
+   "layer": "L5f",
+   "flip": false
+  },
+  {
+   "asset": "destiny/lamp_bent_violet.png",
+   "x": 2990,
+   "y": 378,
+   "dest": [
+    "apocalypse"
+   ],
+   "district": "",
+   "tag": "street_lamp_bent",
+   "layer": "L5f",
+   "flip": false
+  },
+  {
+   "asset": "props/street_lamp.png",
+   "x": 3409,
+   "y": 378,
+   "dest": [
+    "ordinary",
+    "miracle"
+   ],
+   "district": "",
+   "tag": "street_lamp",
+   "layer": "L5f",
+   "flip": false
+  },
+  {
+   "asset": "destiny/lamp_bent_violet.png",
+   "x": 3409,
+   "y": 378,
+   "dest": [
+    "apocalypse"
+   ],
+   "district": "",
+   "tag": "street_lamp_bent",
+   "layer": "L5f",
+   "flip": false
+  },
+  {
+   "asset": "vegetation/grass_tufts.png",
+   "x": 92,
+   "y": 338,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "district": "walnut_tree",
+   "tag": "",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "vegetation/grass_tufts.png",
+   "x": 300,
+   "y": 336,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "district": "walnut_tree",
+   "tag": "",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "vegetation/snow_mound_sprig.png",
+   "x": 40,
+   "y": 346,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "district": "walnut_tree",
+   "tag": "",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "vegetation/pine_small.png",
+   "x": 268,
+   "y": 334,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "district": "walnut_tree",
+   "tag": "",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "details/bird_feeder.png",
+   "x": 352,
+   "y": 341,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "district": "walnut_tree",
+   "tag": "",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "props/bench_snow.png",
+   "x": 409,
+   "y": 363,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "district": "walnut_tree",
+   "tag": "bench",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "vegetation/fir_tall.png",
+   "x": 486,
+   "y": 353,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "district": "residential",
+   "tag": "anim:fir",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "vegetation/berry_bush.png",
+   "x": 552,
+   "y": 353,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "district": "residential",
+   "tag": "",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "vegetation/picket_fence.png",
+   "x": 498,
+   "y": 363,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "district": "residential",
+   "tag": "",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "vegetation/picket_fence.png",
+   "x": 559,
+   "y": 363,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "district": "residential",
+   "tag": "",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "props/firewood_pile.png",
+   "x": 690,
+   "y": 353,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "district": "residential",
+   "tag": "",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "vegetation/birch_bare.png",
+   "x": 729,
+   "y": 353,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "district": "residential",
+   "tag": "",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "details/snowman.png",
+   "x": 710,
+   "y": 366,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "district": "residential",
+   "tag": "",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "details/sled.png",
+   "x": 732,
+   "y": 368,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "district": "residential",
+   "tag": "",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "details/footprints_boots.png",
+   "x": 724,
+   "y": 362,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "district": "residential",
+   "tag": "decal",
+   "layer": "L6",
+   "flip": false
+  },
+  {
+   "asset": "props/shovel_broom.png",
+   "x": 767,
+   "y": 353,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "district": "residential",
+   "tag": "",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "vegetation/rosebush_burlap.png",
+   "x": 936,
+   "y": 353,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "district": "residential",
+   "tag": "",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "props/trash_can.png",
+   "x": 1041,
+   "y": 353,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "district": "residential",
+   "tag": "",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "vegetation/fir_tall.png",
+   "x": 1073,
+   "y": 353,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "district": "residential",
+   "tag": "anim:fir",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "vegetation/birch_bare.png",
+   "x": 1147,
+   "y": 353,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "district": "residential",
+   "tag": "",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "vegetation/berry_bush.png",
+   "x": 1107,
+   "y": 353,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "district": "residential",
+   "tag": "",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "props/bench_snow.png",
+   "x": 1113,
+   "y": 363,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "district": "residential",
+   "tag": "bench",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "vegetation/hedge_snow.png",
+   "x": 1067,
+   "y": 363,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "district": "residential",
+   "tag": "",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "details/pigeon.png",
+   "x": 1155,
+   "y": 367,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "district": "residential",
+   "tag": "",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "details/cat_walking.png",
+   "x": 1296,
+   "y": 361,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "district": "alleyway",
+   "tag": "cat_alley",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "details/pawprints_cat.png",
+   "x": 1282,
+   "y": 362,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "district": "alleyway",
+   "tag": "decal",
+   "layer": "L6",
+   "flip": false
+  },
+  {
+   "asset": "props/cardboard_boxes.png",
+   "x": 1243,
+   "y": 353,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "district": "alleyway",
+   "tag": "",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "props/cafe_table_chairs.png",
+   "x": 1388,
+   "y": 363,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "district": "commercial",
+   "tag": "cafe_terrace",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "details/cat_sleeping.png",
+   "x": 1473,
+   "y": 355,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "district": "commercial",
+   "tag": "sleeping_cat",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "props/newspaper_box.png",
+   "x": 1530,
+   "y": 353,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "district": "commercial",
+   "tag": "",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "props/bicycle_forgotten.png",
+   "x": 1605,
+   "y": 353,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "district": "commercial",
+   "tag": "forgotten_bicycle",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "details/fire_hydrant.png",
+   "x": 1570,
+   "y": 378,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "district": "commercial",
+   "tag": "",
+   "layer": "L5f",
+   "flip": false
+  },
+  {
+   "asset": "props/bike_rack.png",
+   "x": 1653,
+   "y": 353,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "district": "commercial",
+   "tag": "",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "vegetation/sidewalk_tree_grate.png",
+   "x": 1697,
+   "y": 378,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "district": "commercial",
+   "tag": "",
+   "layer": "L5f",
+   "flip": false
+  },
+  {
+   "asset": "details/newspaper_snow.png",
+   "x": 1639,
+   "y": 365,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "district": "commercial",
+   "tag": "newspaper",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "details/snowbank_small.png",
+   "x": 1725,
+   "y": 378,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "district": "commercial",
+   "tag": "",
+   "layer": "L5f",
+   "flip": false
+  },
+  {
+   "asset": "props/flower_pots.png",
+   "x": 1915,
+   "y": 353,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "district": "commercial",
+   "tag": "",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "vegetation/planter_evergreen.png",
+   "x": 2006,
+   "y": 353,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "district": "commercial",
+   "tag": "",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "props/bench_snow.png",
+   "x": 1959,
+   "y": 363,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "district": "commercial",
+   "tag": "bench",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "props/trash_can.png",
+   "x": 2034,
+   "y": 353,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "district": "commercial",
+   "tag": "",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "details/milk_crate.png",
+   "x": 2050,
+   "y": 353,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "district": "commercial",
+   "tag": "",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "props/traffic_light.png",
+   "x": 2155,
+   "y": 378,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "district": "intersection",
+   "tag": "traffic_light",
+   "layer": "L5f",
+   "flip": false
+  },
+  {
+   "asset": "props/traffic_light.png",
+   "x": 2262,
+   "y": 378,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "district": "intersection",
+   "tag": "traffic_light",
+   "layer": "L5f",
+   "flip": true
+  },
+  {
+   "asset": "props/crossing_sign.png",
+   "x": 2278,
+   "y": 378,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "district": "intersection",
+   "tag": "",
+   "layer": "L5f",
+   "flip": false
+  },
+  {
+   "asset": "large/utility_pole.png",
+   "x": 2302,
+   "y": 378,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "district": "intersection",
+   "tag": "utility_pole",
+   "layer": "L5f",
+   "flip": false
+  },
+  {
+   "asset": "large/utility_pole.png",
+   "x": 2461,
+   "y": 378,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "district": "intersection",
+   "tag": "utility_pole",
+   "layer": "L5f",
+   "flip": false
+  },
+  {
+   "asset": "large/bus_shelter.png",
+   "x": 2385,
+   "y": 376,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "district": "intersection",
+   "tag": "bus_stop",
+   "layer": "L5f",
+   "flip": false
+  },
+  {
+   "asset": "props/bus_stop_sign.png",
+   "x": 2449,
+   "y": 378,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "district": "intersection",
+   "tag": "",
+   "layer": "L5f",
+   "flip": false
+  },
+  {
+   "asset": "props/post_box.png",
+   "x": 2275,
+   "y": 353,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "district": "intersection",
+   "tag": "",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "details/parking_meter.png",
+   "x": 2495,
+   "y": 378,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "district": "intersection",
+   "tag": "",
+   "layer": "L5f",
+   "flip": false
+  },
+  {
+   "asset": "details/sewer_grate.png",
+   "x": 2390,
+   "y": 404,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "district": "intersection",
+   "tag": "sewer_grate_walnut",
+   "layer": "L6",
+   "flip": false
+  },
+  {
+   "asset": "details/manhole_cover.png",
+   "x": 2215,
+   "y": 372,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "district": "intersection",
+   "tag": "manhole",
+   "layer": "L6",
+   "flip": false
+  },
+  {
+   "asset": "details/curb_drain.png",
+   "x": 2372,
+   "y": 384,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "district": "intersection",
+   "tag": "",
+   "layer": "L6",
+   "flip": false
+  },
+  {
+   "asset": "details/frozen_puddle.png",
+   "x": 2095,
+   "y": 392,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "district": "intersection",
+   "tag": "puddle",
+   "layer": "L6",
+   "flip": false
+  },
+  {
+   "asset": "vegetation/hedge_snow.png",
+   "x": 2482,
+   "y": 353,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "district": "town_square",
+   "tag": "",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "details/easel_painting.png",
+   "x": 2590,
+   "y": 363,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "district": "town_square",
+   "tag": "street_artist",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "details/paint_supplies.png",
+   "x": 2610,
+   "y": 365,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "district": "town_square",
+   "tag": "",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "large/fountain_frozen.png",
+   "x": 2690,
+   "y": 367,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "district": "town_square",
+   "tag": "fountain",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "props/bench_snow.png",
+   "x": 2770,
+   "y": 363,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "district": "town_square",
+   "tag": "bench",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "vegetation/fir_tall.png",
+   "x": 2806,
+   "y": 353,
+   "dest": [
+    "ordinary",
+    "apocalypse"
+   ],
+   "district": "town_square",
+   "tag": "anim:fir",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "vegetation/fir_tall.png",
+   "x": 3018,
+   "y": 353,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "district": "town_square",
+   "tag": "anim:fir",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "props/bench_snow.png",
+   "x": 3078,
+   "y": 363,
+   "dest": [
+    "ordinary",
+    "apocalypse"
+   ],
+   "district": "town_square",
+   "tag": "bench",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "details/dog_sitting.png",
+   "x": 3118,
+   "y": 366,
+   "dest": [
+    "ordinary",
+    "miracle"
+   ],
+   "district": "town_square",
+   "tag": "dog",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "large/balloon_cart.png",
+   "x": 3174,
+   "y": 365,
+   "dest": [
+    "ordinary",
+    "miracle"
+   ],
+   "district": "town_square",
+   "tag": "balloon_vendor",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "details/guitar_case_coins.png",
+   "x": 3244,
+   "y": 366,
+   "dest": [
+    "ordinary",
+    "miracle"
+   ],
+   "district": "town_square",
+   "tag": "street_performer",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "details/top_hat_coins.png",
+   "x": 3266,
+   "y": 366,
+   "dest": [
+    "ordinary",
+    "miracle"
+   ],
+   "district": "town_square",
+   "tag": "",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "vegetation/hedge_snow.png",
+   "x": 3312,
+   "y": 353,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "district": "town_square",
+   "tag": "",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "props/trash_can.png",
+   "x": 3366,
+   "y": 353,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "district": "rooftops",
+   "tag": "",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "details/barrel_snow.png",
+   "x": 3535,
+   "y": 353,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "district": "rooftops",
+   "tag": "",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "vegetation/pine_small.png",
+   "x": 3582,
+   "y": 353,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "district": "rooftops",
+   "tag": "",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "vegetation/snowbank_large.png",
+   "x": 3566,
+   "y": 378,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "district": "rooftops",
+   "tag": "",
+   "layer": "L5f",
+   "flip": false
+  },
+  {
+   "asset": "destiny/paint_splatter_glow.png",
+   "x": 532,
+   "y": 364,
+   "dest": [
+    "apocalypse"
+   ],
+   "district": "",
+   "tag": "decal",
+   "layer": "L6",
+   "flip": false
+  },
+  {
+   "asset": "destiny/paint_splatter_glow.png",
+   "x": 1204,
+   "y": 366,
+   "dest": [
+    "apocalypse"
+   ],
+   "district": "",
+   "tag": "decal",
+   "layer": "L6",
+   "flip": false
+  },
+  {
+   "asset": "destiny/paint_splatter_glow.png",
+   "x": 1610,
+   "y": 363,
+   "dest": [
+    "apocalypse"
+   ],
+   "district": "",
+   "tag": "decal",
+   "layer": "L6",
+   "flip": false
+  },
+  {
+   "asset": "destiny/paint_splatter_glow.png",
+   "x": 2232,
+   "y": 362,
+   "dest": [
+    "apocalypse"
+   ],
+   "district": "",
+   "tag": "decal",
+   "layer": "L6",
+   "flip": false
+  },
+  {
+   "asset": "destiny/paint_splatter_glow.png",
+   "x": 2706,
+   "y": 365,
+   "dest": [
+    "apocalypse"
+   ],
+   "district": "",
+   "tag": "decal",
+   "layer": "L6",
+   "flip": false
+  },
+  {
+   "asset": "destiny/paint_splatter_glow.png",
+   "x": 3236,
+   "y": 363,
+   "dest": [
+    "apocalypse"
+   ],
+   "district": "",
+   "tag": "decal",
+   "layer": "L6",
+   "flip": false
+  },
+  {
+   "asset": "destiny/footprints_glow.png",
+   "x": 760,
+   "y": 376,
+   "dest": [
+    "apocalypse"
+   ],
+   "district": "",
+   "tag": "decal",
+   "layer": "L6",
+   "flip": false
+  },
+  {
+   "asset": "destiny/footprints_glow.png",
+   "x": 1384,
+   "y": 376,
+   "dest": [
+    "apocalypse"
+   ],
+   "district": "",
+   "tag": "decal",
+   "layer": "L6",
+   "flip": false
+  },
+  {
+   "asset": "destiny/footprints_glow.png",
+   "x": 1990,
+   "y": 376,
+   "dest": [
+    "apocalypse"
+   ],
+   "district": "",
+   "tag": "decal",
+   "layer": "L6",
+   "flip": false
+  },
+  {
+   "asset": "destiny/footprints_glow.png",
+   "x": 2590,
+   "y": 376,
+   "dest": [
+    "apocalypse"
+   ],
+   "district": "",
+   "tag": "decal",
+   "layer": "L6",
+   "flip": false
+  },
+  {
+   "asset": "destiny/footprints_glow.png",
+   "x": 3120,
+   "y": 376,
+   "dest": [
+    "apocalypse"
+   ],
+   "district": "",
+   "tag": "decal",
+   "layer": "L6",
+   "flip": false
+  },
+  {
+   "asset": "destiny/crack_crimson.png",
+   "x": 1010,
+   "y": 420,
+   "dest": [
+    "apocalypse"
+   ],
+   "district": "",
+   "tag": "decal",
+   "layer": "L6",
+   "flip": false
+  },
+  {
+   "asset": "destiny/crack_crimson.png",
+   "x": 1720,
+   "y": 420,
+   "dest": [
+    "apocalypse"
+   ],
+   "district": "",
+   "tag": "decal",
+   "layer": "L6",
+   "flip": false
+  },
+  {
+   "asset": "destiny/crack_crimson.png",
+   "x": 2468,
+   "y": 420,
+   "dest": [
+    "apocalypse"
+   ],
+   "district": "",
+   "tag": "decal",
+   "layer": "L6",
+   "flip": false
+  },
+  {
+   "asset": "destiny/crack_crimson.png",
+   "x": 3006,
+   "y": 420,
+   "dest": [
+    "apocalypse"
+   ],
+   "district": "",
+   "tag": "decal",
+   "layer": "L6",
+   "flip": false
+  },
+  {
+   "asset": "destiny/debris_floating.png",
+   "x": 316,
+   "y": 150,
+   "dest": [
+    "apocalypse"
+   ],
+   "district": "",
+   "tag": "float",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "destiny/debris_floating.png",
+   "x": 812,
+   "y": 104,
+   "dest": [
+    "apocalypse"
+   ],
+   "district": "",
+   "tag": "float",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "destiny/debris_floating.png",
+   "x": 1500,
+   "y": 146,
+   "dest": [
+    "apocalypse"
+   ],
+   "district": "",
+   "tag": "float",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "destiny/debris_floating.png",
+   "x": 2160,
+   "y": 92,
+   "dest": [
+    "apocalypse"
+   ],
+   "district": "",
+   "tag": "float",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "destiny/debris_floating.png",
+   "x": 2690,
+   "y": 132,
+   "dest": [
+    "apocalypse"
+   ],
+   "district": "",
+   "tag": "float",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "destiny/debris_floating.png",
+   "x": 3420,
+   "y": 100,
+   "dest": [
+    "apocalypse"
+   ],
+   "district": "",
+   "tag": "float",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "destiny/anomaly_orb.png",
+   "x": 640,
+   "y": 186,
+   "dest": [
+    "apocalypse"
+   ],
+   "district": "",
+   "tag": "float",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "destiny/anomaly_orb.png",
+   "x": 1290,
+   "y": 166,
+   "dest": [
+    "apocalypse"
+   ],
+   "district": "",
+   "tag": "float",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "destiny/anomaly_orb.png",
+   "x": 1930,
+   "y": 154,
+   "dest": [
+    "apocalypse"
+   ],
+   "district": "",
+   "tag": "float",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "destiny/anomaly_orb.png",
+   "x": 3050,
+   "y": 118,
+   "dest": [
+    "apocalypse"
+   ],
+   "district": "",
+   "tag": "float",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "destiny/rift_crimson.png",
+   "x": 2920,
+   "y": 310,
+   "dest": [
+    "apocalypse"
+   ],
+   "district": "",
+   "tag": "rift",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "large/festival_stall.png",
+   "x": 1679,
+   "y": 366,
+   "dest": [
+    "miracle"
+   ],
+   "district": "",
+   "tag": "festival_stall",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "large/festival_stall.png",
+   "x": 2520,
+   "y": 366,
+   "dest": [
+    "miracle"
+   ],
+   "district": "",
+   "tag": "festival_stall",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "large/festival_stall.png",
+   "x": 3080,
+   "y": 366,
+   "dest": [
+    "miracle"
+   ],
+   "district": "",
+   "tag": "festival_stall",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "large/festive_tree_large.png",
+   "x": 2804,
+   "y": 353,
+   "dest": [
+    "miracle"
+   ],
+   "district": "",
+   "tag": "festival_tree",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "large/performance_stage.png",
+   "x": 3254,
+   "y": 365,
+   "dest": [
+    "miracle"
+   ],
+   "district": "",
+   "tag": "stage",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "destiny/balloons_bunch.png",
+   "x": 708,
+   "y": 226,
+   "dest": [
+    "miracle"
+   ],
+   "district": "",
+   "tag": "anim:balloons",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "destiny/balloons_bunch.png",
+   "x": 1236,
+   "y": 196,
+   "dest": [
+    "miracle"
+   ],
+   "district": "",
+   "tag": "anim:balloons",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "destiny/balloons_bunch.png",
+   "x": 2012,
+   "y": 212,
+   "dest": [
+    "miracle"
+   ],
+   "district": "",
+   "tag": "anim:balloons",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "destiny/balloons_bunch.png",
+   "x": 2398,
+   "y": 168,
+   "dest": [
+    "miracle"
+   ],
+   "district": "",
+   "tag": "anim:balloons",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "destiny/balloons_bunch.png",
+   "x": 2712,
+   "y": 204,
+   "dest": [
+    "miracle"
+   ],
+   "district": "",
+   "tag": "anim:balloons",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "destiny/balloons_bunch.png",
+   "x": 3330,
+   "y": 150,
+   "dest": [
+    "miracle"
+   ],
+   "district": "",
+   "tag": "anim:balloons",
+   "layer": "L5",
+   "flip": false
+  },
+  {
+   "asset": "destiny/confetti_snow.png",
+   "x": 2786,
+   "y": 364,
+   "dest": [
+    "miracle"
+   ],
+   "district": "",
+   "tag": "decal",
+   "layer": "L6",
+   "flip": false
+  }
+ ],
+ "anims": [
+  {
+   "anim": "alley_passage_windows_on",
+   "x": 1227,
+   "y": 216,
+   "dest": [
+    "ordinary",
+    "miracle"
+   ],
+   "layer": "L5",
+   "kind": "windows"
+  },
+  {
+   "anim": "town_hall_windows_on",
+   "x": 2839,
+   "y": 147,
+   "dest": [
+    "ordinary",
+    "miracle"
+   ],
+   "layer": "L5",
+   "kind": "windows"
+  },
+  {
+   "anim": "chimney_smoke",
+   "x": 3415,
+   "y": 83,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "layer": "L5"
+  },
+  {
+   "anim": "apartment_fire_escape_windows_on",
+   "x": 3341,
+   "y": 152,
+   "dest": [
+    "ordinary",
+    "miracle"
+   ],
+   "layer": "L5",
+   "kind": "windows"
+  },
+  {
+   "anim": "chimney_smoke",
+   "x": 855,
+   "y": 92,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "layer": "L5"
+  },
+  {
+   "anim": "chimney_smoke",
+   "x": 929,
+   "y": 92,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "layer": "L5"
+  },
+  {
+   "anim": "house_cream_windows_on",
+   "x": 852,
+   "y": 168,
+   "dest": [
+    "ordinary",
+    "miracle"
+   ],
+   "layer": "L5",
+   "kind": "windows"
+  },
+  {
+   "anim": "chimney_smoke",
+   "x": 2262,
+   "y": 92,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "layer": "L5"
+  },
+  {
+   "anim": "chimney_smoke",
+   "x": 2336,
+   "y": 92,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "layer": "L5"
+  },
+  {
+   "anim": "house_blue_windows_on",
+   "x": 2259,
+   "y": 168,
+   "dest": [
+    "ordinary",
+    "miracle"
+   ],
+   "layer": "L5",
+   "kind": "windows"
+  },
+  {
+   "anim": "chimney_smoke",
+   "x": 965,
+   "y": 111,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "layer": "L5"
+  },
+  {
+   "anim": "house_bluegray_windows_on",
+   "x": 961,
+   "y": 179,
+   "dest": [
+    "ordinary",
+    "miracle"
+   ],
+   "layer": "L5",
+   "kind": "windows"
+  },
+  {
+   "anim": "chimney_smoke",
+   "x": 2372,
+   "y": 111,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "layer": "L5"
+  },
+  {
+   "anim": "house_rose_windows_on",
+   "x": 2368,
+   "y": 179,
+   "dest": [
+    "ordinary",
+    "miracle"
+   ],
+   "layer": "L5",
+   "kind": "windows"
+  },
+  {
+   "anim": "house_narrow_burgundy_windows_on",
+   "x": 1163,
+   "y": 181,
+   "dest": [
+    "ordinary",
+    "miracle"
+   ],
+   "layer": "L5",
+   "kind": "windows"
+  },
+  {
+   "anim": "chimney_smoke",
+   "x": 820,
+   "y": 108,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "layer": "L5"
+  },
+  {
+   "anim": "house_brick_windows_on",
+   "x": 757,
+   "y": 184,
+   "dest": [
+    "ordinary",
+    "miracle"
+   ],
+   "layer": "L5",
+   "kind": "windows"
+  },
+  {
+   "anim": "chimney_smoke",
+   "x": 3507,
+   "y": 108,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "layer": "L5"
+  },
+  {
+   "anim": "house_brick_windows_on",
+   "x": 3444,
+   "y": 184,
+   "dest": [
+    "ordinary",
+    "miracle"
+   ],
+   "layer": "L5",
+   "kind": "windows"
+  },
+  {
+   "anim": "chimney_smoke",
+   "x": 1981,
+   "y": 112,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "layer": "L5"
+  },
+  {
+   "anim": "bookshop_windows_on",
+   "x": 1926,
+   "y": 186,
+   "dest": [
+    "ordinary",
+    "miracle"
+   ],
+   "layer": "L5",
+   "kind": "windows"
+  },
+  {
+   "anim": "chimney_smoke",
+   "x": 1400,
+   "y": 113,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "layer": "L5"
+  },
+  {
+   "anim": "cafe_windows_on",
+   "x": 1321,
+   "y": 187,
+   "dest": [
+    "ordinary",
+    "miracle"
+   ],
+   "layer": "L5",
+   "kind": "windows"
+  },
+  {
+   "anim": "chimney_smoke",
+   "x": 1596,
+   "y": 122,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "layer": "L5"
+  },
+  {
+   "anim": "pizza_windows_on",
+   "x": 1516,
+   "y": 198,
+   "dest": [
+    "ordinary",
+    "miracle"
+   ],
+   "layer": "L5",
+   "kind": "windows"
+  },
+  {
+   "anim": "chimney_smoke",
+   "x": 1487,
+   "y": 124,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "layer": "L5"
+  },
+  {
+   "anim": "bakery_windows_on",
+   "x": 1415,
+   "y": 200,
+   "dest": [
+    "ordinary",
+    "miracle"
+   ],
+   "layer": "L5",
+   "kind": "windows"
+  },
+  {
+   "anim": "chimney_smoke",
+   "x": 1902,
+   "y": 129,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "layer": "L5"
+  },
+  {
+   "anim": "flowershop_windows_on",
+   "x": 1834,
+   "y": 206,
+   "dest": [
+    "ordinary",
+    "miracle"
+   ],
+   "layer": "L5",
+   "kind": "windows"
+  },
+  {
+   "anim": "chimney_smoke",
+   "x": 1809,
+   "y": 132,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "layer": "L5"
+  },
+  {
+   "anim": "grocery_windows_on",
+   "x": 1730,
+   "y": 209,
+   "dest": [
+    "ordinary",
+    "miracle"
+   ],
+   "layer": "L5",
+   "kind": "windows"
+  },
+  {
+   "anim": "cornershop_windows_on",
+   "x": 2058,
+   "y": 213,
+   "dest": [
+    "ordinary",
+    "miracle"
+   ],
+   "layer": "L5",
+   "kind": "windows"
+  },
+  {
+   "anim": "chimney_smoke",
+   "x": 637,
+   "y": 160,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "layer": "L5"
+  },
+  {
+   "anim": "house_wooden_windows_on",
+   "x": 579,
+   "y": 237,
+   "dest": [
+    "ordinary",
+    "miracle"
+   ],
+   "layer": "L5",
+   "kind": "windows"
+  },
+  {
+   "anim": "walnut_tree_sway",
+   "x": 103,
+   "y": 118,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "layer": "L5",
+   "kind": "replaces_static"
+  },
+  {
+   "anim": "street_lamp_flicker",
+   "x": 420,
+   "y": 317,
+   "dest": [
+    "ordinary",
+    "miracle"
+   ],
+   "layer": "L5f",
+   "kind": "evening"
+  },
+  {
+   "anim": "street_lamp_light_pool_flicker",
+   "x": 416,
+   "y": 369,
+   "dest": [
+    "ordinary",
+    "miracle"
+   ],
+   "layer": "L6",
+   "kind": "evening"
+  },
+  {
+   "anim": "street_lamp_flicker",
+   "x": 827,
+   "y": 317,
+   "dest": [
+    "ordinary",
+    "miracle"
+   ],
+   "layer": "L5f",
+   "kind": "evening"
+  },
+  {
+   "anim": "street_lamp_light_pool_flicker",
+   "x": 823,
+   "y": 369,
+   "dest": [
+    "ordinary",
+    "miracle"
+   ],
+   "layer": "L6",
+   "kind": "evening"
+  },
+  {
+   "anim": "street_lamp_flicker",
+   "x": 1145,
+   "y": 317,
+   "dest": [
+    "ordinary",
+    "miracle"
+   ],
+   "layer": "L5f",
+   "kind": "evening"
+  },
+  {
+   "anim": "street_lamp_light_pool_flicker",
+   "x": 1141,
+   "y": 369,
+   "dest": [
+    "ordinary",
+    "miracle"
+   ],
+   "layer": "L6",
+   "kind": "evening"
+  },
+  {
+   "anim": "street_lamp_flicker",
+   "x": 1409,
+   "y": 317,
+   "dest": [
+    "ordinary",
+    "miracle"
+   ],
+   "layer": "L5f",
+   "kind": "evening"
+  },
+  {
+   "anim": "street_lamp_light_pool_flicker",
+   "x": 1405,
+   "y": 369,
+   "dest": [
+    "ordinary",
+    "miracle"
+   ],
+   "layer": "L6",
+   "kind": "evening"
+  },
+  {
+   "anim": "street_lamp_flicker",
+   "x": 1803,
+   "y": 317,
+   "dest": [
+    "ordinary",
+    "miracle"
+   ],
+   "layer": "L5f",
+   "kind": "evening"
+  },
+  {
+   "anim": "street_lamp_light_pool_flicker",
+   "x": 1799,
+   "y": 369,
+   "dest": [
+    "ordinary",
+    "miracle"
+   ],
+   "layer": "L6",
+   "kind": "evening"
+  },
+  {
+   "anim": "street_lamp_flicker",
+   "x": 2450,
+   "y": 317,
+   "dest": [
+    "ordinary",
+    "miracle"
+   ],
+   "layer": "L5f",
+   "kind": "evening"
+  },
+  {
+   "anim": "street_lamp_light_pool_flicker",
+   "x": 2446,
+   "y": 369,
+   "dest": [
+    "ordinary",
+    "miracle"
+   ],
+   "layer": "L6",
+   "kind": "evening"
+  },
+  {
+   "anim": "street_lamp_flicker",
+   "x": 2798,
+   "y": 317,
+   "dest": [
+    "ordinary",
+    "miracle"
+   ],
+   "layer": "L5f",
+   "kind": "evening"
+  },
+  {
+   "anim": "street_lamp_light_pool_flicker",
+   "x": 2794,
+   "y": 369,
+   "dest": [
+    "ordinary",
+    "miracle"
+   ],
+   "layer": "L6",
+   "kind": "evening"
+  },
+  {
+   "anim": "street_lamp_flicker",
+   "x": 2958,
+   "y": 317,
+   "dest": [
+    "ordinary",
+    "miracle"
+   ],
+   "layer": "L5f",
+   "kind": "evening"
+  },
+  {
+   "anim": "street_lamp_light_pool_flicker",
+   "x": 2954,
+   "y": 369,
+   "dest": [
+    "ordinary",
+    "miracle"
+   ],
+   "layer": "L6",
+   "kind": "evening"
+  },
+  {
+   "anim": "street_lamp_flicker",
+   "x": 3377,
+   "y": 317,
+   "dest": [
+    "ordinary",
+    "miracle"
+   ],
+   "layer": "L5f",
+   "kind": "evening"
+  },
+  {
+   "anim": "street_lamp_light_pool_flicker",
+   "x": 3373,
+   "y": 369,
+   "dest": [
+    "ordinary",
+    "miracle"
+   ],
+   "layer": "L6",
+   "kind": "evening"
+  },
+  {
+   "anim": "fir_sway",
+   "x": 452,
+   "y": 285,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "layer": "L5",
+   "kind": "replaces_static"
+  },
+  {
+   "anim": "fir_sway",
+   "x": 1039,
+   "y": 285,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "layer": "L5",
+   "kind": "replaces_static"
+  },
+  {
+   "anim": "cafe_steam",
+   "x": 1374,
+   "y": 307,
+   "dest": [
+    "ordinary",
+    "miracle"
+   ],
+   "layer": "L5"
+  },
+  {
+   "anim": "newspaper_blown",
+   "x": 1623,
+   "y": 329,
+   "dest": [
+    "ordinary"
+   ],
+   "layer": "L5",
+   "kind": "replaces_static"
+  },
+  {
+   "anim": "traffic_light_states",
+   "x": 2123,
+   "y": 314,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "layer": "L5f",
+   "kind": "state",
+   "flip": false
+  },
+  {
+   "anim": "traffic_light_states",
+   "x": 2230,
+   "y": 314,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "layer": "L5f",
+   "kind": "state",
+   "flip": true
+  },
+  {
+   "anim": "bus_shelter_light_flicker",
+   "x": 2318,
+   "y": 262,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "layer": "L5f",
+   "kind": "replaces_static"
+  },
+  {
+   "anim": "sewer_steam",
+   "x": 2191,
+   "y": 310,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "layer": "L6"
+  },
+  {
+   "anim": "frozen_puddle_ripple",
+   "x": 2075,
+   "y": 380,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "layer": "L6"
+  },
+  {
+   "anim": "fir_sway",
+   "x": 2772,
+   "y": 285,
+   "dest": [
+    "ordinary",
+    "apocalypse"
+   ],
+   "layer": "L5",
+   "kind": "replaces_static"
+  },
+  {
+   "anim": "fir_sway",
+   "x": 2984,
+   "y": 285,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "layer": "L5",
+   "kind": "replaces_static"
+  },
+  {
+   "anim": "balloons_sway",
+   "x": 674,
+   "y": 158,
+   "dest": [
+    "miracle"
+   ],
+   "layer": "L5",
+   "kind": "replaces_static"
+  },
+  {
+   "anim": "balloons_sway",
+   "x": 1202,
+   "y": 128,
+   "dest": [
+    "miracle"
+   ],
+   "layer": "L5",
+   "kind": "replaces_static"
+  },
+  {
+   "anim": "balloons_sway",
+   "x": 1978,
+   "y": 144,
+   "dest": [
+    "miracle"
+   ],
+   "layer": "L5",
+   "kind": "replaces_static"
+  },
+  {
+   "anim": "balloons_sway",
+   "x": 2364,
+   "y": 100,
+   "dest": [
+    "miracle"
+   ],
+   "layer": "L5",
+   "kind": "replaces_static"
+  },
+  {
+   "anim": "balloons_sway",
+   "x": 2678,
+   "y": 136,
+   "dest": [
+    "miracle"
+   ],
+   "layer": "L5",
+   "kind": "replaces_static"
+  },
+  {
+   "anim": "balloons_sway",
+   "x": 3296,
+   "y": 82,
+   "dest": [
+    "miracle"
+   ],
+   "layer": "L5",
+   "kind": "replaces_static"
+  },
+  {
+   "anim": "sign_sway",
+   "x": 1232,
+   "y": 246,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "layer": "L5",
+   "kind": "standalone"
+  },
+  {
+   "anim": "awning_sway",
+   "x": 1733,
+   "y": 279,
+   "dest": [
+    "ordinary",
+    "miracle"
+   ],
+   "layer": "L5"
+  },
+  {
+   "anim": "curtains_sway",
+   "x": 973,
+   "y": 229,
+   "dest": [
+    "ordinary",
+    "miracle"
+   ],
+   "layer": "L5",
+   "kind": "evening"
+  },
+  {
+   "anim": "bakery_vent_steam",
+   "x": 1421,
+   "y": 286,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "layer": "L5"
+  },
+  {
+   "anim": "icicle_drip",
+   "x": 771,
+   "y": 244,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "layer": "L5"
+  },
+  {
+   "anim": "overhead_cables_sway",
+   "x": 2302,
+   "y": 258,
+   "dest": [
+    "ordinary",
+    "apocalypse",
+    "miracle"
+   ],
+   "layer": "L5f",
+   "span": [
+    2302,
+    2461
+   ]
+  },
+  {
+   "anim": "warm_window_reflection",
+   "x": 1352,
+   "y": 388,
+   "dest": [
+    "ordinary",
+    "miracle"
+   ],
+   "layer": "L6"
+  },
+  {
+   "anim": "warm_window_reflection",
+   "x": 1559,
+   "y": 390,
+   "dest": [
+    "ordinary",
+    "miracle"
+   ],
+   "layer": "L6"
+  },
+  {
+   "anim": "warm_window_reflection",
+   "x": 1772,
+   "y": 388,
+   "dest": [
+    "ordinary",
+    "miracle"
+   ],
+   "layer": "L6"
+  },
+  {
+   "anim": "warm_window_reflection",
+   "x": 2102,
+   "y": 390,
+   "dest": [
+    "ordinary",
+    "miracle"
+   ],
+   "layer": "L6"
+  },
+  {
+   "anim": "lantern_sway",
+   "x": 1080,
+   "y": 256,
+   "dest": [
+    "miracle"
+   ],
+   "layer": "L5",
+   "kind": "replaces_static"
+  },
+  {
+   "anim": "lantern_sway",
+   "x": 1590,
+   "y": 287,
+   "dest": [
+    "miracle"
+   ],
+   "layer": "L5",
+   "kind": "replaces_static"
+  },
+  {
+   "anim": "lantern_sway",
+   "x": 2175,
+   "y": 266,
+   "dest": [
+    "miracle"
+   ],
+   "layer": "L5",
+   "kind": "replaces_static"
+  },
+  {
+   "anim": "lantern_sway",
+   "x": 2557,
+   "y": 293,
+   "dest": [
+    "miracle"
+   ],
+   "layer": "L5",
+   "kind": "replaces_static"
+  },
+  {
+   "anim": "lantern_sway",
+   "x": 3164,
+   "y": 291,
+   "dest": [
+    "miracle"
+   ],
+   "layer": "L5",
+   "kind": "replaces_static"
+  }
+ ],
+ "spans": [
+  [
+   668,
+   283,
+   767,
+   260,
+   "lights"
+  ],
+  [
+   1045,
+   249,
+   1184,
+   247,
+   "bunting"
+  ],
+  [
+   1335,
+   279,
+   1515,
+   280,
+   "lights"
+  ],
+  [
+   1526,
+   268,
+   1744,
+   271,
+   "bunting"
+  ],
+  [
+   1849,
+   270,
+   2006,
+   270,
+   "lights"
+  ],
+  [
+   2010,
+   266,
+   2063,
+   271,
+   "bunting"
+  ],
+  [
+   2160,
+   265,
+   2258,
+   260,
+   "lights"
+  ],
+  [
+   2452,
+   259,
+   2850,
+   257,
+   "bunting"
+  ],
+  [
+   2970,
+   255,
+   3350,
+   256,
+   "lights"
+  ]
+ ],
+ "lanterns": [
+  [
+   1114,
+   265
+  ],
+  [
+   1624,
+   296
+  ],
+  [
+   2209,
+   275
+  ],
+  [
+   2591,
+   302
+  ],
+  [
+   3198,
+   300
+  ]
+ ],
+ "gameplay": {
+  "crow_opening_perch": [
+   254,
+   210
+  ],
+  "walnut_on_branch": [
+   224,
+   218
+  ],
+  "walnut_falls_to_road": [
+   300,
+   400
+  ],
+  "sleeping_cat": [
+   1474,
+   355
+  ],
+  "street_artist": [
+   2596,
+   363
+  ],
+  "balloon_vendor": [
+   3174,
+   365
+  ],
+  "street_performer": [
+   3254,
+   366
+  ],
+  "dog_follows_balloon_start": [
+   3118,
+   366
+  ],
+  "pizza_cyclist_lane_y": 404,
+  "bus_lane_y": 420,
+  "pedestrian_square": [
+   2500,
+   3322
+  ],
+  "sewer_grate_walnut_disappears": [
+   2390,
+   404
+  ],
+  "final_rooftop": "panoramas/final_rooftop_*.png",
+  "rooftop_walk": [
+   [
+    590,
+    676
+   ],
+   [
+    761,
+    1049
+   ],
+   [
+    1180,
+    1619
+   ],
+   [
+    1738,
+    2014
+   ],
+   [
+    2059,
+    2154
+   ],
+   [
+    2264,
+    2456
+   ],
+   [
+    2846,
+    2974
+   ],
+   [
+    3346,
+    3543
+   ]
+  ]
+ }
+}
