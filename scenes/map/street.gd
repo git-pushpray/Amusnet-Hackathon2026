@@ -136,6 +136,7 @@ var rider_busy := false     # a one-shot consequence sheet is playing on the rid
 var rider_next := ""        # what he goes back to after it
 var rider_balloon := false  # he bought a balloon and tied it to his bag
 var _balloon_prop: Sprite2D # that balloon, for the sheets that do not draw it
+var _ring_closed_frame := -1  # process frame the last choice closed on
 var power_cable: Sprite2D
 const BUS_BRAKE := preload("res://assets/consequences/bus_brake.png")
 const BUS_SKID := preload("res://assets/consequences/bus_skid.png")
@@ -516,6 +517,7 @@ func _offer(target: CanvasItem, label: String) -> int:
 	ring.ask(["Leave", label], 0)
 	var timed_out: bool = await ring.hud.decision_ended
 	var pick: int = 0 if timed_out else await ring.chosen
+	_ring_closed_frame = Engine.get_process_frames()
 	target.material.set_shader_parameter("active", false)
 	dominoes.chosen(label, &"timeout" if timed_out else (&"act" if pick == 1 else &"leave"))
 	return pick
@@ -558,8 +560,16 @@ func _bag_event() -> bool:
 	return false
 
 
+## The E that confirms a ring (same frame) must not also open the next one.
 func _interact_pressed(in_range: bool) -> bool:
-	return in_range and control and not ring.hud.is_deciding() and Input.is_action_just_pressed(&"interact")
+	return in_range and control and not ring.hud.is_deciding() and Engine.get_process_frames() != _ring_closed_frame \
+		and Input.is_action_just_pressed(&"interact")
+
+
+## The one proximity rule for the balloon cart on both bag routes: the crow's middle near the cart's middle, low or high.
+func _near_cart() -> bool:
+	var cart: Sprite2D = $Props/BalloonCart
+	return _crow_centre().distance_to(cart.position + cart.get_rect().size * 0.5) < CART_REACH
 
 
 ## A peck that misses its chance: the rider jolts forward with the walnut still on the bag.
@@ -837,11 +847,10 @@ func _balloon_event() -> void:
 	var cart: Sprite2D = $Props/BalloonCart
 	_waiting(true)
 	while true:
-		var distance := absf(crow.position.x - walnut.position.x)
-		var outlined := distance < CART_REACH and crow.position.y >= GROUND - 30.0
+		var outlined := _near_cart()
+		cart.material.set_shader_parameter("active", outlined)
 		if _interact_pressed(outlined):
 			break
-		cart.material.set_shader_parameter("active", outlined)
 		await ticked
 	_waiting(false)
 	if await _offer(cart, "Pull") == 1:
@@ -996,8 +1005,7 @@ func _stoppie() -> void:
 func _balloon_pass() -> void:
 	var cart: Sprite2D = $Props/BalloonCart
 	while not light_started:
-		var distance := _crow_centre().distance_to(cart.position)
-		var outlined := distance < CART_REACH
+		var outlined := _near_cart()
 		cart.material.set_shader_parameter("active", outlined)
 		if _interact_pressed(outlined):
 			tugging = true
@@ -1182,8 +1190,8 @@ func _crash() -> void:
 func _cat_event() -> void:
 	var stirred := false
 	while true:
-		var distance := absf(crow.position.x - cat.position.x)
-		var outlined := distance < CAT_REACH
+		var distance := absf(_crow_centre().x - cat.position.x)
+		var outlined := distance < CAT_REACH and not _near_cart()  # one target per E: the cart wins where they meet
 		if _interact_pressed(outlined):
 			break
 		if outlined and not stirred:  # she half wakes as the crow comes near, then dozes off again
