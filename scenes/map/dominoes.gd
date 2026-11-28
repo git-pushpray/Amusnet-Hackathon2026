@@ -47,7 +47,7 @@ const LIST := {
 	&"wake_barking": [&"cat", &"act", &"street", 1000.0],
 	&"wake_glow_trail": [&"cat", &"act", &"street", 1150.0],
 	&"wake_flowerpot": [&"cat", &"act", &"street", 1060.0],
-	&"wake_dog_hides": [&"cat", &"act", &"street", 1000.0],
+	&"wake_dog_hides": [&"cat", &"act", &"now", 0.0],      # flag at once, shown as the cat passes
 	&"wake_bus_skid": [&"cat", &"act", &"crossroad", 0.0],
 	&"wake_blackout": [&"cat", &"act", &"chase", 0.0],
 	&"wake_paw_roofs": [&"cat", &"act", &"chase", 0.0],
@@ -137,6 +137,8 @@ func _allowed(id: StringName) -> bool:
 		return false  # the dog is hiding from the cat
 	if crowd and id == &"wake_glow_trail":
 		return false  # the crowd turns the paint into art instead
+	if id == &"wake_dog_hides" and picked.get(&"cart") == &"act":
+		return false  # the dog has already run off after the balloon
 	return true
 
 
@@ -792,11 +794,14 @@ func _c_wake_glow_trail(id: StringName) -> void:
 	walker.queue_free()
 
 
-## The cat's dash past the cart sends the dog to cower under it.
+## The cat's dash past the cart sends the dog to cower under it. The flag is set at the Wake choice, so a
+## Pull made before the dog is seen hiding is judged the same as one made after.
 func _c_wake_dog_hides(id: StringName) -> void:
 	dog_hiding = true
 	var dog: AnimatedSprite2D = street.get_node("Props/Dog")
 	var cart: Sprite2D = street.get_node("Props/BalloonCart")
+	while street.cat.position.x < dog.position.x:  # the bolting cat reaches the dog
+		await street.ticked
 	dog.get_parent().move_child(dog, cart.get_index())  # drawn behind the cart
 	await _walk(dog, Vector2(cart.position.x + 22.0, 212.0), 90.0)
 	dog.flip_h = true
