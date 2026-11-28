@@ -184,6 +184,10 @@ func _ready() -> void:
 	_spawn_npcs()
 	add_child(dominoes)
 	dominoes.setup(self, owner.get_node("CharacterFrameHUD"))  # ring.hud is not ready yet
+	add_child(interactions)
+	interactions.setup(self)
+	add_child(mouse_sequence)
+	mouse_sequence.setup(self)
 	follow = walnut
 	_cat_play("cat_sleep", 6.0, true)
 	cat.show()
@@ -219,6 +223,11 @@ const Dominoes := preload("res://scenes/map/dominoes.gd")
 var dominoes := Dominoes.new()
 const CityLights := preload("res://scenes/map/city_lights.gd")
 var city_lights := CityLights.new()
+const Roadmap := preload("res://scenes/map/roadmap.gd")  # ROADMAP switches, all off
+const Interactions := preload("res://scenes/map/interactions.gd")
+var interactions := Interactions.new()
+const MouseSequence := preload("res://scenes/map/mouse_sequence.gd")
+var mouse_sequence := MouseSequence.new()
 var bus_k := 1.0          # eases the bus to a stop for the dog and back
 var walnut_flicked := false
 
@@ -470,6 +479,8 @@ func _process(delta: float) -> void:
 
 
 func _steer(delta: float) -> void:
+	if Roadmap.HAZARDS:
+		_check_hazards()  # ROADMAP 1.5
 	var dir := Vector2(_axis(KEY_A, KEY_D), _axis(KEY_W, KEY_S)).normalized()
 	# the left-facing flight loops are drawn facing left, so they remember the facing instead of flip_h
 	var left := crow.flip_h or String(crow.animation) in FLY_LEFT
@@ -609,7 +620,8 @@ func _puff(at: Vector2) -> void:
 
 
 ## Freezes the crow, outlines the target and returns 0 (leave, or time ran out) or 1.
-func _offer(target: CanvasItem, label: String) -> int:
+## The new choices pass their id from dominoes.LABELS (ROADMAP 1.1), since their labels repeat.
+func _offer(target: CanvasItem, label: String, choice_id: StringName = &"") -> int:
 	control = false
 	target.material.set_shader_parameter("active", true)
 	ring.ask(["Leave", label], 0)
@@ -617,7 +629,7 @@ func _offer(target: CanvasItem, label: String) -> int:
 	var pick: int = 0 if timed_out else await ring.chosen
 	_ring_closed_frame = Engine.get_process_frames()
 	target.material.set_shader_parameter("active", false)
-	dominoes.chosen(label, &"timeout" if timed_out else (&"act" if pick == 1 else &"leave"))
+	dominoes.chosen(label, &"timeout" if timed_out else (&"act" if pick == 1 else &"leave"), choice_id)
 	return pick
 
 
@@ -862,6 +874,8 @@ func _deliver_pizza() -> void:
 	rider.show()
 	await _walk_rider(step, DOORSTEP_SCALE, "43_walking_away_back_view")
 	rider.play("43_back_view_standing")
+	if Roadmap.INTERACTIONS[&"doorbell"]:
+		await interactions.doorbell()  # ROADMAP 2.6: Ring opens the door early; Leave or timeout, on time
 	while absf(crow.position.x - step.x) > PIZZA_SIGHT:
 		await ticked
 	var door := Sprite2D.new()
@@ -1367,17 +1381,36 @@ func _crow_centre() -> Vector2:
 
 
 ## Premature ending: the crow hits the camera, the frame tears apart and the run restarts.
-func _crash() -> void:
+## ROADMAP 1.5: each ending passes its own pose and sound; the defaults are the bus collision.
+## With `toward_camera` false the crow plays its pose where it is (a 0.6 s beat) before the tear.
+func _crash(pose := "31_cartoon_collision_reaction", sound := &"crash_boing", toward_camera := true) -> void:
 	control = false
 	crow.z_index = 10
 	crow.flip_h = false
-	_bird("31_cartoon_collision_reaction", MID)
+	_bird(pose, MID)
 	Audio.loop(&"bus_engine", false)
-	Audio.sfx(&"crash_boing")
-	var tween := create_tween().set_parallel()
-	tween.tween_property(crow, "position", camera.get_screen_center_position(), 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tween.tween_property(crow, "scale", Vector2.ONE * 5.0, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	await tween.finished
+	Audio.sfx(sound)
+	if toward_camera:
+		var tween := create_tween().set_parallel()
+		tween.tween_property(crow, "position", camera.get_screen_center_position(), 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tween.tween_property(crow, "scale", Vector2.ONE * 5.0, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		await tween.finished
+	else:
+		await _wait(0.6)
+	await _tear()
+
+
+## ROADMAP 1.5: the crow survives but the walnut is gone. It looks around, then the frame tears.
+func _lose_walnut() -> void:
+	control = false
+	crow.flip_h = false
+	_bird("34_final_scene_looking_around_bare", MID if airborne else FEET)
+	await crow.animation_finished
+	await _tear()
+
+
+## The shared end of every premature ending: feathers scatter across the torn frame and the run restarts.
+func _tear() -> void:
 	shatter.get_parent().show()
 	Audio.sfx(&"crow_flap")
 	var tear := create_tween()
@@ -1385,6 +1418,122 @@ func _crash() -> void:
 	await tear.finished
 	get_tree().set_meta(&"fade_after_crash", true)
 	get_tree().reload_current_scene()
+
+
+# ---------------------------------------------------------------- ROADMAP 4: hazards and premature endings
+
+## Each hazard: {"rect": Rect2 in the street's own pixels (like crow.position), or "node": a CanvasItem whose rect is used,
+## "active": Callable -> bool, "hit": Callable that plays the ending}. Checked each frame in _steer().
+var hazards: Array[Dictionary] = []
+var _hit := false  # one ending per run
+
+
+func add_hazard(area: Variant, active: Callable, hit: Callable) -> void:
+	var hazard := {"active": active, "hit": hit}
+	hazard["node" if area is CanvasItem else "rect"] = area
+	hazards.append(hazard)
+
+
+func _check_hazards() -> void:
+	if _hit:
+		return
+	var at := _crow_centre()
+	for hazard in hazards:
+		var area: Rect2 = hazard.rect if hazard.has("rect") else _world_rect(hazard.node)
+		if area.has_point(at) and hazard.active.call():
+			_hit = true
+			hazard.hit.call()
+			return
+
+
+## `node`'s rect in the street's pixels, wherever it sits in the tree (the crow's coordinates).
+func _world_rect(node: CanvasItem) -> Rect2:
+	if node is Sprite2D:
+		var rect: Rect2 = node.get_rect()
+		return Rect2(to_local(node.to_global(rect.position)), rect.size * node.global_scale / global_scale)
+	return Rect2(to_local(node.global_position), Vector2.ONE)
+
+
+## ROADMAP 4.2 obstacle collision ("Option C"): lamp posts and shop signs are solid. List their hit
+## rects here and register each with add_hazard(rect, func(): return true, _end_obstacle).
+const OBSTACLES: Array[Rect2] = []
+const CRASH_SPEED := 70.0  # px/s: a faster hit is the ending, a slower one only stuns
+
+
+## Fast hit: crash. Slow hit: stun() and carry on. Measure speed from the crow's last positions.
+func _end_obstacle() -> void:
+	print("ROADMAP todo: obstacle speed check")
+	await _crash()
+
+
+## ROADMAP 4.4 live cable. Active after Wake (bus skid), Leave cart (balloon short) or Peck box.
+## Telegraph: the fizzing cable_spark_end and a crackle loop. Needs the 43_zapped crow sheet.
+func _end_zap() -> void:
+	await _crash("31_cartoon_collision_reaction", &"crash_boing", false)  # TODO 43_zapped, zap sound
+
+
+## ROADMAP 4.5 anomaly orb. Active after Startle + Wake, or Apocalypse >= 18 by the chase.
+## Telegraph: a hum and a purple pulse. The crow warps (shader) before the tear.
+func _end_anomaly() -> void:
+	await _crash("33_reacting_to_surreal_anomaly", &"crash_boing", false)  # TODO warp shader, anomaly_hum
+
+
+## ROADMAP 4.6 bunting tangle. Active with the festival roofs (Pull, coin not stolen).
+## Telegraph: bunting strung between two roofs. The walnut drops away.
+func _end_tangle() -> void:
+	await _crash("32_tangled_in_decorations", &"crash_boing", false)  # TODO drop the walnut
+
+
+## ROADMAP 4.7 cat ambush. Active after Wake. Telegraph: the glowing cat crouched on a chase roof,
+## a tail flick and a meow. The swipe (cat_swipe) sends the crow off without the walnut.
+func _end_cat_ambush() -> void:
+	_bird("30_surprised_reaction", MID if airborne else FEET)  # TODO cat_swipe
+	await _lose_walnut()
+
+
+## ROADMAP 4.8 snowball hit. Active after the boy's Drop or Leave. Telegraph: kids winding up, a whoosh.
+func _end_snowball() -> void:
+	await _crash("31_cartoon_collision_reaction", &"crash_boing", false)  # TODO snowball_splat, thud
+
+
+## ROADMAP 4.3 lost walnut. Decoys come from Snatch, Peck feeder or Peck bag; only the thief sparkles.
+const LOSE_DISTANCE := 300.0  # px behind the thief
+const LOSE_SECONDS := 3.0     # for this long, and the pigeon escapes off screen
+var decoys: Array[Sprite2D] = []
+var _behind := 0.0
+
+
+## Adds `count` extra pigeons (pigeon_fly, pigeon_perched_idle) that hop between perches near the thief.
+func add_decoys(count: int) -> void:
+	print("ROADMAP todo: add_decoys ", count)
+
+
+## True once the crow has been too far behind the thief for too long. Call it every tick of the chase.
+func _walnut_lost(delta: float) -> bool:
+	if decoys.is_empty():
+		return false
+	var far := _crow_centre().distance_to(pigeon.position) > LOSE_DISTANCE
+	_behind = _behind + delta if far else 0.0
+	return _behind >= LOSE_SECONDS
+
+
+## ROADMAP 1.3: the one rule for which outlined target an E press goes to. `candidates` is
+## [{"kind": StringName from TARGET_ORDER, "distance": float, ...}] for every target in reach.
+## The nearest wins; a tie goes to the more story-critical kind.
+const TARGET_ORDER: Array[StringName] = [&"bag", &"cat", &"cart", &"villager", &"prop"]
+const TIE := 4.0  # px: closer than this counts as a tie
+
+
+func pick_target(candidates: Array) -> Dictionary:
+	var best := {}
+	for c: Dictionary in candidates:
+		if best.is_empty():
+			best = c
+		elif c.distance < best.distance - TIE:
+			best = c
+		elif absf(c.distance - best.distance) <= TIE and TARGET_ORDER.find(c.kind) < TARGET_ORDER.find(best.kind):
+			best = c
+	return best
 
 
 func _fade_in_after_crash() -> void:
@@ -1529,6 +1678,7 @@ func _story() -> void:
 	biker.speed_scale = 1.0
 	movement_hint.show()
 	control = true
+	interactions.start()  # ROADMAP 2: the new street interactions, each off until its switch is on
 
 	# 4. go for the bag: he jolts forward until the third peck, then brakes; the walnut rolls to a stop,
 	#    the cat nudges it on, it rests against the balloon cart and is pecked on to the crossroad.
@@ -1588,10 +1738,13 @@ func _story() -> void:
 	city_lights.beam(true, 1.5)
 	await light.finished
 	await _wait(0.4)
+	if Roadmap.MOUSE:
+		await mouse_sequence.play()  # ROADMAP 6: the mouse takes the walnut through the sewer
 
 	# 8. a pigeon drops through the grate, steals the walnut and flies it up over the rooftops
 	await _pigeon_steals()
-	await _chase_pigeon()
+	if not await _chase_pigeon():
+		return  # the walnut was lost (ROADMAP 4.3)
 	await _rooftop()
 
 
@@ -1658,15 +1811,22 @@ func _pigeon_steals() -> void:
 
 
 ## The pigeon hops perch to perch over the square towards the rooftops, waiting each time until the crow comes close.
-func _chase_pigeon() -> void:
+## False if the crow lost the walnut on the way.
+func _chase_pigeon() -> bool:
 	dominoes.at_chase()
+	interactions.roof_snow()  # ROADMAP 2.10, off until its switch is on
 	_waiting(true)
 	for i in PIGEON_PERCHES.size():
 		await _fly_pigeon(PIGEON_PERCHES[i])
 		while _crow_centre().distance_to(pigeon.position + Vector2(0, -6)) > PIGEON_SPOOK:
 			pigeon.flip_h = crow.position.x < pigeon.position.x  # keeps an eye on the crow
+			if Roadmap.LOST_WALNUT and _walnut_lost(get_process_delta_time()):  # ROADMAP 4.3
+				_waiting(false)
+				await _lose_walnut()
+				return false
 			await ticked
 	_waiting(false)
+	return true
 
 ## On the last roof the cornered pigeon drops the walnut and bolts. The crow lands, takes the walnut,
 ## looks out over the city, and the end credits take over.

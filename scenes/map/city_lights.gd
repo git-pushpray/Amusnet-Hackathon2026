@@ -151,6 +151,12 @@ func set_mood(destiny: StringName) -> void:
 		_update_lamp(lamp)
 
 
+## ROADMAP 5: a slow tint ramp tied to how many consequences each side has shown (dominoes._escalate()).
+## Ease the dusk CanvasModulate and the lamp colours towards that side's MOODS entry as `count` grows to 18.
+func escalate(_destiny: StringName, _count: int) -> void:
+	pass
+
+
 func set_shade(colour: Color) -> void:
 	for m in materials:
 		m.set_shader_parameter("actor_shade", colour)

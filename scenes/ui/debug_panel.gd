@@ -4,6 +4,10 @@ extends CanvasLayer
 @export var choice_ring_path: NodePath = ^"../ChoiceRing"
 
 const TEST_CHOICES := ["Follow the bike", "Peck the bag"]
+# ROADMAP 10: buttons to set any choice (dominoes.chosen(label, outcome, id) with the ids in
+# dominoes.LABELS), jump to each moment (at_crossroad, at_sewer, at_chase, at_ending) and play each
+# premature ending (street._end_obstacle, _end_zap, _end_anomaly, _end_tangle, _end_cat_ambush,
+# _end_snowball, _lose_walnut).
 
 @onready var hud = get_node(hud_path)
 @onready var choice_ring = get_node_or_null(choice_ring_path)

@@ -17,19 +17,38 @@ const DESTINY := "res://assets/city/destiny/"
 const NPC := "res://assets/city/npc/"
 const ANIM := "res://assets/consequences/"
 const PERSON_GROW := 1.3          # people are drawn 1.3x their sheet size, matching the villagers in npc.gd
+# ROADMAP 1.1 / 10: raise STEPS to about 40 once the new choices are live, and re-tune DO_NOTHING_STEPS
+# so three timeouts can still win Ordinary. Left at 16 so the three built choices play as before.
 const STEPS := 16                # ring steps for a full destiny ring
 const DO_NOTHING_STEPS := 4       # a timed-out choice: the world just goes on
+const Roadmap := preload("res://scenes/map/roadmap.gd")
 const AHEAD := 170.0              # a street consequence starts when the crow is this far from its spot
 const FIRST_GAP := 2.0            # seconds after the choice before the first street consequence
 const NEXT_GAP := 1.5             # and between each of the next ones, so they never land at once
 
 ## Choices: the label on the ring -> choice id.
 const CHOICES := {"Peck": &"bag", "Wake": &"cat", "Pull": &"cart"}
+## ROADMAP 1.1: the new choices, id -> label. They are keyed by id because two of them reuse "Peck";
+## the street passes the id to chosen(), so a label only has to be unique on its own ring.
+const LABELS := {
+	&"fur_man": "Snatch", &"feeder": "Peck", &"girl": "Return", &"green": "Startle", &"busker": "Steal",
+	&"doorbell": "Ring", &"boy": "Drop", &"junction": "Peck", &"valve": "Turn", &"roof_snow": "Knock"}
 ## Which ending each option feeds.
 const SIDE := {
 	&"bag": {&"act": &"apocalypse", &"leave": &"miracle"},
 	&"cat": {&"act": &"apocalypse", &"leave": &"miracle"},
-	&"cart": {&"act": &"miracle", &"leave": &"apocalypse"}}
+	&"cart": {&"act": &"miracle", &"leave": &"apocalypse"},
+	# ROADMAP 2.1-2.10
+	&"fur_man": {&"act": &"apocalypse", &"leave": &"miracle"},
+	&"feeder": {&"act": &"apocalypse", &"leave": &"miracle"},
+	&"girl": {&"act": &"miracle", &"leave": &"apocalypse"},
+	&"green": {&"act": &"apocalypse", &"leave": &"miracle"},
+	&"busker": {&"act": &"apocalypse", &"leave": &"miracle"},
+	&"doorbell": {&"act": &"miracle", &"leave": &"apocalypse"},
+	&"boy": {&"act": &"miracle", &"leave": &"apocalypse"},
+	&"junction": {&"act": &"apocalypse", &"leave": &"miracle"},
+	&"valve": {&"act": &"miracle", &"leave": &"apocalypse"},
+	&"roof_snow": {&"act": &"apocalypse", &"leave": &"miracle"}}
 
 ## id: [choice, option, when, street x]. `when` is now, street, crossroad, chase or ending.
 const LIST := {
@@ -78,9 +97,108 @@ const LIST := {
 	&"meet_balloon_pops": [&"", &"", &"now", 0.0],       # Wake then Pull: no dog to chase it
 	&"meet_glow_art": [&"", &"", &"street", 1150.0],     # Pull then Wake: the crowd paints with the glow
 	&"meet_two_balloons": [&"", &"", &"now", 0.0],       # Leave the bag then Pull: the rider's balloon too
+
+	# ROADMAP 1.1: the roadmap's "early" (x < 700) and "corner" (x 1300-1900) moments are street
+	# moments with an x; its "sewer" moment has its own queue, run by at_sewer().
+	# ROADMAP 2.1 fur man, Snatch / Leave
+	&"snatch_baguette": [&"fur_man", &"act", &"now", 0.0],
+	&"snatch_crumb_trail": [&"fur_man", &"act", &"street", 600.0],
+	&"snatch_decoys": [&"fur_man", &"act", &"chase", 0.0],
+	&"fur_shares_bread": [&"fur_man", &"leave", &"street", 450.0],
+	&"fur_feeds_birds": [&"fur_man", &"leave", &"ending", 0.0],
+	# ROADMAP 2.2 bird feeder, Peck / Leave
+	&"feeder_seed_spray": [&"feeder", &"act", &"now", 0.0],
+	&"feeder_railing_flock": [&"feeder", &"act", &"street", 800.0],
+	&"feeder_decoys": [&"feeder", &"act", &"chase", 0.0],
+	&"feeder_top_up": [&"feeder", &"leave", &"street", 550.0],
+	&"feeder_sparrows_sing": [&"feeder", &"leave", &"ending", 0.0],
+	# ROADMAP 2.3 girl, Return / Leave
+	&"return_mitten": [&"girl", &"act", &"now", 0.0],
+	&"return_waves_rider": [&"girl", &"act", &"crossroad", 0.0],
+	&"return_mitten_window": [&"girl", &"act", &"ending", 0.0],
+	&"girl_cries": [&"girl", &"leave", &"street", 650.0],
+	&"girl_dragged_red": [&"girl", &"leave", &"crossroad", 0.0],
+	# ROADMAP 2.4 man in green, Startle / Leave
+	&"startle_coffee": [&"green", &"act", &"now", 0.0],
+	&"startle_ice_glaze": [&"green", &"act", &"street", 850.0],
+	&"startle_bus_slides": [&"green", &"act", &"crossroad", 0.0],
+	&"green_shares_coffee": [&"green", &"leave", &"street", 800.0],
+	&"green_steaming_cups": [&"green", &"leave", &"ending", 0.0],
+	# ROADMAP 2.5 busker coin case, Steal / Leave
+	&"steal_coin": [&"busker", &"act", &"now", 0.0],
+	&"steal_crowd_leaves": [&"busker", &"act", &"street", 1300.0],
+	&"steal_bare_roofs": [&"busker", &"act", &"chase", 0.0],
+	&"busker_flips_coin": [&"busker", &"leave", &"street", 1260.0],
+	&"busker_song_roof": [&"busker", &"leave", &"ending", 0.0],
+	# ROADMAP 2.6 doorbell, Ring / Leave. The doorbell comes after the bus has passed, so the
+	# roadmap's "crossroad" consequence for Leave (bell_cuts_bus) has no bus left to cut in front of:
+	# it needs a new place in the run before it can show.
+	&"ring_door_early": [&"doorbell", &"act", &"now", 0.0],
+	&"ring_cookie": [&"doorbell", &"act", &"street", 1900.0],
+	&"ring_grandma_waves": [&"doorbell", &"act", &"ending", 0.0],
+	&"bell_cold_wait": [&"doorbell", &"leave", &"now", 0.0],
+	&"bell_cuts_bus": [&"doorbell", &"leave", &"crossroad", 0.0],
+	# ROADMAP 2.7 boy, Drop / Leave
+	&"drop_snow_laugh": [&"boy", &"act", &"now", 0.0],
+	&"drop_snowball_fight": [&"boy", &"act", &"street", 1550.0],
+	&"drop_roof_snowmen": [&"boy", &"act", &"chase", 0.0],
+	&"drop_kids_wave": [&"boy", &"act", &"ending", 0.0],
+	&"boy_pelts_bus": [&"boy", &"leave", &"crossroad", 0.0],
+	&"boy_cracks_window": [&"boy", &"leave", &"chase", 0.0],
+	&"boy_broken_window": [&"boy", &"leave", &"ending", 0.0],
+	# ROADMAP 2.8 junction box, Peck / Leave
+	&"box_sparks": [&"junction", &"act", &"now", 0.0],
+	&"box_bus_barrels": [&"junction", &"act", &"crossroad", 0.0],
+	&"box_lamps_fizz": [&"junction", &"act", &"chase", 0.0],
+	&"box_lights_cycle": [&"junction", &"leave", &"now", 0.0],
+	&"box_lights_twinkle": [&"junction", &"leave", &"ending", 0.0],
+	# ROADMAP 2.9 sewer valve, Turn / Leave (chosen in the sewer, so its "sewer" beats are now)
+	&"valve_groan": [&"valve", &"act", &"now", 0.0],
+	&"valve_warm_steam": [&"valve", &"act", &"chase", 0.0],
+	&"valve_people_dance": [&"valve", &"act", &"chase", 0.0],
+	&"valve_steam_curls": [&"valve", &"act", &"ending", 0.0],
+	&"valve_pressure": [&"valve", &"leave", &"now", 0.0],
+	&"valve_pipe_burst": [&"valve", &"leave", &"chase", 0.0],
+	&"valve_frozen_square": [&"valve", &"leave", &"ending", 0.0],
+	# ROADMAP 2.10 roof snow ledge, Knock / Leave. Chosen mid chase, after at_chase() has run,
+	# so the roadmap's "chase" beats are now.
+	&"knock_snow_loose": [&"roof_snow", &"act", &"now", 0.0],
+	&"knock_car_alarm": [&"roof_snow", &"act", &"now", 0.0],
+	&"knock_alarms_wail": [&"roof_snow", &"act", &"ending", 0.0],
+	&"roof_sled_ramp": [&"roof_snow", &"leave", &"now", 0.0],
+	&"roof_sled_tracks": [&"roof_snow", &"leave", &"ending", 0.0],
+	# ROADMAP 3: crossovers
+	&"meet_swarm": [&"", &"", &"chase", 0.0],
+	&"meet_dozens": [&"", &"", &"chase", 0.0],
+	&"meet_anomaly": [&"", &"", &"street", 1000.0],
+	&"meet_scarf_back": [&"", &"", &"street", 950.0],
+	&"meet_warm_busker": [&"", &"", &"street", 1200.0],
+	&"meet_ice_spin": [&"", &"", &"crossroad", 0.0],
+	&"meet_blackout": [&"", &"", &"chase", 0.0],
+	&"meet_steam_dance": [&"", &"", &"chase", 0.0],
+	&"meet_scarf_snowman": [&"", &"", &"ending", 0.0],
+	&"meet_snow_fort": [&"", &"", &"now", 0.0],
 }
 ## Consequences of a crossover: id -> ending.
-const MEET_SIDE := {&"meet_balloon_pops": &"apocalypse", &"meet_glow_art": &"miracle", &"meet_two_balloons": &"miracle"}
+const MEET_SIDE := {&"meet_balloon_pops": &"apocalypse", &"meet_glow_art": &"miracle", &"meet_two_balloons": &"miracle",
+	&"meet_swarm": &"apocalypse", &"meet_dozens": &"apocalypse", &"meet_anomaly": &"apocalypse",
+	&"meet_scarf_back": &"miracle", &"meet_warm_busker": &"miracle", &"meet_ice_spin": &"apocalypse",
+	&"meet_blackout": &"apocalypse", &"meet_steam_dance": &"miracle", &"meet_scarf_snowman": &"miracle",
+	&"meet_snow_fort": &"miracle"}
+## ROADMAP 3: crossovers that need two picks and nothing else. Each fires when the later of the two is made.
+## meet_dozens (an "or") and meet_steam_dance (needs the crowd) are in _crossovers().
+const MEETS := {
+	&"meet_swarm": [[&"fur_man", &"act"], [&"bag", &"act"]],
+	&"meet_anomaly": [[&"green", &"act"], [&"cat", &"act"]],
+	&"meet_scarf_back": [[&"girl", &"act"], [&"cat", &"leave"]],
+	&"meet_warm_busker": [[&"green", &"leave"], [&"cart", &"act"]],   # and the dog not hiding: _allowed()
+	&"meet_ice_spin": [[&"green", &"act"], [&"cart", &"leave"]],
+	&"meet_blackout": [[&"junction", &"act"], [&"cat", &"act"]],
+	&"meet_scarf_snowman": [[&"boy", &"act"], [&"cat", &"leave"]],
+	&"meet_snow_fort": [[&"roof_snow", &"act"], [&"boy", &"act"]],
+}
+## ROADMAP 1.7 / 5: consequences shown on one side before its escalation props appear.
+const ESCALATE_AT: Array[int] = [10, 18]
 
 var street: Node2D
 var hud: Node
@@ -90,7 +208,10 @@ var shown: Array[StringName] = []  # consequences in the order they appeared on 
 var _street_queue: Array[StringName] = []
 var _ready_at := {}         # street consequence -> earliest time it may play
 var _clock := 0.0
-var _later := {&"crossroad": [], &"chase": [], &"ending": []}
+var _later := {&"crossroad": [], &"sewer": [], &"chase": [], &"ending": []}
+var reached := {}           # moment -> true once the run has got there (crossroad, sewer, chase, ending)
+var _escalated := {}        # ROADMAP 1.7: "<side>_<threshold>" -> true once its props are placed
+var _todo_said := {}        # ROADMAP: stubs that have printed their "todo" line
 
 ## Read by the street.
 var dog_hiding := false     # the woken cat sent the dog under the cart
@@ -116,15 +237,19 @@ func setup(owner_street: Node2D, frame_hud: Node) -> void:
 
 # ---------------------------------------------------------------- choosing and counting
 
-## The street calls this when a choice closes. `outcome` is act, leave or timeout.
-func chosen(label: String, outcome: StringName) -> void:
-	if not CHOICES.has(label):
+## The street calls this when a choice closes. `outcome` is act, leave or timeout. The new choices
+## pass their id as `choice_id`, since their labels repeat (ROADMAP 1.1). A conditional choice that is
+## never offered never gets here, so it does not count as a timeout (ROADMAP 1.2).
+func chosen(label: String, outcome: StringName, choice_id: StringName = &"") -> void:
+	if choice_id == &"" and not CHOICES.has(label):
 		return
-	var choice: StringName = CHOICES[label]
+	var choice: StringName = choice_id if choice_id != &"" else CHOICES[label]
 	picked[choice] = outcome
 	if outcome == &"timeout":
 		hud.add_destiny(&"ordinary", float(DO_NOTHING_STEPS) / STEPS)
 		Audio.sfx(&"destiny_ordinary")
+		if Roadmap.VIGNETTES:
+			call(StringName("_v_" + String(choice)))  # ROADMAP 1.6: a small Ordinary moment, no extra steps
 		return
 	for id: StringName in LIST:
 		var spec: Array = LIST[id]
@@ -140,6 +265,11 @@ func _allowed(id: StringName) -> bool:
 		return false  # the crowd turns the paint into art instead
 	if id == &"wake_dog_hides" and picked.get(&"cart") == &"act":
 		return false  # the dog has already run off after the balloon
+	# ROADMAP 3
+	if id == &"pull_festival" and picked.get(&"busker") == &"act":
+		return false  # the stolen coin stopped the music: no festival roofs
+	if id == &"meet_warm_busker" and dog_hiding:
+		return false
 	return true
 
 
@@ -150,6 +280,17 @@ func _crossovers(choice: StringName, outcome: StringName) -> void:
 		_schedule(&"meet_two_balloons")
 	if choice == &"cat" and outcome == &"act" and crowd:
 		_schedule(&"meet_glow_art")
+	# ROADMAP 3: every pair includes a new choice, so none of these can fire until one is offered
+	var now := [choice, outcome]
+	for id: StringName in MEETS:
+		var pair: Array = MEETS[id]
+		if now in pair and picked.get(pair[0][0]) == pair[0][1] and picked.get(pair[1][0]) == pair[1][1] and _allowed(id):
+			_schedule(id)
+	var bread: bool = picked.get(&"fur_man") == &"act" or picked.get(&"bag") == &"act"
+	if picked.get(&"feeder") == &"act" and bread and choice in [&"feeder", &"fur_man", &"bag"] and outcome == &"act":
+		_schedule(&"meet_dozens")
+	if choice == &"valve" and outcome == &"act" and crowd:
+		_schedule(&"meet_steam_dance")
 
 
 func _schedule(id: StringName) -> void:
@@ -159,7 +300,10 @@ func _schedule(id: StringName) -> void:
 			var waiting := _street_queue.size()
 			_ready_at[id] = _clock + FIRST_GAP + NEXT_GAP * waiting
 			_street_queue.append(id)
-		_: _later[LIST[id][2]].append(id)
+		_:
+			if reached.has(LIST[id][2]):  # that moment has been and gone: it will never show or count
+				push_warning("dominoes: %s was chosen after the %s; it will not show" % [id, LIST[id][2]])
+			_later[LIST[id][2]].append(id)
 
 
 ## Plays a consequence; its function calls _count(id) at the moment it shows.
@@ -188,6 +332,7 @@ func _process(delta: float) -> void:
 
 ## The street calls these as the run reaches each place. Each returns once its consequences have begun.
 func at_crossroad() -> void:
+	reached[&"crossroad"] = true
 	for id: StringName in _later[&"crossroad"]:
 		_run(id)
 	if bus_delay > 0.0:
@@ -195,16 +340,79 @@ func at_crossroad() -> void:
 
 
 func at_chase() -> void:
+	reached[&"chase"] = true
 	for id in _street_queue.duplicate():  # anything the crow flew past too fast
 		_street_queue.erase(id)
 		_run(id)
 	for id: StringName in _later[&"chase"]:
 		_run(id)
+	if Roadmap.ESCALATION:
+		_escalate()
+
+
+## ROADMAP 1.1 / 6: the mouse sequence calls this once the mouse is in the sewer.
+func at_sewer() -> void:
+	reached[&"sewer"] = true
+	for id: StringName in _later[&"sewer"]:
+		_run(id)
 
 
 func at_ending() -> void:
+	reached[&"ending"] = true
 	for id: StringName in _later[&"ending"]:
 		_run(id)
+
+
+# ---------------------------------------------------------------- ROADMAP 1.7 / 5: destiny escalation
+
+## Counts the Apocalypse and Miracle consequences shown so far and places each side's props once it
+## passes a threshold. The props add no ring steps.
+func _escalate() -> void:
+	for side: StringName in [&"apocalypse", &"miracle"]:
+		var count := 0
+		for id in shown:
+			var spec: Array = LIST[id]
+			if (MEET_SIDE[id] if MEET_SIDE.has(id) else SIDE[spec[0]][spec[1]]) == side:
+				count += 1
+		street.city_lights.escalate(side, count)
+		for threshold in ESCALATE_AT:
+			var key := "%s_%d" % [side, threshold]
+			if count >= threshold and not _escalated.has(key):
+				_escalated[key] = true
+				call(StringName("_escalate_" + key), side)
+
+
+## 10 consequences. Apocalypse: crack_crimson on walls, debris_floating over roofs.
+## Also: the villagers react() here. Every other one turns and leaves, as react() describes.
+func _escalate_apocalypse_10(side: StringName) -> void:
+	_villagers_react(side)
+	_todo(&"escalate_apocalypse_10")
+
+
+## Each villager reacts once: react() multiplies their pace, so a second call would compound it, and
+## whichever side passes 10 first sets their mood. Miracle drifts them towards the balloon cart.
+func _villagers_react(side: StringName) -> void:
+	var cart_x: float = street.get_node("Props/BalloonCart").position.x
+	for i in street.npcs.size():
+		var npc = street.npcs[i]
+		if npc.mood == &"":
+			npc.react(side, cart_x, i % 2 == 0)
+
+
+## 18 consequences. Apocalypse: rift_crimson in the sky, lamp_bent_violet street lamps, window_eerie.
+func _escalate_apocalypse_18(_side: StringName) -> void:
+	_todo(&"escalate_apocalypse_18")
+
+
+## 10 consequences. Miracle: confetti_snow falling, lantern_red on lines.
+func _escalate_miracle_10(side: StringName) -> void:
+	_villagers_react(side)
+	_todo(&"escalate_miracle_10")
+
+
+## 18 consequences. Miracle: festival_stall_small in the square, extra fairy_lights.
+func _escalate_miracle_18(_side: StringName) -> void:
+	_todo(&"escalate_miracle_18")
 
 
 # ---------------------------------------------------------------- sheets and helpers
@@ -1212,3 +1420,278 @@ func _c_meet_two_balloons(id: StringName) -> void:
 	rise.tween_property(pair, "position", at + Vector2(-220, -200), 7.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 	rise.tween_callback(pair.queue_free)
 	_count(id)
+
+
+# ---------------------------------------------------------------- ROADMAP 2 and 3: new consequences
+# Each stub counts its step as soon as it runs, so the ring and the endings can be tested before the
+# art exists. Replace _todo(id) with the scene, and call _count(id) at the moment it shows.
+
+## Says once that a stub ran, and counts its ring step if it is a consequence.
+func _todo(id: StringName) -> void:
+	if not _todo_said.has(id):
+		_todo_said[id] = true
+		print("ROADMAP todo: ", id)
+	if LIST.has(id):
+		_count(id)
+
+
+# ROADMAP 2.1 man in fur coat
+## Crow snatches his baguette (38_snatching_item, baguette_carried); he shakes his fist (<npc>_shake_fist).
+func _c_snatch_baguette(id: StringName) -> void:
+	_todo(id)
+## A crumb trail draws pigeons along the pavement (reuse _c_peck_crumbs and _pigeon()).
+func _c_snatch_crumb_trail(id: StringName) -> void:
+	_todo(id)
+## Decoy pigeons join the chase (ROADMAP 4.3: street.add_decoys()).
+func _c_snatch_decoys(id: StringName) -> void:
+	_todo(id)
+## He breaks the baguette and shares it with the girl (<npc>_share_bread).
+func _c_fur_shares_bread(id: StringName) -> void:
+	_todo(id)
+## Man and girl feed birds below the final roof.
+func _c_fur_feeds_birds(id: StringName) -> void:
+	_todo(id)
+
+# ROADMAP 2.2 bird feeder
+## Seed sprays across the snow (seed_spray, new).
+func _c_feeder_seed_spray(id: StringName) -> void:
+	_todo(id)
+## A flock settles on every railing.
+func _c_feeder_railing_flock(id: StringName) -> void:
+	_todo(id)
+## More decoy pigeons over the square (ROADMAP 4.3).
+func _c_feeder_decoys(id: StringName) -> void:
+	_todo(id)
+## The woman in the red cloak walks in from the left and tops up the feeder.
+func _c_feeder_top_up(id: StringName) -> void:
+	_todo(id)
+## Sparrows sing on the final roof.
+func _c_feeder_sparrows_sing(id: StringName) -> void:
+	_todo(id)
+
+# ROADMAP 2.3 girl in winter coat
+## Crow drops her red mitten back (40_dropping_item, mitten_red); she waves (<npc>_wave).
+func _c_return_mitten(id: StringName) -> void:
+	_todo(id)
+## She waves the rider safely across.
+func _c_return_waves_rider(id: StringName) -> void:
+	_todo(id)
+## A red mitten waves from the final window.
+func _c_return_mitten_window(id: StringName) -> void:
+	_todo(id)
+## The cold girl cries (<npc>_cry); her mother (woman_blue strip) hurries her off.
+func _c_girl_cries(id: StringName) -> void:
+	_todo(id)
+## Her mother drags her across on red (mother_drag_child); the bus brakes (bus_brake, bus_delay).
+func _c_girl_dragged_red(id: StringName) -> void:
+	_todo(id)
+
+# ROADMAP 2.4 man in green
+## Coffee flies (coffee_spill), he slips (villager_slip). No voice: a surprise sound only.
+func _c_startle_coffee(id: StringName) -> void:
+	_todo(id)
+## The spilled coffee freezes into an ice glaze (ice_glaze, frozen_puddle).
+func _c_startle_ice_glaze(id: StringName) -> void:
+	_todo(id)
+## The bus slides further on the ice: raise bus_shake and add a slide offset in street._bus_pass().
+func _c_startle_bus_slides(id: StringName) -> void:
+	_todo(id)
+## He hands his coffee (coffee_cup, steam_wisp) to a shivering stranger.
+func _c_green_shares_coffee(id: StringName) -> void:
+	_todo(id)
+## Steaming cups on the final balcony.
+func _c_green_steaming_cups(id: StringName) -> void:
+	_todo(id)
+
+# ROADMAP 2.5 busker coin case
+## Crow snatches a shiny coin (38_snatching_item, coin_spin) and the music stops (busker_stop).
+## The rule is built: no crowd, and no festival roofs if they have not shown yet.
+func _c_steal_coin(id: StringName) -> void:
+	crowd = false
+	_later[&"chase"].erase(&"pull_festival")
+	_todo(id)
+## The crowd drifts away.
+func _c_steal_crowd_leaves(id: StringName) -> void:
+	_todo(id)
+## No music, the roofs stay bare.
+func _c_steal_bare_roofs(id: StringName) -> void:
+	_todo(id)
+## The busker flips a coin to the kids (busker_flip_coin).
+func _c_busker_flips_coin(id: StringName) -> void:
+	_todo(id)
+## A song drifts up to the final roof.
+func _c_busker_song_roof(id: StringName) -> void:
+	_todo(id)
+
+# ROADMAP 2.6 brick house doorbell
+## Crow rings the bell (brass_bell, 41_pecking_box); the door opens early (door_opening).
+func _c_ring_door_early(id: StringName) -> void:
+	_todo(id)
+## Grandma tips the rider a cookie (grandma_door_tip).
+func _c_ring_cookie(id: StringName) -> void:
+	_todo(id)
+## Grandma waves from her doorstep.
+func _c_ring_grandma_waves(id: StringName) -> void:
+	_todo(id)
+## The rider waits on the cold step.
+func _c_bell_cold_wait(id: StringName) -> void:
+	_todo(id)
+## He hurries back and cuts in front of the bus. See the LIST note: the bus has already passed.
+func _c_bell_cuts_bus(id: StringName) -> void:
+	_todo(id)
+
+# ROADMAP 2.7 boy in winter coat
+## Snow lands on him (snow_clump_fall); he laughs and packs a snowball (<npc>_laugh, <npc>_pack_snowball).
+func _c_drop_snow_laugh(id: StringName) -> void:
+	_todo(id)
+## Snowball fight: kids pour from the alley (snowball_fly, snowball_splat).
+func _c_drop_snowball_fight(id: StringName) -> void:
+	_todo(id)
+## Snowmen line the rooftops (snowman).
+func _c_drop_roof_snowmen(id: StringName) -> void:
+	_todo(id)
+## Kids wave from the square.
+func _c_drop_kids_wave(id: StringName) -> void:
+	_todo(id)
+## The bored boy pelts the bus (<npc>_throw); the driver flinches.
+func _c_boy_pelts_bus(id: StringName) -> void:
+	_todo(id)
+## A snowball cracks a lit window (window_crack).
+func _c_boy_cracks_window(id: StringName) -> void:
+	_todo(id)
+## A broken window by the final roof.
+func _c_boy_broken_window(id: StringName) -> void:
+	_todo(id)
+
+# ROADMAP 2.8 junction box
+## Sparks (junction_sparks, spark_burst) and the light jams (traffic_light_jam).
+func _c_box_sparks(id: StringName) -> void:
+	_todo(id)
+## The bus barrels through at speed: bus_mult = 1.5.
+func _c_box_bus_barrels(id: StringName) -> void:
+	_todo(id)
+## Street lamps flicker and fizz (_flicker(), lamp_flicker).
+func _c_box_lamps_fizz(id: StringName) -> void:
+	_todo(id)
+## The lights cycle; a crossing guard (crossing_guard_wave) waves kids over.
+func _c_box_lights_cycle(id: StringName) -> void:
+	_todo(id)
+## Traffic lights twinkle in order below the final roof.
+func _c_box_lights_twinkle(id: StringName) -> void:
+	_todo(id)
+
+# ROADMAP 2.9 sewer valve
+## The mouse turns the valve (mouse_turn_valve); the pipes groan.
+func _c_valve_groan(id: StringName) -> void:
+	_todo(id)
+## Warm steam rises from the square's manholes (manhole_cover, steam_wisp).
+func _c_valve_warm_steam(id: StringName) -> void:
+	_todo(id)
+## People linger and dance in the steam (<npc>_dance).
+func _c_valve_people_dance(id: StringName) -> void:
+	_todo(id)
+## Steam curls over the lit square.
+func _c_valve_steam_curls(id: StringName) -> void:
+	_todo(id)
+## Pressure builds behind the valve.
+func _c_valve_pressure(id: StringName) -> void:
+	_todo(id)
+## A pipe bursts: an icy flood on the square (pipe_burst_flood, ice_glaze).
+func _c_valve_pipe_burst(id: StringName) -> void:
+	_todo(id)
+## A frozen square below the final roof.
+func _c_valve_frozen_square(id: StringName) -> void:
+	_todo(id)
+
+# ROADMAP 2.10 roof snow ledge
+## The crow knocks the snow loose (42_pushing_snow, roof_snow_slide).
+func _c_knock_snow_loose(id: StringName) -> void:
+	_todo(id)
+## Snow buries a parked car (car_parked, car_buried_alarm); alarms chain down the street.
+func _c_knock_car_alarm(id: StringName) -> void:
+	_todo(id)
+## Alarms still wailing below the final roof.
+func _c_knock_alarms_wail(id: StringName) -> void:
+	_todo(id)
+## Snow slides into a sled ramp for the kids (sled).
+func _c_roof_sled_ramp(id: StringName) -> void:
+	_todo(id)
+## Sled tracks across the square.
+func _c_roof_sled_tracks(id: StringName) -> void:
+	_todo(id)
+
+# ROADMAP 3 crossovers
+## Two bread piles: a swarm (pigeon_swarm) blots out the chase sky. Visual only; raises the 4.3 risk.
+func _c_meet_swarm(id: StringName) -> void:
+	_todo(id)
+## The thief is one pigeon among dozens (ROADMAP 4.3 decoys).
+func _c_meet_dozens(id: StringName) -> void:
+	_todo(id)
+## Hot coffee hits the glow paint and an anomaly orb rises (anomaly_orb_pulse). Arms hazard 4.5.
+func _c_meet_anomaly(id: StringName) -> void:
+	_todo(id)
+## The girl catches the blowing scarf and returns it.
+func _c_meet_scarf_back(id: StringName) -> void:
+	_todo(id)
+## The warmed busker plays on and the party starts sooner.
+func _c_meet_warm_busker(id: StringName) -> void:
+	_todo(id)
+## The bus runs the red on ice and spins.
+func _c_meet_ice_spin(id: StringName) -> void:
+	_todo(id)
+## Jammed junction and cut line: the whole block blacks out.
+func _c_meet_blackout(id: StringName) -> void:
+	_todo(id)
+## The busker plays in the steam and dancing spreads.
+func _c_meet_steam_dance(id: StringName) -> void:
+	_todo(id)
+## The square's snowman wears the red scarf.
+func _c_meet_scarf_snowman(id: StringName) -> void:
+	_todo(id)
+## The falling snow becomes the kids' fort (snow_fort).
+func _c_meet_snow_fort(id: StringName) -> void:
+	_todo(id)
+
+
+# ---------------------------------------------------------------- ROADMAP 1.6 / 7: timeout vignettes
+# One small Ordinary moment per choice. They add no steps: chosen() has already added DO_NOTHING_STEPS.
+
+## The rider whistles and rides on.
+func _v_bag() -> void:
+	_todo(&"v_bag")
+## The cat rolls over and sleeps on (reuse cat_sleep).
+func _v_cat() -> void:
+	_todo(&"v_cat")
+## The seller sells one balloon to a passer-by (reuse seller_offer_balloon).
+func _v_cart() -> void:
+	_todo(&"v_cart")
+## He nibbles his baguette.
+func _v_fur_man() -> void:
+	_todo(&"v_fur_man")
+## Sparrows peck at the feeder.
+func _v_feeder() -> void:
+	_todo(&"v_feeder")
+## She picks up her mitten.
+func _v_girl() -> void:
+	_todo(&"v_girl")
+## He sips his coffee (<npc>_sip_coffee).
+func _v_green() -> void:
+	_todo(&"v_green")
+## The busker counts his coins.
+func _v_busker() -> void:
+	_todo(&"v_busker")
+## Grandma opens the door on time.
+func _v_doorbell() -> void:
+	_todo(&"v_doorbell")
+## He kicks the snow.
+func _v_boy() -> void:
+	_todo(&"v_boy")
+## The light cycles normally.
+func _v_junction() -> void:
+	_todo(&"v_junction")
+## Pipes drip.
+func _v_valve() -> void:
+	_todo(&"v_valve")
+## Snow slides off harmlessly.
+func _v_roof_snow() -> void:
+	_todo(&"v_roof_snow")

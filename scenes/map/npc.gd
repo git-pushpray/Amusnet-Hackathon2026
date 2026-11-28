@@ -15,6 +15,8 @@ var wait := 0.0
 var mood: StringName = &""
 var _beat := 0.0  # counts down to the next glance or hop
 var _glance := 0.0  # seconds left looking over the shoulder
+var held := false   # ROADMAP 1.4: stands still facing the crow while its choice ring is open
+var carried: Sprite2D  # ROADMAP 1.4: the prop in hand (baguette, coffee, mitten)
 
 
 ## `name` picks assets/city/npc/<name>_walk.png (16 or 17 frames, one stride) and <name>_idle.png.
@@ -63,6 +65,8 @@ func react(ending: StringName, toward_x: float, turn_back: bool) -> void:
 
 
 func _process(delta: float) -> void:
+	if held:
+		return
 	if wait > 0.0:
 		wait -= delta
 		if wait <= 0.0:
@@ -90,3 +94,65 @@ func _flourish() -> void:
 		var tween := create_tween()
 		tween.tween_property(self, "offset:y", offset.y - 6.0, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		tween.tween_property(self, "offset:y", offset.y, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+
+
+# ---------------------------------------------------------------- ROADMAP 1.4: villager interactions
+
+## Gives the villager the flashing white outline the cat and bag use. Pass it to
+## city_lights.add_actor() afterwards, which keeps an outline material and lights it.
+func use_outline() -> void:
+	var lit := ShaderMaterial.new()
+	lit.shader = load("res://scenes/map/outline.gdshader")
+	lit.set_shader_parameter("width", 1.0 / scale.x)
+	material = lit
+
+
+## Turns the outline on or off, like the cat's `active` flag.
+func outline(on: bool) -> void:
+	if material is ShaderMaterial:
+		material.set_shader_parameter("active", on)
+
+
+## Stops walking and faces the crow while the choice ring is open.
+func hold(crow_x: float) -> void:
+	held = true
+	flip_h = crow_x < position.x
+	play("idle")
+
+
+func release() -> void:
+	held = false
+	play("idle" if wait > 0.0 else "walk")  # a pause that was cut short by the ring carries on
+
+
+## Code-driven reactions until the 8.3 sheets exist (<npc>_startled, _wave and so on).
+func hop() -> void:
+	print("ROADMAP todo: npc hop")
+
+
+func flip() -> void:
+	print("ROADMAP todo: npc flip")
+
+
+func shake() -> void:
+	print("ROADMAP todo: npc shake")
+
+
+func run_off(_dir: float) -> void:
+	print("ROADMAP todo: npc run_off")
+
+
+func wave() -> void:
+	print("ROADMAP todo: npc wave")
+
+
+## Holds a prop sprite (assets/city/details/baguette.png, coffee_cup.png, mitten_red.png) in hand.
+func carry(_texture: Texture2D) -> void:
+	print("ROADMAP todo: npc carry")
+
+
+## Hands the carried prop to the crow: returns it, reparented by the caller, or null.
+func take_prop() -> Sprite2D:
+	var prop := carried
+	carried = null
+	return prop
