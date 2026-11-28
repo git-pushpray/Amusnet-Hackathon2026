@@ -114,10 +114,27 @@ The city initially appears completely normal. However, a series of insignificant
 
 The glowing paint and surreal transformation are exaggerated fictional elements intended to create a visually memorable catastrophe without requiring a realistic destruction simulation.
 
+### The Fire Chain
+
+Christmas garlands with blinking bulbs hang on cables across the street. One cable runs from the corner shop's roof antenna, over the side street, to the utility pole by the brick house on the corner: the house the delivery rider brings the pizza to.
+
+1. Disturbed, the cat knocks over the paint, knocks the flowerpot off the cafe balcony, then runs over the roofs to the corner shop instead of away.
+2. Once the cable is in view it walks out on the wire, bats the big garland three times (the bulbs stutter and spark) and the cable comes off the antenna. It swings down from the pole and lands live at the brick house. The cat leaps back onto the roof and watches.
+3. The bus waits for this, then skids on the paint and snaps the power line. The two live cables set the brick house alight. The fire grows slowly from the base by the cable to the windows; left alone it does not reach the roof.
+4. A fire engine arrives with its siren and beacons. One firefighter connects the hose at the hydrant in front of the corner shop, the other turns the jet on the house. People stop on the pavement to watch.
+5. On the Leave-bag route the rider reaches the corner, gets off and sinks onto the kerb with his head in his hands.
+6. **Choice — the hydrant (Leave / Steal).** Offered while the hose is on, until the crow drops through the sewer grate. The grate opens a few seconds after the hose starts.
+   - **Steal:** the crow twists the valve wheel off and keeps it in its beak; it drops it on the first roof it comes down onto. The jet sputters out, the firefighters try the bare spindle and give up. The fire climbs to the roof and catches the next house, and everyone near it, and anyone who walks up, runs in panic.
+   - **Leave or timeout:** the hose slowly wins; the flames shrink and the house steams.
+7. The pigeon then steals the walnut from the sewer and the chase goes on as before.
+
+Story links (reckoning.gd): the woken cat's fire cuts the power (DARK). Stealing the valve, with the fire burning, adds two CARRY links (the panic). Waking the cat and stealing the valve together finish the Apocalypse story.
+
 ### Possible Decisions
 
 - Disturb the cat, initiating the chain of consequences.
 - Ignore the cat, preventing this particular chain from occurring.
+- Steal the hydrant's valve while the firefighters fight the fire, or leave it.
 - Follow the walnut immediately across the intersection, risking a premature ending.
 - Wait for passing traffic before continuing.
 - Follow the walnut underground, potentially introducing alternative consequences.

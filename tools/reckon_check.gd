@@ -5,7 +5,7 @@ extends SceneTree
 
 const D := preload("res://scenes/map/reckoning.gd")
 const ORDER := [&"bag", &"fur_man", &"feeder", &"girl", &"cat", &"green", &"cart", &"busker", &"boy",
-	&"junction", &"doorbell", &"roof_snow"]
+	&"junction", &"doorbell", &"hydrant", &"roof_snow"]
 
 
 static func ending(links: Dictionary) -> StringName:
@@ -34,6 +34,10 @@ func _init() -> void:
 	# Peck the junction box builds whichever story the town is already in
 	assert(D.reckon({&"junction": &"act", &"cat": &"act"}, true)[&"apocalypse"] == 2)
 	assert(D.reckon({&"junction": &"act", &"cart": &"act"}, false)[&"miracle"] == 3)
+	# the fire: wake the cat, steal the hydrant's valve, and the town burns; leave it and the hose wins
+	assert(ending(D.reckon({&"cat": &"act", &"hydrant": &"act"}, true)) == &"apocalypse", "the fire and the panic")
+	assert(ending(D.reckon({&"cat": &"act", &"hydrant": &"leave"}, true)) == &"ordinary", "the firefighters put it out")
+	assert(D.reckon({&"cat": &"act"}, true)[&"apocalypse"] == 2, "spilt paint and the house fire")
 	print("reckon rules: ok\n")
 
 	# random runs: act, leave, the clock runs out, or the crow flies past without pressing E
@@ -56,6 +60,8 @@ func _runs(options: Array, show: bool) -> void:
 		for c: StringName in order:
 			if c == &"busker" and not (picked.get(&"cart") == &"act" and not dog_hiding):
 				continue  # offered only to a crowd
+			if c == &"hydrant" and picked.get(&"cat") != &"act":
+				continue  # no fire, no firefighters at the hydrant
 			if c == &"doorbell" and picked.get(&"bag") == &"act":
 				continue  # the pecked rider never reaches the door with the crow
 			var o: StringName = options[rng.randi() % options.size()]

@@ -36,6 +36,8 @@ What is in the game as of 2026-11-28 (after commit `7f139ec` on `main`, plus the
    - **Miracle:** fireworks, confetti, balloons drifting up out of the city, fairy lights, bunting and a decorated tree on the roof.
    - **Which city:** a full destiny ring always wins. Otherwise apocalypse and miracle are compared, and the higher one wins: disturbing the cat starts the apocalypse chain and tugging a balloon starts the miracle chain. When they are equal (neither chain started, or both), the city stays ordinary. "Leave" choices fill the ordinary ring but do not cancel a chain.
 
+11. **Fire chain** (`scenes/map/fire_chain.gd`, see "The Fire Chain" in GAME_DESIGN.md): garland cables across the street (verlet ropes with blinking bulbs and PixelLab ornaments); the woken cat walks the cable over the side street, bats the garland and drops the cable onto the brick house; with the bus's snapped line it sets the house alight. The fire grows in stages; a fire engine and two firefighters come; the hydrant choice (Leave / Steal) decides whether the hose wins or the fire spreads to the next house and people flee in panic. The rider sits on the kerb in shock on the Leave-bag route. Checked with a scripted test of both hydrant options and 8 autopilot runs (all reached an ending: Steal gives Apocalypse, Leave gives Ordinary).
+
 ## Systems
 
 | System | Where | Notes |

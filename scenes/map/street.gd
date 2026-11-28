@@ -201,6 +201,8 @@ func _ready() -> void:
 	dominoes._still(power_cable, "power_cable")
 	add_child(city_lights)
 	city_lights.setup(self)
+	add_child(fire_chain)
+	fire_chain.setup(self)
 	_lamp(&"Green")
 	RenderingServer.frame_pre_draw.connect(_attach)
 	_story()
@@ -227,6 +229,8 @@ const Interactions := preload("res://scenes/map/interactions.gd")
 var interactions := Interactions.new()
 const MouseSequence := preload("res://scenes/map/mouse_sequence.gd")
 var mouse_sequence := MouseSequence.new()
+const FireChain := preload("res://scenes/map/fire_chain.gd")
+var fire_chain := FireChain.new()  # garland cables, the cat on the wire, the corner house fire, the hydrant
 var bus_k := 1.0          # eases the bus to a stop for the dog and back
 var walnut_flicked := false
 
@@ -1276,6 +1280,7 @@ func _bus_pass() -> bool:
 		await _wait(0.8)
 		_lamp(&"Red")
 	await dominoes.at_crossroad()
+	await fire_chain.before_bus()  # the woken cat brings the garland cable down first
 	bus.show()
 	Audio.sfx(&"bus_horn")  # the hazard is heard before it is over the rise
 	Audio.loop(&"bus_engine", true)
@@ -1334,6 +1339,7 @@ func _bus_pass() -> bool:
 	Audio.loop(&"bus_engine", false)
 	camera.offset = Vector2.ZERO
 	_lamp(&"Green")
+	fire_chain.bus_gone()
 	return true
 
 
@@ -1371,17 +1377,12 @@ func _brake_for_dog() -> void:
 
 ## Apocalypse: the skidding bus clips the corner light pole and the overhead power line snaps in sparks.
 ## The cable snaps at the pole and whips down (cable_snap); its cut end fizzes on the pavement (cable_spark_end).
+## The wire between the corner pole and the next one tears and lands in front of the brick house
+## (fire_chain.snap_service_wire); with the fallen garland cable it sets the house alight.
 func _snap_power_line() -> void:
-	dominoes._sparks(POWER_CABLE + Vector2(2, 4))
-	Audio.sfx(&"glass_shatter")  # PLACEHOLDER snap
-	power_cable.z_index = 6
-	await dominoes._sheet(power_cable, "cable_snap", 14.0).finished
-	var end := Sprite2D.new()
-	end.position = POWER_CABLE + Vector2(12, 56)
-	end.z_index = 6
-	add_child(end)
-	dominoes._sheet(end, "cable_spark_end", 12.0)
-	live_cable(end)
+	fire_chain.snap_service_wire()
+	await _wait(0.6)
+	fire_chain.line_down()
 
 
 ## ROADMAP 4.4: a fizzing cable end the crow must not touch. Crackles while it is live.
@@ -1841,16 +1842,21 @@ func _story() -> void:
 	if not await _bus_pass():
 		return
 	if at_light:
-		await _deliver_pizza()  # the light is green again; he crosses to the brick house on the corner with the pizza
+		if fire_chain.cable_down:
+			await fire_chain.rider_watches()  # the house he is bringing the pizza to is on fire: he sinks onto the kerb
+		else:
+			await _deliver_pizza()  # the light is green again; he crosses to the brick house on the corner with the pizza
 	while not sunk:
 		await ticked
 
 	# 7. the crow lands on the grate and peers in; the camera sinks into the dark and a beam finds the walnut
+	await fire_chain.before_grate()  # with the corner house burning, the fire engine comes first
 	var grate: Sprite2D = $Ground/Grate
 	grate.material.set_shader_parameter("active", true)
 	while absf(crow.position.x - SEWER.x) > 30.0 or crow.position.y < GROUND - 40.0:
 		await ticked
 	grate.material.set_shader_parameter("active", false)
+	fire_chain.close_hydrant()
 	await _land(SEWER.x - 10, "25_landing_on_sewer_grate", 0.6, SEWER.y + 6.0)
 	if crow.is_playing():
 		await crow.animation_finished
@@ -1983,6 +1989,7 @@ func _rooftop() -> void:
 	_bird("19_landing")
 	await _move(crow, roof + Vector2(-4, 0), 0.5, Tween.TRANS_SINE, Tween.EASE_OUT)
 	_nut("gradually_stopping")
+	fire_chain.drop_valve_now()  # the beak is for the walnut now
 	await _wait(0.3)
 	holding = true
 	_nut("held_in_crow_beak")

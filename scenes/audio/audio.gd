@@ -12,7 +12,7 @@ const MUSIC := {
 const MAIN_LOOP_FROM := 12.0  # the repeat skips the quiet intro
 const FADE_SECONDS := 3.0
 const SFX_DIR := "res://assets/audio/sfx/"
-const LOOPS: Array[StringName] = [&"walnut_roll", &"bus_engine"]
+const LOOPS: Array[StringName] = [&"walnut_roll", &"bus_engine", &"fire_crackle", &"hose_spray"]
 
 var _music := {}  # name -> AudioStreamPlayer
 var _level := {}  # name -> fade level 0..1
@@ -45,7 +45,13 @@ func _ready() -> void:
 		player.max_polyphony = 4
 		var key := StringName(file.get_basename())
 		if key in LOOPS:
-			player.stream.loop = true
+			if player.stream is AudioStreamWAV:  # the PixelLab clips are WAV, which loop by sample range
+				var wav: AudioStreamWAV = player.stream
+				wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+				wav.loop_begin = 0
+				wav.loop_end = int(wav.get_length() * wav.mix_rate)
+			else:
+				player.stream.loop = true
 		add_child(player)
 		_sfx[key] = player
 	to_main()
