@@ -172,7 +172,6 @@ const BUS_BRAKE := preload("res://assets/consequences/bus_brake.png")
 const BUS_SKID := preload("res://assets/consequences/bus_skid.png")
 const CRASH_FEATHERS := preload("res://assets/city/fx/crash_feathers.png")
 var bus_frame := 0           # 64 px column of the bus sheet being shown
-var skid_marks: Sprite2D
 
 
 func _ready() -> void:
@@ -281,7 +280,7 @@ func _load_sprites() -> void:
 	dog.remove_animation("default")
 	_add(dog, "sit", ANIMALS + "dog/dog_idle.png", Vector2i(64, 64), 6, true)
 	_add(dog, "look", ANIMALS + "dog/dog_notice.png", Vector2i(64, 64), 6, true, 11)  # head up, tail wagging
-	_add(dog, "run", ANIMALS + "dog/dog_walk.png", Vector2i(64, 64), 16, true)
+	_add(dog, "run", ANIMALS + "dog/dog_walk.png", Vector2i(64, 64), 40, true)  # a walk sheet: fast enough not to skate at 80-90 px/s
 	_add(dog, "hide", CONSEQUENCES + "dog_hide.png", Vector2i(40, 32), 6, true)
 	_add(dog, "jump", CONSEQUENCES + "dog_jump_at_balloon.png", Vector2i(40, 32), 12, true)
 	_add(dog, "swipe", CONSEQUENCES + "dog_swipe_walnut.png", Vector2i(40, 32), 10, false)
@@ -1116,15 +1115,16 @@ func _tug_balloon() -> void:
 ## The dog stays under the drifting balloon, always facing it, then trots off the way it floated.
 func _chase_balloon(dog: AnimatedSprite2D, balloon: Sprite2D) -> void:
 	var heading := -1.0
+	var jumping := false
 	while balloon.visible:
 		var gap := balloon.position.x - dog.position.x
-		dog.flip_h = gap < 0.0
-		if absf(gap) > 6.0:
+		if absf(gap) > 1.0:
 			heading = signf(gap)
 			dog.position.x += heading * minf(absf(gap), DOG_SPEED * get_process_delta_time())
-			dog.play("run")
-		else:
-			dog.play("jump")  # right under it: jumping up at the string
+		dog.flip_h = heading < 0.0
+		# right under it it jumps up at the string; the gap to switch back is wider so the two sheets do not flicker
+		jumping = absf(gap) < (24.0 if jumping else 6.0)
+		dog.play("jump" if jumping else "run")
 		await ticked
 	dog.flip_h = heading < 0.0
 	dog.play("run")
@@ -1273,15 +1273,11 @@ func _bus_pass() -> bool:
 			bus_frame = 0 if slide < 0.5 else 1
 			bus.flip_h = sway < 0.0
 			bus.position.x += slide * 14.0 * sway
-			if not skid_marks and foot > GROUND - 6.0:
-				skid_marks = Sprite2D.new()
-				dominoes._still(skid_marks, "glow_skid_marks")
-				skid_marks.position = Vector2(LANE_X + 6.0, GROUND + 10.0)
-				$Ground.add_child(skid_marks)
 		Audio.volume(&"bus_engine", clampf(1.5 / depth, 0.15, 1.0))  # swells as it comes closer
 		bus.z_index = 9 if foot > GROUND + 2.0 else 0  # in front of the crow and the street lamps (8) once past its line
 		camera.offset = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * clampf((foot - 190.0) / 40.0, 0.0, 2.0) * dominoes.bus_shake
-		if foot > GROUND - 4.0 and foot < GROUND + 24.0:
+		# only once it is over the brow: below it the bus is not drawn yet but its foot can still pass the crow's line
+		if ahead >= CREST and foot > GROUND - 4.0 and foot < GROUND + 24.0:
 			var body := Rect2(bus.position + Vector2(-30, -68) * bus.scale, Vector2(60, 68) * bus.scale)
 			if body.has_point(_crow_centre()):
 				camera.offset = Vector2.ZERO
@@ -1395,6 +1391,12 @@ func _crash(pose := "31_cartoon_collision_reaction", sound := &"crash_boing", to
 		tween.tween_property(crow, "position", camera.get_screen_center_position(), 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		tween.tween_property(crow, "scale", Vector2.ONE * 5.0, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		await tween.finished
+		crow.hide()  # it is the splat on the cracked screen now
+		shatter.get_parent().get_node("Splat").show()
+		shatter.hide()
+		shatter.get_parent().show()
+		await _wait(0.9)
+		shatter.show()  # the glass tears the splat away with the frame
 	else:
 		await _wait(0.6)
 	await _tear()
@@ -1410,6 +1412,7 @@ func _lose_walnut() -> void:
 
 
 ## The shared end of every premature ending: feathers scatter across the torn frame and the run restarts.
+## A hit toward the camera has already shown the crow splatted on the cracked screen.
 func _tear() -> void:
 	shatter.get_parent().show()
 	Audio.sfx(&"crow_flap")
@@ -1703,7 +1706,6 @@ func _story() -> void:
 		await _run_the_light()
 
 	# 6. the crossroad: a bus comes down the cross street over the walnut in its lane
-	$Ground/GlowPrints.visible = $PaintSplatter.visible  # the spilled paint has been walked all the way here
 	if not await _bus_pass():
 		return
 	if at_light:
