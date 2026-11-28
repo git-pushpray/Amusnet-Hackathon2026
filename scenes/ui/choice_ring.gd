@@ -1,23 +1,9 @@
 extends CanvasLayer
-## The choice ring at the bottom middle: the character ring broken into three
-## pieces around a butterfly. Each piece is one choice: top, right, left.
-##
-## ask(["Peck the bag", "Ignore it", "Follow the bike"]) shows it (1 to 3 choices)
-## and starts the decision clock on the character frame. Picking a choice ends
-## the decision and emits chosen(index). If the clock runs out, the ring hides
-## on its own and nothing is chosen ("do nothing").
-##
-## Controls: arrow keys pick by direction (up = top, right, left), Enter or Space
-## confirms; 1 / 2 / 3 pick and confirm at once; the mouse picks by hovering a
-## piece or its text, and a click confirms.
 
-signal chosen(index: int)  # 0 = top, 1 = right, 2 = left
+signal chosen(index: int)
 
-## The character frame whose decision clock this ring drives.
 @export var hud_path: NodePath = ^"../CharacterFrameHUD"
-## How long the ring takes to fade in or out, in real seconds.
 @export var fade_seconds := 0.3
-## Colour of the choices that are not selected.
 @export var dim := Color(0.62, 0.62, 0.62, 0.95)
 @export var font_size := 20
 
@@ -33,7 +19,6 @@ var _alpha := 0.0
 
 
 func _ready() -> void:
-	# VT323 is a pixel font: keep it crisp (no smoothing, whole-pixel positions).
 	var font: FontFile = load("res://art/fonts/VT323-Regular.ttf")
 	font.antialiasing = TextServer.FONT_ANTIALIASING_NONE
 	font.hinting = TextServer.HINTING_NONE
@@ -47,7 +32,6 @@ func _ready() -> void:
 	hud.decision_ended.connect(_on_decision_ended)
 
 
-## Show up to three choices and start the decision clock.
 func ask(texts: Array) -> void:
 	_count = clampi(texts.size(), 1, 3)
 	for i in 3:
@@ -66,7 +50,6 @@ func is_open() -> bool:
 	return _open
 
 
-## Pick the currently selected choice.
 func confirm() -> void:
 	if not _open:
 		return
@@ -78,7 +61,7 @@ func confirm() -> void:
 
 func _on_decision_ended(timed_out: bool) -> void:
 	if timed_out:
-		_open = false  # time ran out: nothing chosen ("do nothing")
+		_open = false
 
 
 func _select(index: int) -> void:
@@ -95,7 +78,6 @@ func _refresh() -> void:
 
 
 func _process(delta: float) -> void:
-	# Fade in real time, so it is not slowed down with the world.
 	var real_delta := delta / maxf(Engine.time_scale, 0.0001)
 	_alpha = move_toward(_alpha, 1.0 if _open else 0.0, real_delta / fade_seconds)
 	root.modulate.a = _alpha
@@ -135,7 +117,6 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 
 
-# Which choice is under a screen position: its text, or its piece of the ring.
 func _choice_at(pos: Vector2) -> int:
 	for i in _count:
 		if labels[i].get_global_rect().has_point(pos):
@@ -144,6 +125,6 @@ func _choice_at(pos: Vector2) -> int:
 	var offset := pos - rect.get_center()
 	if offset.length() > rect.size.x * 0.6:
 		return -1
-	var angle := fposmod(rad_to_deg(atan2(offset.x, -offset.y)), 360.0)  # 0 at twelve, clockwise
+	var angle := fposmod(rad_to_deg(atan2(offset.x, -offset.y)), 360.0)
 	var index := 0 if (angle >= 300.0 or angle < 60.0) else (1 if angle < 180.0 else 2)
 	return index if index < _count else -1

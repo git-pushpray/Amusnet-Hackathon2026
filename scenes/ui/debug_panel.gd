@@ -1,18 +1,6 @@
 extends CanvasLayer
-## Test controls, top right. For testing only: delete this node from the main
-## scene (or untick its visibility) when the game ships.
-##
-## - Start decision (T): shows the choice ring with three test choices and starts
-##   the time stop and the 8 s clock.
-## - Make a choice (1): picks the selected choice. In the ring itself you can also
-##   use the arrow keys / Enter, 1-3, or the mouse.
-## - +10% Apocalypse / Ordinary / Miracle: move an ending 10% closer.
-## - Reset endings: back to 0%.
-## The small white square moves in game time, so you can see the world slow down.
 
-## The character frame to drive.
 @export var hud_path: NodePath = ^"../CharacterFrameHUD"
-## The choice ring to show (optional; without it, Start only starts the clock).
 @export var choice_ring_path: NodePath = ^"../ChoiceRing"
 
 const TEST_CHOICES := ["Peck the bag", "Ignore it", "Follow the bike"]
@@ -62,7 +50,6 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
-	# Only one of the two decision buttons makes sense at a time.
 	var deciding: bool = hud.is_deciding()
 	start_button.disabled = deciding
 	choose_button.disabled = not deciding
@@ -74,7 +61,6 @@ func _process(delta: float) -> void:
 	var line := "Deciding... the world is slowed down." if deciding else _last_result
 	status.text = endings + ("\n" + line if line != "" else "")
 
-	# The marker uses game time, so it nearly stops during a decision.
 	var viewport_width := get_viewport().get_visible_rect().size.x
 	marker.position.x += 300.0 * _marker_dir * delta
 	if marker.position.x > viewport_width - 40.0 or marker.position.x < 600.0:
