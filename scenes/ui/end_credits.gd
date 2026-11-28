@@ -13,6 +13,7 @@ const TITLE_PERCH := Vector2(327, 32)
 const PERCHED_SPRITE_OFFSET := Vector2(2, -19)
 const ROOF_CROW_POSITION := Vector2(70, 182)
 const SKY_TRANSITION_SECONDS := 7.5
+const DUSK_LIFT_SECONDS := 3.0  # the street lighting fades out this fast once the sunset starts
 const TAKEOFF_START := 1.55
 const TAKEOFF_SECONDS := 1.38
 const FLIGHT_ANIMATION_SPEED := 0.85
@@ -73,6 +74,21 @@ func play() -> void:
 	_shot.layer = 1
 	street.get_viewport().add_child(_shot)
 	street.process_mode = Node.PROCESS_MODE_DISABLED
+	# starts at the street's dusk dim and lifts as the sunset comes in; a multiply overlay, because
+	# the sunset sky is unshaded and would ignore a CanvasModulate
+	var dusk := ColorRect.new()
+	dusk.name = "DuskLift"
+	dusk.size = VIEW
+	dusk.z_index = 10
+	dusk.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dusk.color = street.city_lights.dusk.color
+	var multiply := CanvasItemMaterial.new()
+	multiply.blend_mode = CanvasItemMaterial.BLEND_MODE_MUL
+	dusk.material = multiply
+	_shot.add_child(dusk)
+	var lift := create_tween().set_trans(Tween.TRANS_SINE)
+	lift.tween_property(dusk, "color", Color.WHITE, DUSK_LIFT_SECONDS)
+	lift.tween_callback(dusk.queue_free)
 
 	var sky := ColorRect.new()
 	sky.name = "Sky"

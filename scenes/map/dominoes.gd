@@ -399,6 +399,7 @@ func _relight(building: Sprite2D, variant: String) -> void:
 		glow.name = "Glow"
 		glow.texture = load(stem + "_lights.png")
 		glow.centered = false
+		glow.material = street.city_lights.bright  # windows stay bright at dusk
 		glow.modulate.a = 0.0
 		building.add_child(glow)
 		glow.create_tween().tween_property(glow, "modulate:a", 1.0, 0.6)
@@ -733,6 +734,7 @@ func _c_wake_blackout(id: StringName) -> void:
 		await _wait(0.15)
 	var sky: Node = street.get_node("SkyLayer").get_child(0)
 	sky.create_tween().tween_property(sky, "modulate", Color(1.3, 0.6, 0.55), 3.0)
+	street.city_lights.set_mood(&"apocalypse")  # the lamps still lit burn red and flicker
 	_count(id)
 
 
@@ -944,6 +946,7 @@ func _c_pull_festival(id: StringName) -> void:
 		await _wait(0.25)
 	var sky: Node = street.get_node("SkyLayer").get_child(0)
 	sky.create_tween().tween_property(sky, "modulate", Color(1.05, 0.98, 1.12), 3.0)
+	street.city_lights.set_mood(&"miracle")
 	_count(id)
 
 

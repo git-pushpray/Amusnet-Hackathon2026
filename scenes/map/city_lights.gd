@@ -1,0 +1,290 @@
+extends Node
+## Dead Cells-style lighting. The street is dimmed to dusk, the real light sources (lamp glass, lit
+## windows, effects, hints, outlines) stay at full brightness, the lamps throw warm pools on the
+## walls and snow, and lamps, bus headlights, sewer beam and glowing paint light only the side
+## of a character that faces them (shaders/rim_light.gdshaderinc).
+
+const RimLit := preload("res://scenes/map/shaders/rim_lit.gdshader")
+const OUTLINE := "res://scenes/map/outline.gdshader"
+const SCENERY_LAYER := 1 << 0        # the painted city: lamp pools only
+const ACTOR_LAYER := 1 << 1          # characters: rim light from every light
+const HEADLIGHT_LAYER := 1 << 2      # every actor but the bus, so it is not lit by its own lamps
+const AMBIENT := Color(0.58, 0.56, 0.72)  # dusk: everything that is not a light source
+const LAMP_ART := ["street_lamp.png"]
+const TOWN_ART := ["L3b_distant_town_dusk.png", "L4_midground_dusk.png"]  # background houses
+const PANE := Color8(191, 168, 142)  # the midground's dull window panes, lit up at dusk
+const PANE_GLOW := Color8(255, 212, 140)
+const HALO := Color(1.0, 0.75, 0.45, 0.35)  # very subtle window glow
+const TOWN_HALO := Color(2.2, 1.6, 0.9, 1.0)  # background panes are 1-2 px, so their glow needs more push
+const HALO_SHRINK := 4
+const LAMP_RADIUS := 90.0
+const POOL_RADIUS := 120.0
+const POOL_ENERGY := 0.9
+const MOODS := {  # destiny -> lamp colour and energy, like Dead Cells' per-level light colour
+	&"ordinary": [Color("#ffb45a"), 1.2],
+	&"apocalypse": [Color("#ff5a3c"), 1.3],
+	&"miracle": [Color("#ffd27a"), 1.35],
+}
+const STREET_SHADE := Color(1.15, 1.15, 1.15)  # characters a little brighter than the dimmed street, as in Dead Cells
+const SEWER_SHADE := Color(0.5, 0.5, 0.6)
+const HEADLIGHT := Color(0.85, 0.9, 1.0)
+const BEAM := Color("#ffe2b0")
+const PAINT := Color(0.75, 0.45, 1.0)
+const SEWER_TOP := Vector2(2240, 282)  # where the beam comes through the grate
+
+var street: Node2D
+var lamps := {}       # lamp sprite -> [rim light, pool light]
+var windows := {}     # building sprite -> its full-bright window layer
+var materials: Array[ShaderMaterial] = []
+var actor_material := ShaderMaterial.new()
+var bright := CanvasItemMaterial.new()  # unshaded: dusk does not dim it
+var glow_add := CanvasItemMaterial.new()  # unshaded and added on top, for the window halos
+var dusk := CanvasModulate.new()
+var rings := _rings()
+var soft := _soft()
+var sewer_light: PointLight2D
+var paint_lights: Array[PointLight2D] = []
+var mood: StringName = &"ordinary"
+var _clock := 0.0
+
+
+func setup(owner_street: Node2D) -> void:
+	street = owner_street
+	actor_material.shader = RimLit
+	bright.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	glow_add.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	glow_add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	var actors: Array[CanvasItem] = [street.crow, street.walnut, street.rider, street.biker, street.cat,
+		street.bus, street.pigeon, street.get_node("Props/Dog"), street.get_node("Props/BalloonCart"),
+		street.get_node("Ground/Grate")]
+	actors.append_array(street.npcs)
+	for actor in actors:
+		add_actor(actor)
+	var glass := {}  # lamp art -> [its lit glass, the glass centre]
+	for node in street.find_children("*", "Sprite2D", true, false):
+		var art: String = node.texture.resource_path if node.texture else ""
+		if art.get_file() in LAMP_ART:  # street lamps on the street and in the park
+			if not art in glass:
+				glass[art] = _glass(node.texture)
+			var centre: Vector2 = glass[art][1]
+			lamps[node] = [_point(node, centre, LAMP_RADIUS, rings, ACTOR_LAYER),
+				_point(node, centre, POOL_RADIUS, soft, SCENERY_LAYER)]
+			_overlay(node, glass[art][0])
+	street.bus.light_mask &= ~HEADLIGHT_LAYER
+	for key in ["LampL", "LampR"]:
+		var lamp := _point(street.bus.get_node(key), Vector2.ZERO, 60.0, rings, HEADLIGHT_LAYER)
+		lamp.color = HEADLIGHT
+		lamp.energy = 1.0
+	sewer_light = _point(street, SEWER_TOP, 260.0, rings, ACTOR_LAYER)
+	sewer_light.color = BEAM
+	var splat: Vector2 = street.get_node("PaintSplatter").position + Vector2(0, -6)
+	paint_lights = [_point(street, splat, 70.0, rings, ACTOR_LAYER), _point(street, splat, 60.0, soft, SCENERY_LAYER)]
+	for glow in paint_lights:
+		glow.color = PAINT
+		glow.energy = 1.0
+	_dim_street()
+	set_shade(STREET_SHADE)
+	set_mood(&"ordinary")
+
+
+## Lets the lights reach `actor`. Sprites with the outline shader keep it; it is lit the same way.
+func add_actor(actor: CanvasItem) -> void:
+	var current := actor.material as ShaderMaterial
+	var outlined := current != null and current.shader.resource_path == OUTLINE
+	if not outlined:
+		actor.material = actor_material
+	if not actor.material in materials:
+		materials.append(actor.material)
+		actor.material.set_shader_parameter("actor_shade", STREET_SHADE)
+		if outlined:
+			actor.material.set_shader_parameter("ambient_undo", Vector3(1.0 / AMBIENT.r, 1.0 / AMBIENT.g, 1.0 / AMBIENT.b))
+	actor.light_mask = ACTOR_LAYER | HEADLIGHT_LAYER  # off the scenery layer, or the lamp pools light it twice
+
+
+## Keeps `node` and everything under it at full brightness at dusk.
+func keep_bright(node: CanvasItem) -> void:
+	node.material = bright
+	for child in node.find_children("*", "CanvasItem", true, false):
+		child.use_parent_material = true
+
+
+func set_mood(destiny: StringName) -> void:
+	mood = destiny
+	for pair in lamps.values():
+		for glow: PointLight2D in pair:
+			glow.color = MOODS[mood][0]
+		pair[0].energy = MOODS[mood][1]
+		pair[1].energy = POOL_ENERGY
+
+
+func set_shade(colour: Color) -> void:
+	for m in materials:
+		m.set_shader_parameter("actor_shade", colour)
+
+
+## Underground only the beam-facing tops of things show; the street shade comes back on the way up.
+func sewer(dark: bool, seconds: float) -> void:
+	var from := STREET_SHADE if dark else SEWER_SHADE
+	create_tween().tween_method(set_shade, from, SEWER_SHADE if dark else STREET_SHADE, seconds)
+
+
+func beam(on: bool, seconds: float) -> void:
+	create_tween().tween_property(sewer_light, "energy", 2.5 if on else 0.0, seconds)
+
+
+func _dim_street() -> void:
+	dusk.color = AMBIENT
+	street.add_child(dusk)
+	for building in street.get_node("Buildings").get_children():
+		if building is Sprite2D and building.texture and "/buildings/" in building.texture.resource_path:
+			var lit: String = building.texture.resource_path.get_basename() + "_lights.png"
+			if ResourceLoader.exists(lit):
+				windows[building] = _overlay(building, load(lit))
+				_halo(windows[building])
+	# the traffic lights, bus lamps and sewer beam share one additive material
+	(street.get_node("Sewer/Beam").material as CanvasItemMaterial).light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	for node in [street.movement_hint, street.walnut_sparkle, street.arrow, street.get_node("WingtipFan"),
+			street.get_node("Particles"), street.get_node("Buildings/SettingsCarving/HoverFill")]:
+		keep_bright(node)
+	for layer in street.get_children():
+		if layer is Parallax2D:  # far behind, so the lamp pools must not reach it
+			for sprite: CanvasItem in layer.get_children():
+				sprite.light_mask = 0
+				if sprite is Sprite2D and sprite.texture and sprite.texture.resource_path.get_file() in TOWN_ART:
+					_halo(_overlay(sprite, _town_windows(sprite.texture)), TOWN_HALO)
+
+
+func _process(delta: float) -> void:
+	_clock += delta
+	for lamp: Sprite2D in lamps:
+		var on: bool = lamp.is_visible_in_tree() and lamp.modulate.v > 0.6  # the blackout dims lamps to 0.35
+		for glow: PointLight2D in lamps[lamp]:
+			glow.enabled = on
+		lamp.get_node("Bright").visible = on
+		if mood == &"apocalypse":
+			lamps[lamp][0].energy = MOODS[mood][1] * (0.85 + 0.15 * sin(_clock * 9.0 + lamp.position.x))
+	for building: Sprite2D in windows:
+		windows[building].visible = not building.texture.resource_path.ends_with("_unlit.png")
+	for glow in paint_lights:
+		glow.enabled = street.get_node("PaintSplatter").visible
+
+
+func _point(parent: Node, at: Vector2, radius: float, texture: Texture2D, layer: int) -> PointLight2D:
+	var glow := PointLight2D.new()
+	glow.texture = texture
+	glow.texture_scale = radius / 32.0
+	glow.position = at
+	glow.energy = 0.0
+	glow.range_item_cull_mask = layer
+	parent.add_child(glow)
+	return glow
+
+
+## A full-bright copy of `texture` over `sprite`, for its light-giving pixels.
+func _overlay(sprite: Sprite2D, texture: Texture2D) -> Sprite2D:
+	var layer := Sprite2D.new()
+	layer.name = "Bright"
+	layer.texture = texture
+	layer.centered = sprite.centered
+	layer.offset = sprite.offset
+	layer.flip_h = sprite.flip_h
+	layer.material = bright
+	sprite.add_child(layer)
+	return layer
+
+
+## A faint warm glow spilling a pixel or two around lit windows: the window mask shrunk to a
+## quarter and drawn back at full size with smooth filtering, added on top.
+func _halo(windows_layer: Sprite2D, strength := HALO) -> void:
+	var image := _image(windows_layer.texture)
+	var w := maxi(image.get_width() / HALO_SHRINK, 1)
+	var h := maxi(image.get_height() / HALO_SHRINK, 1)
+	image.resize(w, h, Image.INTERPOLATE_CUBIC)
+	var halo := Sprite2D.new()
+	halo.name = "Halo"
+	halo.texture = ImageTexture.create_from_image(image)
+	halo.centered = windows_layer.centered
+	halo.scale = Vector2(float(windows_layer.texture.get_width()) / w, float(windows_layer.texture.get_height()) / h)
+	halo.offset = windows_layer.offset / halo.scale
+	halo.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	halo.material = glow_add
+	halo.modulate = strength
+	windows_layer.add_child(halo)
+
+
+## Only the lit glass of a lamp (its bright, warm pixels) and the middle of that glass.
+static func _glass(lamp: Texture2D) -> Array:
+	var image := _image(lamp)
+	var glass := Image.create(image.get_width(), image.get_height(), false, Image.FORMAT_RGBA8)
+	var sum := Vector2.ZERO
+	var count := 0
+	for y in image.get_height():
+		for x in image.get_width():
+			var c := image.get_pixel(x, y)
+			if _warm(c):
+				glass.set_pixel(x, y, c)
+				sum += Vector2(x, y) + Vector2(0.5, 0.5)
+				count += 1
+	return [ImageTexture.create_from_image(glass), sum / maxf(count, 1.0)]
+
+
+## The background houses' windows: lit pixels kept, the midground's dull panes turned warm.
+static func _town_windows(town: Texture2D) -> ImageTexture:
+	var image := _image(town)
+	var lit := Image.create(image.get_width(), image.get_height(), false, Image.FORMAT_RGBA8)
+	for y in image.get_height():
+		for x in image.get_width():
+			var c := image.get_pixel(x, y)
+			if _warm(c):
+				lit.set_pixel(x, y, c)
+			elif c.a > 0.5 and c.is_equal_approx(PANE) and _pane_count(image, x, y) <= 4:
+				lit.set_pixel(x, y, PANE_GLOW)  # panes are tiny; the same beige in a big patch is plaster
+	return ImageTexture.create_from_image(lit)
+
+
+static func _pane_count(image: Image, cx: int, cy: int) -> int:
+	var count := 0
+	for y in range(maxi(cy - 2, 0), mini(cy + 3, image.get_height())):
+		for x in range(maxi(cx - 2, 0), mini(cx + 3, image.get_width())):
+			if image.get_pixel(x, y).is_equal_approx(PANE):
+				count += 1
+	return count
+
+
+static func _warm(c: Color) -> bool:
+	return c.a > 0.5 and c.get_luminance() > 0.55 and c.r - c.b > 0.2
+
+
+static func _image(texture: Texture2D) -> Image:
+	var image := texture.get_image()
+	if image.is_compressed():
+		image.decompress()
+	return image
+
+
+## Hard light rings instead of a smooth falloff, like pixel-art shading bands.
+static func _rings() -> GradientTexture2D:
+	var ramp := Gradient.new()
+	ramp.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CONSTANT
+	ramp.offsets = PackedFloat32Array([0.0, 0.4, 0.7, 0.95])
+	ramp.colors = PackedColorArray([Color(1, 1, 1), Color(0.6, 0.6, 0.6), Color(0.3, 0.3, 0.3), Color(0, 0, 0)])
+	return _radial(ramp)
+
+
+## Soft falloff for the pools on walls and snow.
+static func _soft() -> GradientTexture2D:
+	var ramp := Gradient.new()
+	ramp.offsets = PackedFloat32Array([0.0, 0.35, 1.0])
+	ramp.colors = PackedColorArray([Color(1, 1, 1), Color(0.55, 0.55, 0.55), Color(0, 0, 0)])
+	return _radial(ramp)
+
+
+static func _radial(ramp: Gradient) -> GradientTexture2D:
+	var texture := GradientTexture2D.new()
+	texture.gradient = ramp
+	texture.width = 64
+	texture.height = 64
+	texture.fill = GradientTexture2D.FILL_RADIAL
+	texture.fill_from = Vector2(0.5, 0.5)
+	texture.fill_to = Vector2(1.0, 0.5)
+	return texture

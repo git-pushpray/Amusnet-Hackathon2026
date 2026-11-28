@@ -134,6 +134,8 @@ func _ready() -> void:
 	cat.show()
 	_make_arrow()
 	_make_pigeon()
+	add_child(city_lights)
+	city_lights.setup(self)
 	_lamp(&"Green")
 	RenderingServer.frame_pre_draw.connect(_attach)
 	_story()
@@ -153,6 +155,8 @@ const NPCS := [
 var npcs: Array[AnimatedSprite2D] = []
 const Dominoes := preload("res://scenes/map/dominoes.gd")
 var dominoes := Dominoes.new()
+const CityLights := preload("res://scenes/map/city_lights.gd")
+var city_lights := CityLights.new()
 var bus_k := 1.0          # eases the bus to a stop for the dog and back
 var walnut_flicked := false
 
@@ -1211,12 +1215,14 @@ func _story() -> void:
 	camera.limit_bottom = 560
 	var down := create_tween()
 	down.tween_property(camera, "position:y", UNDER.y - 75.0, 3.0).set_trans(Tween.TRANS_SINE)
+	city_lights.sewer(true, 3.0)
 	await down.finished
 	await _wait(1.0)  # nothing but dark
 	var light := create_tween().set_parallel()
 	light.tween_property($Sewer/Beam, "modulate:a", 1.0, 1.5)
 	light.tween_property($Sewer/Ledge, "modulate", Color(0.75, 0.72, 0.8), 1.5)
 	light.tween_property(walnut, "modulate", Color.WHITE, 1.5)
+	city_lights.beam(true, 1.5)
 	await light.finished
 	await _wait(0.8)
 
@@ -1278,6 +1284,8 @@ func _pigeon_steals() -> void:
 	var rise := create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	rise.tween_property(camera, "position:y", 135.0, 1.6)
 	rise.tween_property($Sewer/Beam, "modulate:a", 0.0, 1.0)
+	city_lights.beam(false, 1.0)
+	city_lights.sewer(false, 1.6)
 	await _fly_pigeon(SEWER + Vector2(30, -70), 0.0)
 	camera.limit_bottom = 270
 	_bird("30_surprised_reaction")

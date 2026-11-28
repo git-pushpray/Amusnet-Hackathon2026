@@ -297,8 +297,8 @@ scale = Vector2(0.5, 0.5)
 texture = ExtResource("20")
 centered = false
 
-[node name="park_gatepost237" type="Sprite2D" parent="."]
-position = Vector2(200, 164)
+[node name="street_lamp237" type="Sprite2D" parent="."]
+position = Vector2(176, 161)
 scale = Vector2(1, 1)
-texture = ExtResource("21")
+texture = ExtResource("11")
 centered = false

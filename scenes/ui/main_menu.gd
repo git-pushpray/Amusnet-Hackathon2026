@@ -149,7 +149,7 @@ func play() -> void:
 	if not _open or settings_panel.visible:
 		return
 	_open = false
-	street.walnut.material = null
+	street.city_lights.add_actor(street.walnut)  # back from the menu outline to the lit material
 	street.walnut.speed_scale = _game_walnut_speed
 	street.rest_walnut_on_branch()
 	var fade := create_tween()
