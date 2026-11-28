@@ -45,6 +45,10 @@ const CONSEQUENCES := "res://assets/consequences/"  # the animation brief's shee
 const DOG_SMALL := 0.55               # scale of the brief's 40x32 dog sheets next to the 64 px ones
 const CAT_SCALE := 0.4               # the cat sheets are 64 px cells
 const CAT_FEET := 27.0               # paws, in sheet pixels below the cell centre
+# frame ranges of cat_wake.png (32 frames): curled -> standing, pawing and batting, then stretch, yawn and curl up
+const CAT_WAKE_UP := Vector2i(0, 6)
+const CAT_PLAY := Vector2i(7, 15)
+const CAT_BACK_TO_SLEEP := Vector2i(16, 31)
 const CENTRE := Vector2(-12, -12)    # walnut cell offsets for centre and ground pivots
 const BASE := Vector2(-12, -21)
 const CART_STOP := 1036.0            # the walnut rolls up against the balloon cart's front wheel
@@ -877,13 +881,14 @@ func _cat_arrives(push: bool) -> void:
 		# wakes: a quick breath while curled, then stands and stretches, facing where it lands
 		await _cat_pose(Vector2(1.08, 0.88), 0.2).finished
 		await _cat_pose(Vector2.ONE, 0.1).finished
-		await _cat_play("cat_lie_down", 12.0, false, true).finished  # gets up
+		await _cat_play("cat_wake", 12.0, false, false, CAT_WAKE_UP.x, CAT_WAKE_UP.y).finished  # gets up
 		await _cat_pose(Vector2(1.15, 0.85), 0.2).finished
 		await _cat_pose(Vector2.ONE, 0.15).finished
 		while walnut.animation != "gradually_stopping":  # it has landed and bounced
 			await ticked
 		var reach := walnut.position.x - 14.0
 		await _stroll(reach, cat_spot.y)
+		_cat_play("cat_wake", 12.0, true, false, CAT_PLAY.x, CAT_PLAY.y)  # paws and bats at the walnut
 		# one sniff, a crouch with a wiggle, and a pounce
 		var sniff := create_tween().set_parallel()
 		sniff.tween_property(cat, "position:x", reach + 2.0, 0.12).set_trans(Tween.TRANS_SINE)
@@ -914,27 +919,28 @@ func _cat_arrives(push: bool) -> void:
 		for i in 2:
 			cat.flip_h = not cat.flip_h
 			await _wait(0.15)
-		await _cat_play("cat_lie_down", 12.0).finished
+		await _cat_play("cat_wake", 12.0, false, false, CAT_BACK_TO_SLEEP.x, CAT_BACK_TO_SLEEP.y).finished
 		_cat_play("cat_sleep", 6.0, true)
 	_cat_event()
 
 
-## Steps the cat through one of its sheets (a row of 64 px cells). A looping sheet never finishes;
-## otherwise she holds the last frame, or the first when played backwards.
-func _cat_play(sheet: String, fps: float, loop := false, backwards := false) -> Tween:
+## Steps the cat through one of its sheets (a row of 64 px cells), or through frames `from`..`to` of
+## it. A looping sheet never finishes; otherwise she holds the last frame, or the first when played backwards.
+func _cat_play(sheet: String, fps: float, loop := false, backwards := false, from := 0, to := -1) -> Tween:
 	if cat_anim:
 		cat_anim.kill()
 	cat.texture = load(ANIMALS + "cat/" + sheet + ".png")
 	cat.hframes = cat.texture.get_width() / 64
-	var last := cat.hframes - 1
-	cat.frame = last if backwards else 0
+	var last := cat.hframes - 1 if to < 0 else to
+	var count := last - from + 1
+	cat.frame = last if backwards else from
 	cat_anim = create_tween()
 	if loop:
 		cat_anim.set_loops()
 	cat_anim.tween_method(func(f: float):
-		var i := mini(int(f), last)
-		cat.frame = last - i if backwards else i,
-		0.0, float(cat.hframes), cat.hframes / fps)
+		var i := mini(int(f), count - 1)
+		cat.frame = last - i if backwards else from + i,
+		0.0, float(count), count / fps)
 	return cat_anim
 
 
@@ -1560,8 +1566,9 @@ func _fly_pigeon(to: Vector2, lift := 24.0) -> void:
 		pigeon.rotation = tilt * sin(k * PI), 0.0, 1.0, seconds).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	await arc.finished
 	pigeon.rotation = 0.0
-	walnut.visible = true
-	dominoes._sheet(pigeon, "pigeon_perched_idle", 6.0)
+	# perched with the walnut, it idles on a sheet that draws the walnut in its beak, as in flight
+	walnut.visible = not pigeon_carry
+	dominoes._sheet(pigeon, "pigeon_perched_idle_walnut" if pigeon_carry else "pigeon_perched_idle", 6.0)
 
 
 ## The pigeon flutters down through the grate, lands by the walnut and snatches it (pigeon_grab_walnut,
@@ -1607,6 +1614,8 @@ func _rooftop() -> void:
 	control = false
 	var roof: Vector2 = PIGEON_PERCHES[-1]
 	pigeon_carry = false
+	walnut.visible = true  # dropped from the beak the idle sheet drew it in
+	dominoes._sheet(pigeon, "pigeon_perched_idle", 6.0)
 	_hop(roof + Vector2(8, 0), 6.0, 0.35)
 	_pigeon_flees()
 	if airborne:

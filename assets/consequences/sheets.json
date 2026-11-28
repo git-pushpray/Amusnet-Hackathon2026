@@ -173,6 +173,12 @@
 		"frames": 4,
 		"play": "loop"
 	},
+	"pigeon_perched_idle_walnut": {
+		"w": 32,
+		"h": 32,
+		"frames": 12,
+		"play": "loop"
+	},
 	"pigeon_land": {
 		"w": 32,
 		"h": 32,
