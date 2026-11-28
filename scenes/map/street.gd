@@ -1093,7 +1093,7 @@ func _disturb_cat() -> void:
 	$PaintSplatter.show()
 	Audio.sfx(&"paint_spill")
 	_puff($PaintCans.position)
-	await _move(cat, Vector2(cat.position.x + 260, cat.position.y), 2.8)
+	await _move(cat, Vector2(1043, cat.position.y), 1.4)  # bolts straight for the fire escape
 	cat.hide()
 
 

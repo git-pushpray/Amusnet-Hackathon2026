@@ -18,8 +18,8 @@ const NPC := "res://assets/city/npc/"
 const STEPS := 16                 # ring steps for a full destiny ring
 const DO_NOTHING_STEPS := 4       # a timed-out choice: the world just goes on
 const AHEAD := 170.0              # a street consequence starts when the crow is this far from its spot
-const FIRST_GAP := 2.0            # seconds after the choice before the first street consequence
-const NEXT_GAP := 2.5             # and between each of the next ones, so they never land at once
+const CHAIN_GAP := 0.35           # pause between one immediate consequence appearing and the next starting
+const CHAIN_LIMIT := 4.0          # never let one slow consequence hold up the rest of the chain
 
 ## Choices: the label on the ring -> choice id.
 const CHOICES := {"Peck": &"bag", "Wake": &"cat", "Pull": &"cart"}
@@ -29,53 +29,65 @@ const SIDE := {
 	&"cat": {&"act": &"apocalypse", &"leave": &"miracle"},
 	&"cart": {&"act": &"miracle", &"leave": &"apocalypse"}}
 
-## id: [choice, option, when, street x]. `when` is now, street, crossroad, chase or ending.
+## id: [choice, option, when, street x]. `when`:
+##   chain     plays the moment the choice closes, one after another in this order, each starting as the
+##             one before it appears on screen (every option has at least three)
+##   soon      starts with the chain but waits for its own moment (a balloon reaching a line)
+##   street    when the crow comes near x
+##   crossroad, chase, ending   when the run reaches that place
 const LIST := {
 	# bag, Peck
-	&"peck_bell": [&"bag", &"act", &"now", 0.0],
-	&"peck_crumbs": [&"bag", &"act", &"now", 0.0],
+	&"peck_bell": [&"bag", &"act", &"chain", 0.0],
+	&"peck_crumbs": [&"bag", &"act", &"chain", 0.0],
+	&"peck_pigeons": [&"bag", &"act", &"chain", 0.0],
 	&"peck_late_rider": [&"bag", &"act", &"crossroad", 0.0],
 	&"peck_flock": [&"bag", &"act", &"chase", 0.0],
 	&"peck_roof_pigeon": [&"bag", &"act", &"ending", 0.0],
 	# bag, Leave
+	&"bag_cheerful_bell": [&"bag", &"leave", &"chain", 0.0],
+	&"bag_cat_rolls": [&"bag", &"leave", &"chain", 0.0],
+	&"bag_neighbour_waves": [&"bag", &"leave", &"chain", 0.0],
+	&"bag_buys_balloon": [&"bag", &"leave", &"soon", 0.0],
 	&"bag_pizza_window": [&"bag", &"leave", &"street", 1300.0],
-	&"bag_buys_balloon": [&"bag", &"leave", &"street", 1560.0],
 	&"bag_warm_window": [&"bag", &"leave", &"ending", 0.0],
 	# cat, Wake
-	&"wake_paint": [&"cat", &"act", &"now", 0.0],
-	&"wake_barking": [&"cat", &"act", &"street", 1000.0],
-	&"wake_glow_trail": [&"cat", &"act", &"street", 1150.0],
-	&"wake_flowerpot": [&"cat", &"act", &"street", 1040.0],
+	&"wake_paint": [&"cat", &"act", &"chain", 0.0],
+	&"wake_barking": [&"cat", &"act", &"chain", 0.0],
+	&"wake_glow_trail": [&"cat", &"act", &"chain", 0.0],
+	&"wake_flowerpot": [&"cat", &"act", &"chain", 0.0],
 	&"wake_dog_hides": [&"cat", &"act", &"street", 1450.0],
 	&"wake_bus_skid": [&"cat", &"act", &"crossroad", 0.0],
 	&"wake_blackout": [&"cat", &"act", &"chase", 0.0],
 	&"wake_paw_roofs": [&"cat", &"act", &"chase", 0.0],
 	&"wake_glowing_cat": [&"cat", &"act", &"ending", 0.0],
 	# cat, Leave
-	&"cat_petted_scarf": [&"cat", &"leave", &"street", 900.0],
-	&"cat_mural_start": [&"cat", &"leave", &"street", 1000.0],
+	&"cat_settles": [&"cat", &"leave", &"chain", 0.0],
+	&"cat_petted_scarf": [&"cat", &"leave", &"chain", 0.0],
+	&"cat_mural_start": [&"cat", &"leave", &"chain", 0.0],
 	&"cat_scarf_zebra": [&"cat", &"leave", &"crossroad", 0.0],
 	&"cat_mural_done": [&"cat", &"leave", &"crossroad", 0.0],
 	&"cat_on_chimney": [&"cat", &"leave", &"ending", 0.0],
 	# cart, Pull
-	&"pull_dog_chase": [&"cart", &"act", &"now", 0.0],
-	&"pull_laundry": [&"cart", &"act", &"now", 0.0],
-	&"pull_kids_balloons": [&"cart", &"act", &"street", 1700.0],
-	&"pull_busker": [&"cart", &"act", &"street", 1780.0],
-	&"pull_cart_rolls": [&"cart", &"act", &"street", 1820.0],
+	&"pull_dog_chase": [&"cart", &"act", &"chain", 0.0],
+	&"pull_kids_balloons": [&"cart", &"act", &"chain", 0.0],
+	&"pull_busker": [&"cart", &"act", &"chain", 0.0],
+	&"pull_cart_rolls": [&"cart", &"act", &"chain", 0.0],
+	&"pull_laundry": [&"cart", &"act", &"soon", 0.0],
 	&"pull_bus_stops": [&"cart", &"act", &"crossroad", 0.0],
 	&"pull_festival": [&"cart", &"act", &"chase", 0.0],
 	&"pull_cable_balloons": [&"cart", &"act", &"chase", 0.0],
 	&"pull_fireworks": [&"cart", &"act", &"ending", 0.0],
 	# cart, Leave
-	&"cart_seller_walks": [&"cart", &"leave", &"street", 1760.0],
+	&"cart_dog_sulks": [&"cart", &"leave", &"chain", 0.0],
+	&"cart_seller_unties": [&"cart", &"leave", &"chain", 0.0],
+	&"cart_seller_walks": [&"cart", &"leave", &"chain", 0.0],
 	&"cart_bus_runs_red": [&"cart", &"leave", &"crossroad", 0.0],
 	&"cart_cable_short": [&"cart", &"leave", &"chase", 0.0],
 	&"cart_dark_smoke": [&"cart", &"leave", &"ending", 0.0],
 	# where the chains meet (added by _crossovers, never chosen directly)
-	&"meet_balloon_pops": [&"", &"", &"now", 0.0],       # Wake then Pull: no dog to chase it
-	&"meet_glow_art": [&"", &"", &"street", 1150.0],     # Pull then Wake: the crowd paints with the glow
-	&"meet_two_balloons": [&"", &"", &"now", 0.0],       # Leave the bag then Pull: the rider's balloon too
+	&"meet_balloon_pops": [&"", &"", &"soon", 0.0],      # Wake then Pull: no dog to chase it
+	&"meet_glow_art": [&"", &"", &"chain", 0.0],         # Pull then Wake: the crowd paints with the glow
+	&"meet_two_balloons": [&"", &"", &"soon", 0.0],      # Leave the bag then Pull: the rider's balloon too
 }
 ## Consequences of a crossover: id -> ending.
 const MEET_SIDE := {&"meet_balloon_pops": &"apocalypse", &"meet_glow_art": &"miracle", &"meet_two_balloons": &"miracle"}
@@ -86,8 +98,6 @@ var picked := {}            # choice -> act / leave / timeout
 var fired := {}             # consequence id -> true once it has started
 var shown: Array[StringName] = []  # consequences in the order they appeared on screen
 var _street_queue: Array[StringName] = []
-var _ready_at := {}         # street consequence -> earliest time it may play
-var _clock := 0.0
 var _later := {&"crossroad": [], &"chase": [], &"ending": []}
 
 ## Read by the street.
@@ -124,11 +134,31 @@ func chosen(label: String, outcome: StringName) -> void:
 		hud.add_destiny(&"ordinary", float(DO_NOTHING_STEPS) / STEPS)
 		Audio.sfx(&"destiny_ordinary")
 		return
+	var chain: Array[StringName] = []
 	for id: StringName in LIST:
 		var spec: Array = LIST[id]
 		if spec[0] == choice and spec[1] == outcome and _allowed(id):
+			if spec[2] == &"chain":
+				chain.append(id)
+			else:
+				_schedule(id)
+	for id in _crossovers(choice, outcome):
+		if LIST[id][2] == &"chain":
+			chain.insert(mini(2, chain.size()), id)
+		else:
 			_schedule(id)
-	_crossovers(choice, outcome)
+	_play_chain(chain)
+
+
+## The immediate consequences, one after another: each starts as the one before it shows on screen.
+func _play_chain(chain: Array[StringName]) -> void:
+	for id in chain:
+		_run(id)
+		var waited := 0.0
+		while not shown.has(id) and waited < CHAIN_LIMIT:
+			await street.ticked
+			waited += get_process_delta_time()
+		await _wait(CHAIN_GAP)
 
 
 func _allowed(id: StringName) -> bool:
@@ -139,22 +169,21 @@ func _allowed(id: StringName) -> bool:
 	return true
 
 
-func _crossovers(choice: StringName, outcome: StringName) -> void:
+func _crossovers(choice: StringName, outcome: StringName) -> Array[StringName]:
+	var extra: Array[StringName] = []
 	if choice == &"cart" and outcome == &"act" and dog_hiding:
-		_schedule(&"meet_balloon_pops")
+		extra.append(&"meet_balloon_pops")
 	if choice == &"cart" and outcome == &"act" and picked.get(&"bag") == &"leave":
-		_schedule(&"meet_two_balloons")
+		extra.append(&"meet_two_balloons")
 	if choice == &"cat" and outcome == &"act" and crowd:
-		_schedule(&"meet_glow_art")
+		extra.append(&"meet_glow_art")
+	return extra
 
 
 func _schedule(id: StringName) -> void:
 	match LIST[id][2]:
-		&"now": _run(id)
-		&"street":
-			var waiting := _street_queue.size()
-			_ready_at[id] = _clock + FIRST_GAP + NEXT_GAP * waiting
-			_street_queue.append(id)
+		&"chain", &"soon": _run(id)
+		&"street": _street_queue.append(id)
 		_: _later[LIST[id][2]].append(id)
 
 
@@ -174,10 +203,9 @@ func _count(id: StringName) -> void:
 	shown.append(id)
 
 
-func _process(delta: float) -> void:
-	_clock += delta
+func _process(_delta: float) -> void:
 	for id in _street_queue.duplicate():
-		if _clock >= _ready_at[id] and street.crow.position.x > LIST[id][3] - AHEAD:
+		if street.crow.position.x > LIST[id][3] - AHEAD:
 			_street_queue.erase(id)
 			_run(id)
 
@@ -451,26 +479,32 @@ func _laundry_idle() -> void:
 # ---------------------------------------------------------------- bag, Peck (Apocalypse)
 
 func _c_peck_bell(id: StringName) -> void:
-	await _wait(0.2)
 	Audio.sfx(&"ui_choice_open")  # PLACEHOLDER bicycle bell
+	_hop(street.biker, 2.0)
 	_count(id)
 	await _hop(street.cat, 2.0)  # half woken: she lifts her head and settles again
 
 
-## The jolt slides the pizza box off the bag; it lands open by the kerb and pigeons glide down to it.
+## The jolt slides the pizza box off the bag; it lands open on the pavement by the bike.
 func _c_peck_crumbs(id: StringName) -> void:
-	await _wait(0.6)
-	var box := _prop(DETAILS + "pizza_box.png", street.biker.position + street.BAG + Vector2(-4, 0), 0.4, 0.0)
-	await _leap(box, Vector2(street.biker.position.x - 22.0, street.GROUND - 5.0), 10.0, 0.45)
-	street._puff(box.position + Vector2(0, 4))
+	_box = _prop(DETAILS + "pizza_box.png", street.biker.position + street.BAG + Vector2(-4, 0), 0.4, 0.0)
+	await _leap(_box, Vector2(street.biker.position.x - 22.0, street.GROUND - 5.0), 10.0, 0.45)
+	street._puff(_box.position + Vector2(0, 4))
 	_count(id)
-	await _wait(1.5)
+
+
+var _box: Sprite2D
+
+
+## Pigeons swoop down to the spilled pizza at once; one of them will come back for the walnut.
+func _c_peck_pigeons(id: StringName) -> void:
+	var at: Vector2 = _box.position if is_instance_valid(_box) else Vector2(street.biker.position.x - 22.0, street.GROUND - 5.0)
 	for i in 3:
-		var bird := _prop(DETAILS + "pigeon.png", Vector2(box.position.x - 140.0 - i * 30.0, 40.0 + i * 12.0), 0.5, 0.0)
-		bird.flip_h = false
-		var land := Vector2(box.position.x - 14.0 + i * 11.0, street.GROUND - 6.0)
-		_glide_and_peck(bird, land, 1.4 + i * 0.3)
+		var bird := _prop(DETAILS + "pigeon.png", Vector2(at.x - 70.0 - i * 24.0, at.y - 90.0 + i * 10.0), 0.5, 0.0)
+		_glide_and_peck(bird, Vector2(at.x - 14.0 + i * 11.0, street.GROUND - 6.0), 0.8 + i * 0.2)
 		_pigeons.append(bird)
+	await _wait(0.8)
+	_count(id)
 
 
 func _glide_and_peck(bird: Sprite2D, land: Vector2, seconds: float) -> void:
@@ -530,6 +564,35 @@ func _c_peck_roof_pigeon(id: StringName) -> void:
 
 # ---------------------------------------------------------------- bag, Leave (Miracle)
 
+## Left in peace, the rider rings a cheerful double ding and sits up straighter.
+func _c_bag_cheerful_bell(id: StringName) -> void:
+	Audio.sfx(&"ui_choice_pick")  # PLACEHOLDER friendly bell
+	_count(id)
+	await _hop(street.biker, 2.0, 2)
+
+
+## The sleeping cat stretches, rolls onto her back in the sun and sleeps on, undisturbed.
+func _c_bag_cat_rolls(id: StringName) -> void:
+	var cat: Sprite2D = street.cat
+	var roll := cat.create_tween()
+	roll.tween_property(cat, "scale:x", cat.scale.x * 1.2, 0.25)
+	roll.tween_callback(func(): cat.flip_h = not cat.flip_h)
+	roll.tween_property(cat, "scale:x", cat.scale.x, 0.25)
+	_count(id)
+	await roll.finished
+
+
+## A neighbour coming the other way waves at the rider, and he waves back.
+func _c_bag_neighbour_waves(id: StringName) -> void:
+	var neighbour := _person("woman_blue", Vector2(street.biker.position.x + 80.0, street.GROUND), 0.5)
+	await _walk(neighbour, Vector2(street.biker.position.x + 45.0, street.GROUND), 60.0)
+	_count(id)
+	_hop(street.biker, 2.0)
+	await _hop(neighbour, 3.0, 2)  # PLACEHOLDER wave
+	await _walk(neighbour, Vector2(_camera_left() - 40.0, street.GROUND), 30.0)
+	neighbour.queue_free()
+
+
 ## The pizza arrives on time: the pizzeria's upstairs lights come on and a kid waves from the window.
 func _c_bag_pizza_window(id: StringName) -> void:
 	_relight(_building("pizza53"), "_lights")
@@ -573,7 +636,7 @@ func _c_wake_barking(id: StringName) -> void:
 	for i in 3:  # PLACEHOLDER: one bark sound, louder each time, moving down the street ahead
 		Audio.volume(&"dog_bark", 0.3 + i * 0.3)
 		Audio.sfx(&"dog_bark")
-		if i == 1:
+		if i == 0:
 			_count(id)
 		await _wait(0.7)
 	Audio.volume(&"dog_bark", 1.0)
@@ -581,8 +644,8 @@ func _c_wake_barking(id: StringName) -> void:
 
 ## A villager walks through the spilled paint and leaves glowing prints all the way to the crossroad.
 func _c_wake_glow_trail(id: StringName) -> void:
-	var walker := _person("man_green", Vector2(_camera_left() - 20.0, street.GROUND), 0.5)
-	await _walk(walker, Vector2(812, street.GROUND), 34.0)
+	var walker := _person("man_green", Vector2(784, street.GROUND), 0.5)
+	await _walk(walker, Vector2(812, street.GROUND), 60.0)
 	walker.modulate = Color(1.15, 0.9, 1.3)  # paint on his boots
 	_count(id)
 	walker.play("walk")
@@ -607,17 +670,21 @@ func _c_wake_glow_trail(id: StringName) -> void:
 ## third landing. It falls straight down onto the pavement, a hazard for a low crow.
 func _c_wake_flowerpot(id: StringName) -> void:
 	var cat: Sprite2D = street.cat
+	var waited := 0.0
+	while cat.visible and waited < 3.5:  # the street finishes the cat's dash away from the paint first
+		await street.ticked
+		waited += get_process_delta_time()
 	cat.show()
 	cat.modulate = Color(1.3, 0.9, 1.4)  # PLACEHOLDER glowing paws
 	cat.texture = load(DETAILS + "cat_walking.png")
-	cat.position = Vector2(1090, street.GROUND - 8.0)
-	await _walk(cat, Vector2(ESCAPE_X.x - 2.0, street.GROUND - 8.0), 90.0)
+	cat.position = Vector2(ESCAPE_X.x - 2.0, street.GROUND - 8.0)  # where its dash ended
 	await _leap(cat, Vector2(ESCAPE_X.x, 205.0 - 8.0), 10.0, 0.3)      # onto the stone base
 	await _leap(cat, Vector2(ESCAPE_X.x, LANDINGS[0] - 8.0), 12.0, 0.3)  # up to the first landing
+	_count(id)  # the paint-pawed cat is up the fire escape
 	for floor_i in 2:  # up two flights of stairs, along each landing
-		await _walk(cat, Vector2(ESCAPE_X.y, LANDINGS[floor_i + 1] - 8.0), 45.0)
+		await _walk(cat, Vector2(ESCAPE_X.y, LANDINGS[floor_i + 1] - 8.0), 70.0)
 		if floor_i == 0:
-			await _walk(cat, Vector2(ESCAPE_X.x, LANDINGS[1] - 8.0), 60.0)
+			await _walk(cat, Vector2(ESCAPE_X.x, LANDINGS[1] - 8.0), 90.0)
 	await _wait(0.3)
 	var swat := cat.create_tween()  # a paw at the pot
 	swat.tween_property(cat, "rotation", 0.25, 0.1)
@@ -627,7 +694,6 @@ func _c_wake_flowerpot(id: StringName) -> void:
 	Audio.sfx(&"glass_shatter")  # PLACEHOLDER smash
 	street._puff(_pot.position + Vector2(0, 4))
 	_pot.rotation = PI / 2  # lies broken on its side
-	_count(id)
 	if absf(street._crow_centre().x - _pot.position.x) < 14.0 and street._crow_centre().y > street.GROUND - 30.0:
 		street.stun()
 	await _walk(cat, Vector2(ESCAPE_X.x, LANDINGS[3] - 8.0), 45.0)  # on up to the roof
@@ -692,17 +758,27 @@ func _c_wake_glowing_cat(id: StringName) -> void:
 
 # ---------------------------------------------------------------- cat, Leave (Miracle)
 
+## Left alone, the cat stretches, curls up tighter and purrs on in her warm spot.
+func _c_cat_settles(id: StringName) -> void:
+	var cat: Sprite2D = street.cat
+	var stretch := cat.create_tween()
+	stretch.tween_property(cat, "scale", cat.scale * Vector2(1.15, 0.9), 0.3)
+	stretch.tween_property(cat, "scale", cat.scale, 0.3)
+	_count(id)
+	await stretch.finished
+
+
 func _c_cat_petted_scarf(id: StringName) -> void:
-	var passer := _person("woman_blue", Vector2(_camera_left() - 20.0, street.GROUND), 0.5)
-	await _walk(passer, Vector2(street.cat.position.x - 12.0, street.GROUND), 25.0)
+	var passer := _person("woman_blue", Vector2(street.cat.position.x - 50.0, street.GROUND), 0.5)
+	await _walk(passer, Vector2(street.cat.position.x - 12.0, street.GROUND), 55.0)
+	_count(id)  # she crouches to pet the cat
 	var crouch := passer.create_tween()  # PLACEHOLDER crouch and pet
-	crouch.tween_property(passer, "scale:y", 0.38, 0.25)
-	crouch.tween_interval(1.0)
+	crouch.tween_property(passer, "scale:y", 0.38, 0.2)
+	crouch.tween_interval(0.5)
 	crouch.tween_property(passer, "scale:y", 0.5, 0.25)
 	await crouch.finished
 	var scarf := _prop(DETAILS + "scarf_snow.png", passer.position + Vector2(4, -22), 0.35, 0.0)
 	await _drop(scarf, street.GROUND - 3.0, 6.0)
-	_count(id)
 	await _walk(passer, Vector2(_camera_left() - 40.0, street.GROUND), 25.0)
 	passer.queue_free()
 	_dropped_scarf = scarf
@@ -713,8 +789,8 @@ var _dropped_scarf: Sprite2D
 
 ## The artist comes back for the paint cans and carries them off down the street to the alley wall.
 func _c_cat_mural_start(id: StringName) -> void:
-	var artist := _person("man_fur", Vector2(_camera_left() - 20.0, street.GROUND), 0.5)
-	await _walk(artist, Vector2(street.get_node("PaintCans").position.x - 10.0, street.GROUND), 32.0)
+	var artist := _person("man_fur", Vector2(street.get_node("PaintCans").position.x - 60.0, street.GROUND), 0.5)
+	await _walk(artist, Vector2(street.get_node("PaintCans").position.x - 10.0, street.GROUND), 65.0)
 	await _hop(artist, 2.0)  # picks up the cans
 	street.get_node("PaintCans").hide()
 	_count(id)
@@ -807,10 +883,10 @@ func _c_pull_kids_balloons(id: StringName) -> void:
 	var bunch := cart.position + Vector2(22, -6)  # the balloons tied on the cart
 	var kids: Array[AnimatedSprite2D] = []
 	for i in 2:
-		var kid := _person(["boy_winter", "girl_winter"][i], Vector2(_camera_left() - 20.0 - i * 24.0, street.GROUND), 0.35)
+		var kid := _person(["boy_winter", "girl_winter"][i], Vector2(cart.position.x - 80.0 - i * 20.0, street.GROUND), 0.35)
 		kids.append(kid)
-		_walk(kid, Vector2(cart.position.x + 4.0 + i * 20.0, street.GROUND), 55.0)
-	await _wait((cart.position.x - _camera_left() + 40.0) / 55.0)
+		_walk(kid, Vector2(cart.position.x + 4.0 + i * 20.0, street.GROUND), 90.0)
+	await _wait(0.9)
 	for kid in kids:
 		_hop(kid, 5.0, 2)
 	_count(id)
@@ -827,8 +903,8 @@ func _c_pull_kids_balloons(id: StringName) -> void:
 func _c_pull_busker(id: StringName) -> void:
 	crowd = true
 	var spot := Vector2(1770, street.GROUND)
-	var busker := _person("man_fur", Vector2(_camera_left() + 520.0, street.GROUND), 0.5)
-	await _walk(busker, spot, 35.0)
+	var busker := _person("man_fur", spot + Vector2(50, 0), 0.5)
+	await _walk(busker, spot, 70.0)
 	busker.flip_h = true
 	_prop(DETAILS + "guitar_case_coins.png", spot + Vector2(-12, -4), 0.4)
 	var strum := busker.create_tween().set_loops()  # PLACEHOLDER playing
@@ -836,8 +912,8 @@ func _c_pull_busker(id: StringName) -> void:
 	strum.tween_property(busker, "rotation", -0.05, 0.25)
 	_count(id)
 	for i in 2:
-		var watcher := _person(["woman_blue", "boy_winter"][i], Vector2(_camera_left() - 20.0 - i * 30.0, street.GROUND), 0.5 if i == 0 else 0.35)
-		_walk(watcher, spot + Vector2(-46 + i * 16, 0), 30.0)
+		var watcher := _person(["woman_blue", "boy_winter"][i], spot + Vector2(-110 - i * 20, 0), 0.5 if i == 0 else 0.35)
+		_walk(watcher, spot + Vector2(-46 + i * 16, 0), 50.0)
 
 
 ## Nobody minding it, the cart creeps down the slight slope to the kerb.
@@ -906,14 +982,34 @@ func _c_pull_fireworks(id: StringName) -> void:
 
 # ---------------------------------------------------------------- cart, Leave (Apocalypse)
 
-## No sale: the seller unties his bunch and trudges off to the crossing to sell to the drivers.
+## Nobody plays with it: the balloon dog lies down with its head on its paws.
+func _c_cart_dog_sulks(id: StringName) -> void:
+	var dog: AnimatedSprite2D = street.get_node("Props/Dog")
+	dog.play("sit")
+	var flop := dog.create_tween()
+	flop.tween_property(dog, "scale:y", dog.scale.y * 0.8, 0.3)
+	_count(id)
+	await flop.finished
+
+
+## No sale: the seller sighs and unties the whole bunch from his cart.
+func _c_cart_seller_unties(id: StringName) -> void:
+	_seller.flip_h = false
+	await _hop(_seller, 2.0)
+	_seller_bunch = _prop(DESTINY + "balloons_bunch.png", Vector2(10, -86), 0.8, 0.2, _seller)
+	_seller_bunch.show_behind_parent = true
+	_count(id)
+
+
+## He trudges off to the crossing with it, to sell to the drivers waiting at the light.
 func _c_cart_seller_walks(id: StringName) -> void:
-	var bunch := _prop(DESTINY + "balloons_bunch.png", Vector2(10, -86), 0.8, 0.2, _seller)
-	bunch.show_behind_parent = true
+	if not is_instance_valid(_seller_bunch):
+		_seller_bunch = _prop(DESTINY + "balloons_bunch.png", Vector2(10, -86), 0.8, 0.2, _seller)
+		_seller_bunch.show_behind_parent = true
+	_seller.play("walk")
 	_count(id)
 	await _walk(_seller, Vector2(street.CURB_X + 8.0, street.GROUND), 28.0)
 	_seller.flip_h = true
-	_seller_bunch = bunch
 
 
 var _seller_bunch: Sprite2D
