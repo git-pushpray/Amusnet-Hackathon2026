@@ -80,8 +80,8 @@ Updated 2026-11-29 on branch `audio/fire-chain-elevenlabs`. The P2 pack (84 soun
 | Fire crackle (loop) | fire_crackle.ogg | ElevenLabs | fire_crackle_3 | fire_chain.gd while the house burns |
 | Fire engine siren | fire_siren.ogg | ElevenLabs | fire_siren_2 | fire_chain.gd _rescue() |
 | Hose spray (loop) | hose_spray.ogg | ElevenLabs | hose_spray_1 | fire_chain.gd while the hose is on |
-| Crowd panic (wordless screams) | crowd_panic.ogg | ElevenLabs | crowd_panic_1 | fire_chain.gd start_panic(): everyone runs at once |
-| Single person scream | person_scream.ogg | ElevenLabs | scream_man_3 | fire_chain.gd _walk_up_and_flee(): each latecomer |
+| Crowd panic (wordless screams) | crowd_panic.ogg | ElevenLabs | crowd_panic_3 | fire_chain.gd start_panic(): everyone runs at once |
+| Single person scream | person_scream.ogg | ElevenLabs | scream_woman_3 | fire_chain.gd _walk_up_and_flee(): each latecomer |
 | Hydrant valve clank | valve_clank.ogg | ElevenLabs | valve_clank_3 | fire_chain.gd crow steals / drops the wheel |
 | Cable zap | cable_zap.ogg | ElevenLabs | zap_3 (P2 take) | fire_chain.gd cable sparks and falls |
 | Firework pop | firework_pop.ogg | ElevenLabs | firework_burst_2 (P2 take) | dominoes.gd finale, end_credits.gd shells |

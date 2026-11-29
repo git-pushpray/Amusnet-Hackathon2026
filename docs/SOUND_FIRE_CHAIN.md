@@ -306,3 +306,24 @@ version per villager.
 loads it. The code at `fire_chain.gd:988` is unchanged, since the sound keeps its name.
 
 Credits for the correction: 77 (66 generation + 11 Scribe). Running total for the fire chain work: 415.
+
+### Final picks after listening (2026-11-29)
+
+The team listened and chose by ear:
+
+| ID | Take | Was | Plays |
+|---|---|---|---|
+| `crowd_panic` | `crowd_panic_3.mp3` | `crowd_panic_1` | `fire_chain.gd:965`, everyone near the house runs at once |
+| `person_scream` | `scream_woman_3.mp3` | `scream_man_3` | `fire_chain.gd:988`, each latecomer who walks up and runs |
+
+The man scream is no longer used in the game. Its takes stay in `assets/audio/takes/`.
+
+Processing: `crowd_panic_3` is spikier than take 1, so the limiter holds it at -18.4 dB (target set to
+-16.5, peak -0.6 dBFS) instead of -16. `person_scream` from `scream_woman_3` is -17.2 dB, peak -1.7 dBFS,
+1.88 s. The single scream now sits about 1 dB above the crowd. If the crowd should be louder, raise
+the `act_db` values in `fire_chain.gd`'s callers, or set `Audio.volume()`. Raising `act_db` further
+mostly squashes the screams.
+
+Checked: Godot import with no errors, both keys load as OGG (3.82 s and 1.88 s), and 1 headless
+Apocalypse autopilot run reached the ending through the stolen valve and the panic, with no
+missing-sound warning. No code changed.
