@@ -1,6 +1,6 @@
-# Amusnet Hackathon 2026
+# The Walnut Effect
 
-A 2D choice-driven adventure about a crow chasing a walnut through a snowy city (theme: Butterfly Effect). Small optional choices along the way chain into one of three city destinies: Apocalypse, Ordinary or Miracle. The story is told without dialogue, through animation, sound and music.
+A 2D choice-driven adventure about a crow chasing a walnut through a snowy city (Amusnet Hackathon 2026, theme: Butterfly Effect). Small optional choices along the way chain into one of three city destinies: Apocalypse, Ordinary or Miracle. The story is told without dialogue, through animation, sound and music.
 
 The design lives in [docs/GAME_DESIGN.md](docs/GAME_DESIGN.md); read [AGENTS.md](AGENTS.md) before changing the game. What is built so far is tracked in [docs/PROGRESS.md](docs/PROGRESS.md) and [docs/ROADMAP.md](docs/ROADMAP.md).
 
