@@ -19,6 +19,7 @@
 [ext_resource type="Texture2D" path="res://art/ui/movement_hint.png" id="movement_hint"]
 
 [ext_resource type="Texture2D" path="res://art/ui/interact_key.png" id="interact_key"]
+[ext_resource type="Texture2D" path="res://art/ui/drop_key.png" id="drop_key"]
 
 [ext_resource type="FontFile" path="res://art/fonts/VT323-Regular.ttf" id="hint_font"]
 
@@ -72,23 +73,17 @@
 
 [ext_resource type="Texture2D" path="res://assets/city/fx/snowfall_mid_32f.png" id="39"]
 
-[ext_resource type="Texture2D" path="res://assets/city/props/traffic_light.png" id="traffic"]
 
 [ext_resource type="Texture2D" path="res://assets/city/animals/cat/cat_sleep.png" id="cat"]
-
-[ext_resource type="Texture2D" path="res://assets/city/details/paint_supplies.png" id="paint"]
-
-[ext_resource type="Texture2D" path="res://assets/city/destiny/paint_splatter_glow.png" id="splatter"]
 
 [ext_resource type="Shader" path="res://scenes/map/outline.gdshader" id="outline"]
 
 [ext_resource type="Texture2D" path="res://assets/city/props/crossing_sign.png" id="crossing"]
 
 [ext_resource type="Texture2D" path="res://assets/city/crossroad/sewer_ledge.png" id="ledge"]
+[ext_resource type="Texture2D" path="res://assets/characters/clown_balloon_sit.png" id="clown"]
 
 [ext_resource type="Texture2D" path="res://assets/city/destiny/balloon_single.png" id="balloon"]
-
-[ext_resource type="Texture2D" path="res://assets/city/destiny/footprints_glow.png" id="prints"]
 
 [ext_resource type="Texture2D" path="res://assets/city/details/sewer_grate.png" id="grate"]
 
@@ -847,12 +842,6 @@ position = Vector2(2156, 243)
 scale = Vector2(1, 1)
 texture = ExtResource("grate")
 
-[node name="GlowPrints" type="Sprite2D" parent="Ground"]
-visible = false
-position = Vector2(1890, 218)
-texture = ExtResource("prints")
-scale = Vector2(0.75, 0.5)
-
 [node name="Bus" type="Sprite2D" parent="."]
 visible = false
 texture = ExtResource("wc_48")
@@ -1275,11 +1264,6 @@ texture = ExtResource("wc_56")
 centered = false
 scale = Vector2(0.5, 0.5)
 
-[node name="wc_hedge_snow_1" type="Sprite2D" parent="Props"]
-position = Vector2(801, 159)
-texture = ExtResource("wc_25")
-centered = false
-
 [node name="wc_pigeon_1" type="Sprite2D" parent="Props"]
 position = Vector2(915.08, 209.2)
 texture = ExtResource("wc_26")
@@ -1418,7 +1402,7 @@ hframes = 24
 script = ExtResource("strip")
 fps = 10.0
 
-[node name="wc_fir_sway_2" type="Sprite2D" parent="Props"]
+[node name="wc_fir_sway_2" type="Sprite2D" parent="Buildings"]
 position = Vector2(805, 137)
 texture = ExtResource("wc_44")
 centered = false
@@ -1485,7 +1469,7 @@ centered = false
 z_index = 8
 
 [node name="wc_street_lamp_6" type="Sprite2D" parent="Props"]
-position = Vector2(2216, 169)
+position = Vector2(2292, 169)
 texture = ExtResource("28")
 centered = false
 z_index = 8
@@ -1528,15 +1512,8 @@ texture = ExtResource("wc_33")
 centered = false
 z_index = 8
 
-[node name="wc_traffic_light_1" type="Sprite2D" parent="Props"]
-position = Vector2(1996, 166)
-texture = ExtResource("traffic")
-centered = false
-z_index = 8
-flip_h = true
-
 [node name="wc_crossing_sign_1" type="Sprite2D" parent="Props"]
-position = Vector2(2016.8, 177.3)
+position = Vector2(1880, 177.3)
 texture = ExtResource("crossing")
 centered = false
 scale = Vector2(0.85, 0.85)
@@ -1559,14 +1536,14 @@ region_rect = Rect2(22, 0, 106, 128)
 z_index = 8
 
 [node name="wc_bus_stop_sign_1" type="Sprite2D" parent="Props"]
-position = Vector2(2187.8, 177.3)
+position = Vector2(2262, 177.3)
 texture = ExtResource("wc_38")
 centered = false
 scale = Vector2(0.85, 0.85)
 z_index = 8
 
 [node name="wc_parking_meter_1" type="Sprite2D" parent="Props"]
-position = Vector2(2246.6, 202.1)
+position = Vector2(2342, 202.1)
 texture = ExtResource("wc_39")
 centered = false
 scale = Vector2(0.9, 0.9)
@@ -1579,7 +1556,7 @@ centered = false
 z_index = 8
 
 [node name="wc_bus_shelter_light_flicker_1" type="Sprite2D" parent="Props"]
-position = Vector2(2110.6, 159.6)
+position = Vector2(2186, 159.6)
 texture = ExtResource("wc_45")
 centered = false
 hframes = 24
@@ -1596,36 +1573,6 @@ hframes = 24
 script = ExtResource("strip")
 fps = 8.0
 z_index = 8
-
-[node name="traffic_light" type="Sprite2D" parent="Props"]
-position = Vector2(1889, 166)
-texture = ExtResource("traffic")
-centered = false
-z_index = 8
-
-[node name="Red" type="Sprite2D" parent="Props/traffic_light"]
-visible = false
-material = SubResource("add")
-modulate = Color(1, 0.25, 0.2, 1)
-position = Vector2(26, 11)
-scale = Vector2(0.3, 0.3)
-texture = SubResource("glow")
-
-[node name="Amber" type="Sprite2D" parent="Props/traffic_light"]
-visible = false
-material = SubResource("add")
-modulate = Color(1, 0.7, 0.2, 1)
-position = Vector2(26, 20)
-scale = Vector2(0.3, 0.3)
-texture = SubResource("glow")
-
-[node name="Green" type="Sprite2D" parent="Props/traffic_light"]
-visible = false
-material = SubResource("add")
-modulate = Color(0.4, 1, 0.5, 1)
-position = Vector2(26, 27)
-scale = Vector2(0.3, 0.3)
-texture = SubResource("glow")
 
 [node name="Dog" type="AnimatedSprite2D" parent="Props"]
 position = Vector2(938, 210)
@@ -1660,23 +1607,18 @@ position = Vector2(2076, 478)
 texture = ExtResource("ledge")
 centered = false
 
+[node name="Clown" type="Sprite2D" parent="Sewer"]
+modulate = Color(0, 0, 0, 1)
+position = Vector2(2214, 454)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("clown")
+
 [node name="Beam" type="Polygon2D" parent="Sewer"]
 modulate = Color(1, 1, 1, 0)
 material = SubResource("add")
 color = Color(1, 0.92, 0.75, 1)
 polygon = PackedVector2Array(2151.0, 284, 2161.0, 284, 2192.0, 490, 2120.0, 490)
 vertex_colors = PackedColorArray(1, 0.92, 0.75, 0.55, 1, 0.92, 0.75, 0.55, 1, 0.92, 0.75, 0.08, 1, 0.92, 0.75, 0.08)
-
-[node name="PaintSplatter" type="Sprite2D" parent="."]
-visible = false
-position = Vector2(838, 224)
-scale = Vector2(0.5, 0.5)
-texture = ExtResource("splatter")
-
-[node name="PaintCans" type="Sprite2D" parent="."]
-position = Vector2(826, 217)
-scale = Vector2(0.5, 0.5)
-texture = ExtResource("paint")
 
 [node name="Cat" type="Sprite2D" parent="."]
 visible = false
@@ -1828,7 +1770,7 @@ centered = false
 visible = false
 self_modulate = Color(1, 1, 1, 0.78)
 texture_filter = 1
-position = Vector2(335, 63)
+position = Vector2(315, 63)
 scale = Vector2(1.4, 1.4)
 texture = ExtResource("movement_hint")
 
@@ -1868,6 +1810,22 @@ horizontal_alignment = 1
 self_modulate = Color(1, 1, 1, 0.78)
 position = Vector2(40, 1.5)
 texture = ExtResource("interact_key")
+
+[node name="DropLabel" type="Label" parent="TutorialLayer/MovementHint"]
+offset_left = 44.0
+offset_top = -24.0
+offset_right = 100.0
+offset_bottom = -13.0
+mouse_filter = 2
+text = "Drop"
+label_settings = SubResource("TutorialLabel")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="DropKey" type="Sprite2D" parent="TutorialLayer/MovementHint"]
+self_modulate = Color(1, 1, 1, 0.78)
+position = Vector2(72, 1.5)
+texture = ExtResource("drop_key")
 
 [node name="Walnut" type="AnimatedSprite2D" parent="."]
 scale = Vector2(0.25, 0.25)

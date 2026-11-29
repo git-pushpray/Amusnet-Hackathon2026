@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dye0nqa34iiux"
-path="res://.godot/imported/paint_splatter_glow.png-ad8543c385de12c2d759ffd16974e68e.ctex"
+uid="uid://fnitrjq0s5u6"
+path="res://.godot/imported/drop_key.png-f59a6922c61f7a22ba1e9f83a3bf7653.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/city/destiny/paint_splatter_glow.png"
-dest_files=["res://.godot/imported/paint_splatter_glow.png-ad8543c385de12c2d759ffd16974e68e.ctex"]
+source_file="res://art/ui/drop_key.png"
+dest_files=["res://.godot/imported/drop_key.png-f59a6922c61f7a22ba1e9f83a3bf7653.ctex"]
 
 [params]
 

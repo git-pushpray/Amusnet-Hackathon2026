@@ -77,20 +77,14 @@ const LIST := {
 	&"bag_pizza_window": [&"bag", &"leave", &"street", 1300.0],
 	&"bag_warm_window": [&"bag", &"leave", &"ending", 0.0],
 	# cat, Wake
-	&"wake_paint": [&"cat", &"act", &"now", 0.0],         # the bolting cat knocks the cans over
 	&"wake_barking": [&"cat", &"act", &"street", 1000.0],  # the dog barks after it
 	&"wake_dog_hides": [&"cat", &"act", &"now", 0.0],      # and cowers under the cart (its flag is set at the choice)
 	&"wake_flowerpot": [&"cat", &"act", &"street", 1060.0], # the cat, up on the balcony, swats the pot down
-	&"wake_glow_trail": [&"cat", &"act", &"street", 1150.0], # a villager slips in the paint and tracks it on
 	&"wake_bus_skid": [&"cat", &"act", &"crossroad", 0.0],
 	&"wake_blackout": [&"cat", &"act", &"chase", 0.0],
-	&"wake_paw_roofs": [&"cat", &"act", &"chase", 0.0],
-	&"wake_glowing_cat": [&"cat", &"act", &"ending", 0.0],
 	# cat, Leave
 	&"cat_petted_scarf": [&"cat", &"leave", &"street", 900.0],
-	&"cat_mural_start": [&"cat", &"leave", &"street", 1000.0],
 	&"cat_scarf_zebra": [&"cat", &"leave", &"crossroad", 0.0],
-	&"cat_mural_done": [&"cat", &"leave", &"street", 1250.0],
 	&"cat_on_chimney": [&"cat", &"leave", &"ending", 0.0],
 	# cart, Pull
 	&"pull_dog_chase": [&"cart", &"act", &"now", 0.0],
@@ -109,7 +103,6 @@ const LIST := {
 	&"cart_dark_smoke": [&"cart", &"leave", &"ending", 0.0],
 	# where the chains meet (added by _crossovers, never chosen directly)
 	&"meet_balloon_pops": [&"", &"", &"now", 0.0],       # Wake then Pull: no dog to chase it
-	&"meet_glow_art": [&"", &"", &"street", 1150.0],     # Pull then Wake: the crowd paints with the glow
 	&"meet_two_balloons": [&"", &"", &"now", 0.0],       # Leave the bag then Pull: the rider's balloon too
 
 	# ROADMAP 1.1: the roadmap's "early" (x < 700) and "corner" (x 1300-1900) moments are street
@@ -177,8 +170,6 @@ const LIST := {
 	# ROADMAP 2.10 roof snow ledge, Knock / Leave. Chosen mid chase, after at_chase() has run,
 	# so the roadmap's "chase" beats are now.
 	&"knock_snow_loose": [&"roof_snow", &"act", &"now", 0.0],
-	&"knock_car_alarm": [&"roof_snow", &"act", &"now", 0.0],
-	&"knock_alarms_wail": [&"roof_snow", &"act", &"ending", 0.0],
 	&"roof_sled_ramp": [&"roof_snow", &"leave", &"now", 0.0],
 	&"roof_sled_tracks": [&"roof_snow", &"leave", &"ending", 0.0],
 	# fire hydrant, Steal / Leave (fire_chain.gd): offered while the firefighters hose the burning house
@@ -189,7 +180,6 @@ const LIST := {
 	# ROADMAP 3: crossovers
 	&"meet_swarm": [&"", &"", &"chase", 0.0],
 	&"meet_dozens": [&"", &"", &"chase", 0.0],
-	&"meet_anomaly": [&"", &"", &"street", 1000.0],
 	&"meet_scarf_back": [&"", &"", &"street", 950.0],
 	&"meet_warm_busker": [&"", &"", &"street", 1200.0],
 	&"meet_ice_spin": [&"", &"", &"crossroad", 0.0],
@@ -199,8 +189,8 @@ const LIST := {
 	&"meet_snow_fort": [&"", &"", &"now", 0.0],
 }
 ## Consequences of a crossover: id -> ending.
-const MEET_SIDE := {&"meet_balloon_pops": &"apocalypse", &"meet_glow_art": &"miracle", &"meet_two_balloons": &"miracle",
-	&"meet_swarm": &"apocalypse", &"meet_dozens": &"apocalypse", &"meet_anomaly": &"apocalypse",
+const MEET_SIDE := {&"meet_balloon_pops": &"apocalypse", &"meet_two_balloons": &"miracle",
+	&"meet_swarm": &"apocalypse", &"meet_dozens": &"apocalypse",
 	&"meet_scarf_back": &"miracle", &"meet_warm_busker": &"miracle", &"meet_ice_spin": &"apocalypse",
 	&"meet_blackout": &"apocalypse", &"meet_steam_dance": &"miracle", &"meet_scarf_snowman": &"miracle",
 	&"meet_snow_fort": &"miracle"}
@@ -208,7 +198,6 @@ const MEET_SIDE := {&"meet_balloon_pops": &"apocalypse", &"meet_glow_art": &"mir
 ## meet_dozens (an "or") and meet_steam_dance (needs the crowd) are in _crossovers().
 const MEETS := {
 	&"meet_swarm": [[&"fur_man", &"act"], [&"bag", &"act"]],
-	&"meet_anomaly": [[&"green", &"act"], [&"cat", &"act"]],
 	&"meet_scarf_back": [[&"girl", &"act"], [&"cat", &"leave"]],
 	&"meet_warm_busker": [[&"green", &"leave"], [&"cart", &"act"]],   # and the dog not hiding: _allowed()
 	&"meet_ice_spin": [[&"green", &"act"], [&"cart", &"leave"]],
@@ -307,8 +296,6 @@ func step(id: StringName) -> void:
 func _allowed(id: StringName) -> bool:
 	if dog_hiding and id in [&"pull_dog_chase", &"pull_busker", &"pull_bus_stops"]:
 		return false  # the dog is hiding from the cat
-	if crowd and id == &"wake_glow_trail":
-		return false  # the crowd turns the paint into art instead
 	if id == &"wake_dog_hides" and picked.get(&"cart") == &"act":
 		return false  # the dog has already run off after the balloon
 	# ROADMAP 3
@@ -324,8 +311,6 @@ func _crossovers(choice: StringName, outcome: StringName) -> void:
 		_schedule(&"meet_balloon_pops")
 	if choice == &"cart" and outcome == &"act" and picked.get(&"bag") == &"leave":
 		_schedule(&"meet_two_balloons")
-	if choice == &"cat" and outcome == &"act" and crowd:
-		_schedule(&"meet_glow_art")
 	# ROADMAP 3: every pair includes a new choice, so none of these can fire until one is offered
 	var now := [choice, outcome]
 	for id: StringName in MEETS:
@@ -453,14 +438,10 @@ func _escalate() -> void:
 				call(StringName("_escalate_" + key), side)
 
 
-## 3 links. Apocalypse: crack_crimson on walls, debris_floating over roofs.
-## Also: the villagers react() here. Every other one turns and leaves, as react() describes.
+## 3 links. Apocalypse: the villagers react(); every other one turns and leaves, as react() describes.
+## The town itself shows the Apocalypse through the fire chain, not through extra props.
 func _escalate_apocalypse_3(side: StringName) -> void:
 	_villagers_react(side)
-	for house in _east_buildings():
-		var x := house.position.x + house.texture.get_width() * 0.6
-		_prop(DESTINY + "crack_crimson.png", Vector2(x, _roof_y(house, x) + 30.0), 0.5, 1.0)
-		_prop(DESTINY + "debris_floating.png", Vector2(x - 20.0, _roof_y(house, x) - 24.0), 0.5, 1.0)
 
 
 ## Each villager reacts once: react() multiplies their pace, so a second call would compound it, and
@@ -473,15 +454,9 @@ func _villagers_react(side: StringName) -> void:
 			npc.react(side, cart_x, i % 2 == 0)
 
 
-## 4 links. Apocalypse: rift_crimson in the sky, lamp_bent_violet street lamps, window_eerie.
+## 4 links. Apocalypse: nothing more; the fire and the blackout carry it.
 func _escalate_apocalypse_4(_side: StringName) -> void:
-	_prop(DESTINY + "rift_crimson.png", Vector2(2900, 30), 0.8, 1.5)
-	for lamp in _lamps(2030.0):
-		var bent := _prop(DESTINY + "lamp_bent_violet.png", lamp.position, lamp.scale.x, 0.8)
-		bent.centered = lamp.centered
-		lamp.hide()
-	for house in _east_buildings():
-		_prop(DESTINY + "window_eerie.png", house.position + Vector2(house.texture.get_width() * 0.3, 60.0), 0.5, 1.0)
+	pass
 
 
 ## 3 links. Miracle: confetti_snow falling, lantern_red on lines.
@@ -740,8 +715,25 @@ func _relight(building: Sprite2D, variant: String) -> void:
 		if glow:
 			glow.queue_free()
 		var dark: Texture2D = load(stem + "_unlit.png")
-		if dark:
+		if dark and building.texture != dark:
+			# the lit art fades off over the dark art, so the windows go out rather than pop
+			var was := Sprite2D.new()
+			was.texture = building.texture
+			was.centered = building.centered
+			was.offset = building.offset
+			was.flip_h = building.flip_h
+			was.region_enabled = building.region_enabled
+			was.region_rect = building.region_rect
+			was.self_modulate = building.self_modulate
+			was.use_parent_material = true
+			building.add_child(was)
 			building.texture = dark
+			var fade := was.create_tween()
+			fade.tween_property(was, "modulate:a", 0.0, RELIGHT_FADE)
+			fade.tween_callback(was.queue_free)
+
+
+const RELIGHT_FADE := 1.5  # seconds a building's windows take to go dark
 
 
 ## The buildings past the side street, where the pigeon chase and the endings play.
@@ -803,8 +795,6 @@ const LINE_SIZE := 0.75
 const SHIRT_X: Array[float] = [10.0, 23.0, 36.0]   # shirt centres along the line, in line pixels
 const SHIRT_TINT: Array[Color] = [Color(1, 1, 1), Color(0.6, 0.75, 1.0), Color(1.0, 0.55, 0.5)]
 const SELLER_AT := Vector2(1104, 222)
-const ALLEY_MURAL := Vector2(1023, 98)   # centre of the mural on the alley's back wall
-const ALLEY_CRATES := Vector2(1058, 133) # top of the crate stack the artist stands on
 const PIZZA_WINDOW := Vector2(1313, 115)
 const FINAL_WINDOW := Vector2(3232, 88)
 const FINAL_CHIMNEY := Vector2(3290, 38)
@@ -824,11 +814,28 @@ func _always_there() -> void:
 	_laundry_idle()
 
 
+var _laundry_rounds := 0
+
+
+## Every few rounds of pegging out she stops to stretch her back and wipe her brow.
+func _grandma_breather() -> void:
+	if _grandma.animation != &"idle":
+		return
+	_laundry_rounds -= 1
+	if _laundry_rounds <= 0:
+		_laundry_rounds = randi_range(2, 4)
+		_grandma.play("stretch")
+
+
 ## She is always on her balcony pegging shirts out, unless a balloon takes one.
 func _laundry_idle() -> void:
 	var props := street.get_node("Props")
 	_grandma = _actor({"idle": "grandma_hang_laundry", "shocked": "grandma_shocked", "reach": "grandma_reach",
-		"give_up": "grandma_give_up"}, BALCONY, 0.5)
+		"give_up": "grandma_give_up", "stretch": "grandma_stretch"}, BALCONY, 0.5)
+	_grandma.animation_looped.connect(_grandma_breather)
+	_grandma.animation_finished.connect(func():
+		if _grandma.animation == &"stretch":
+			_grandma.play("idle"))
 	var house := _building("house_narrow_burgundy")
 	var railing := Sprite2D.new()  # the balcony railing, drawn again over her legs
 	railing.texture = house.texture
@@ -900,11 +907,10 @@ func _cat_climb(cat: Sprite2D) -> void:
 	_sheet(cat, "cat_climb", 12.0)
 
 
-## Woken and paint-pawed, the cat bolts down the street to the alley, runs up its fire-escape ladder
+## Woken, the cat bolts down the street to the alley, runs up its fire-escape ladder
 ## and steps onto the cafe's balcony railing beside the flowerpot. It waits there for the crow.
 func cat_flees(cat: Sprite2D) -> void:
 	_cat_run(cat)
-	_paw_trail(cat)
 	await _walk(cat, Vector2(LADDER_X - 6.0, street.GROUND - 8.0), 95.0)
 	_cat_climb(cat)
 	await _leap(cat, Vector2(LADDER_X, LADDER_FOOT - 8.0), 10.0, 0.3)
@@ -936,16 +942,6 @@ func _c_wake_flowerpot(id: StringName) -> void:
 	_cat_exit(cat)
 
 
-## Paint on its paws: glowing prints behind the bolting cat, from the cans to the alley ladder.
-func _paw_trail(cat: Sprite2D) -> void:
-	var last := cat.position.x
-	while cat.position.x < LADDER_X - 8.0:
-		if cat.position.x - last >= 12.0:
-			last = cat.position.x
-			_anim_prop("glow_pawprints", Vector2(last - 6.0, street.GROUND), 0.5, 10.0, street.get_node("Ground"))
-		await street.ticked
-
-
 ## The cat climbs to the cafe roof and runs off along the roof line, out of the right edge of the view.
 func _cat_exit(cat: Sprite2D) -> void:
 	_cat_climb(cat)
@@ -968,7 +964,7 @@ func _cat_exit(cat: Sprite2D) -> void:
 			var top := minf(feet, land.y)  # the arc clears whatever it passes over, a chimney or a higher roof
 			for over in range(int(x), int(land.x), 2):
 				top = minf(top, _roof_at(over, street.GROUND))
-			await _leap(cat, land - Vector2(0, 8), 6.0 + (feet + land.y) / 2.0 - top, 0.35)
+			await _leap(cat, land - Vector2(0, 8), 6.0 + (feet + land.y) / 2.0 - top + (land.x - x) / 8.0, maxf(0.35, (land.x - x) / 140.0))
 			feet = land.y
 		await street.ticked
 	if to_cable:
@@ -980,8 +976,9 @@ func _cat_exit(cat: Sprite2D) -> void:
 ## Where the leaping cat lands: the first steady roof within a jump at its own height (over a chimney),
 ## else up or down a storey, else what is right ahead.
 func _landing(x: float, feet: float) -> Vector2:
-	for reach in [8.0, 40.0]:
-		for dx in range(4, 64, 2):
+	for step in [[8.0, 64], [40.0, 64], [40.0, 200]]:  # the last clears a wide gap in one leap, never via the street
+		var reach: float = step[0]
+		for dx in range(4, step[1], 2):
 			var near := _roof_at(x + dx, street.GROUND)
 			var on := _roof_at(x + dx + 4.0, street.GROUND)
 			if absf(near - feet) < reach and absf(on - near) <= 3.0:
@@ -1116,7 +1113,7 @@ func _c_peck_flock(id: StringName) -> void:
 
 func _c_peck_roof_pigeon(id: StringName) -> void:
 	var house := _building("house_brick_end")
-	var x: float = street.PIGEON_PERCHES[-1].x + 22.0
+	var x: float = street.pigeon_perches[-1].x + 22.0
 	var bird := _pigeon(Vector2(x + 120.0, 0.0))
 	_glide_and_peck(bird, Vector2(x, _roof_y(house, x)), 1.6, true)
 	_count(id)
@@ -1156,12 +1153,6 @@ func _c_bag_warm_window(id: StringName) -> void:
 
 # ---------------------------------------------------------------- cat, Wake (Apocalypse)
 
-func _c_wake_paint(id: StringName) -> void:
-	while not street.get_node("PaintSplatter").visible:
-		await street.ticked
-	_count(id)
-
-
 func _c_wake_barking(id: StringName) -> void:
 	for i in 3:  # PLACEHOLDER: one bark sound, louder each time, moving down the street ahead
 		Audio.volume(&"dog_bark", 0.3 + i * 0.3)
@@ -1170,29 +1161,6 @@ func _c_wake_barking(id: StringName) -> void:
 			_count(id)
 		await _wait(0.7)
 	Audio.volume(&"dog_bark", 1.0)
-
-
-## A villager walks into the spilled paint, slips on it, and then leaves glowing prints all the way to the crossroad.
-func _c_wake_glow_trail(id: StringName) -> void:
-	var walker := _actor({"walk": "npc:man_fur", "idle": "npc:man_fur", "slip": "villager_slip", "glow": "villager_glow_walk"},
-		Vector2(_camera_left() - 20.0, street.GROUND), 0.5)
-	await _walk(walker, Vector2(838, street.GROUND), 34.0)
-	await _once(walker, "slip")
-	_count(id)
-	walker.flip_h = false
-	walker.play("glow")
-	var x := 838.0
-	var left := true
-	while x < street.CURB_X - 30.0:
-		var step := x + 11.0
-		var move := walker.create_tween()
-		move.tween_property(walker, "position:x", step, 11.0 / 34.0)
-		await move.finished
-		x = step
-		var print_ := _anim_prop("glow_footprint", Vector2(x - 4.0, street.GROUND + (1.0 if left else -1.0)), 0.5, 10.0, street.get_node("Ground"))
-		print_.modulate.a = clampf(1.0 - (x - 838.0) / 1400.0, 0.35, 1.0)  # the paint wears off
-		left = not left
-	walker.queue_free()
 
 
 ## The cat's dash past the cart sends the dog to cower under it. The flag is set at the Wake choice, so a
@@ -1232,24 +1200,6 @@ func _c_wake_blackout(id: StringName) -> void:
 	_count(id)
 
 
-## The cat's glowing prints run along the ridges, the way it fled across the roofs.
-func _c_wake_paw_roofs(id: StringName) -> void:
-	for house in _east_buildings():
-		for k in 3:
-			var x := house.position.x + 24.0 + k * 22.0
-			_anim_prop("glow_pawprints", Vector2(x, _roof_y(house, x) + 2.0), 0.6, 10.0, null, 0.6)
-	_count(id)
-
-
-func _c_wake_glowing_cat(id: StringName) -> void:
-	var house := _building("apartment")
-	var x := house.position.x + 83.0
-	var glow_cat := _anim_prop("cat_glow_sit", Vector2(x, _roof_y(house, x) - 8.0), 0.5, 5.0, null, 0.6)
-	if street.clear_of_route(street._world_rect(glow_cat)):  # ROADMAP 4.7: never on a perch the crow must reach
-		street.add_hazard(glow_cat, func(): return glow_cat.modulate.a > 0.99, street._end_cat_ambush)
-	_count(id)
-
-
 # ---------------------------------------------------------------- cat, Leave (Miracle)
 
 ## A passer-by crouches to pet the sleeping cat; her red scarf slides off onto the pavement.
@@ -1271,29 +1221,6 @@ func _c_cat_petted_scarf(id: StringName) -> void:
 var _dropped_scarf: Sprite2D
 
 
-## The artist comes back for the paint cans and carries them off to the alley wall, where they paint a mural.
-func _c_cat_mural_start(id: StringName) -> void:
-	var artist := _actor({"walk": "artist_walk", "paint": "artist_paint_wall"}, Vector2(_camera_left() - 20.0, street.GROUND), 0.5)
-	await _walk(artist, Vector2(street.get_node("PaintCans").position.x - 10.0, street.GROUND), 32.0)
-	artist.stop()
-	await _hop(artist, 2.0)  # picks up the cans
-	street.get_node("PaintCans").hide()
-	_count(id)
-	await _walk(artist, Vector2(ALLEY_CRATES.x + 22.0, street.GROUND), 40.0)
-	await _leap(artist, ALLEY_CRATES, 26.0, 0.5)  # up onto the crate stack
-	artist.flip_h = true  # facing the wall
-	artist.play("paint")
-	_mural = _anim_prop("mural_stages", ALLEY_MURAL, 0.5, 1.0, street.get_node("Buildings"), 1.0)
-	for stage in 3:
-		if _mural.frame >= 3:
-			break
-		_mural.frame = stage
-		await _wait(4.0)
-
-
-var _mural: Sprite2D
-
-
 ## The scarf blows down the street and across the zebra crossing.
 func _c_cat_scarf_zebra(id: StringName) -> void:
 	var from := Vector2(_camera_left() - 10.0, street.GROUND - 3.0)
@@ -1303,14 +1230,6 @@ func _c_cat_scarf_zebra(id: StringName) -> void:
 	var blow := scarf.create_tween()
 	blow.tween_property(scarf, "position", Vector2(street.LANE_X - 30.0, street.GROUND + 8.0), 2.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	await blow.finished
-	_count(id)
-
-
-## The alley mural is finished: a glowing crow holding a walnut.
-func _c_cat_mural_done(id: StringName) -> void:
-	if not is_instance_valid(_mural):
-		_mural = _anim_prop("mural_stages", ALLEY_MURAL, 0.5, 1.0, street.get_node("Buildings"), 1.0)
-	_mural.frame = 3
 	_count(id)
 
 
@@ -1475,10 +1394,12 @@ func _c_pull_fireworks(id: StringName) -> void:
 
 # ---------------------------------------------------------------- cart, Leave (Apocalypse)
 
-## No sale: the seller trudges off with his bunch to the crossing to sell to the drivers.
+## No sale: the seller trudges off with his bunch towards the crossing to sell to the drivers. He waits
+## on the pavement, well back from the kerb.
+const SELLER_KERB_GAP := 60.0
 func _c_cart_seller_walks(id: StringName) -> void:
 	_count(id)
-	await _walk(_seller, Vector2(street.CURB_X + 8.0, street.GROUND), 28.0)
+	await _walk(_seller, Vector2(street.CURB_X - SELLER_KERB_GAP, street.GROUND), 28.0)
 	_seller.flip_h = true
 	_seller.play("idle")
 
@@ -1544,16 +1465,6 @@ func _c_meet_balloon_pops(id: StringName) -> void:
 	await _drop(shirt, street.GROUND - 8.0, -4.0)
 	street.errands.shirt(shirt)
 	pop.queue_free()
-
-
-## The busker's crowd dips their hands in the glowing paint the cat tracked past and paints the alley wall.
-func _c_meet_glow_art(id: StringName) -> void:
-	for i in 4:
-		var at := ALLEY_MURAL + Vector2(-22 + i * 15, 30 + (i % 2) * 10)
-		var splash := _anim_prop("glow_art_splats", at, 0.5, 1.0, street.get_node("Buildings"), 0.6)
-		splash.frame = i
-		await _wait(0.4)
-	_count(id)
 
 
 ## The balloon the rider tied to his bag slips free when the crow pulls the cart's, and the two drift off tied together.
@@ -2009,14 +1920,9 @@ func _c_boy_broken_window(id: StringName) -> void:
 	_count(id)
 
 # ROADMAP 2.8 junction box
-## Sparks (junction_sparks, spark_burst) and the light jams (traffic_light_jam).
+## Sparks (junction_sparks, spark_burst).
 func _c_box_sparks(id: StringName) -> void:
 	street.live_cable(_anim_prop("junction_sparks", street.interactions.JUNCTION_AT, 0.6, 12.0))  # ROADMAP 4.4
-	var light: Sprite2D = street.get_node("Props/traffic_light")
-	var jam := _anim_prop("traffic_light_jam", light.position, light.scale.x, 6.0)
-	jam.offset = light.offset
-	jam.centered = light.centered
-	light.hide()
 	_count(id)
 ## The bus barrels through at speed: bus_mult = 1.5.
 func _c_box_bus_barrels(id: StringName) -> void:
@@ -2029,11 +1935,8 @@ func _c_box_lamps_fizz(id: StringName) -> void:
 		_anim_prop("junction_sparks", lamp.position + Vector2(32, 8), 0.4, 12.0)
 		await _wait(0.2)
 	_count(id)
-## The lights cycle; a crossing guard (crossing_guard_wave) waves kids over.
+## A crossing guard (crossing_guard_wave) waves kids over the crossing.
 func _c_box_lights_cycle(id: StringName) -> void:
-	for lamp: StringName in [&"Green", &"Amber", &"Red"]:
-		street._lamp(lamp)
-		await _wait(0.6)
 	var from := Vector2(street.CURB_X - 6.0, street.GROUND)
 	# shortcut: no crossing guard sheet yet, so a villager waves the kids over
 	var guard := _actor({"wave": "npcsheet:girl_winter_wave"}, from, 0.5, 8.0)
@@ -2102,28 +2005,24 @@ func _c_valve_frozen_square(id: StringName) -> void:
 	_count(id)
 
 # ROADMAP 2.10 roof snow ledge
-## The crow knocks the snow loose (42_pushing_snow, roof_snow_slide).
+## The crow knocks the snow loose (42_pushing_snow): the clump falls off the roof.
 func _c_knock_snow_loose(id: StringName) -> void:
-	_anim_prop("roof_snow_slide", street.interactions.SNOW_LEDGE_AT, 0.6, 10.0)
+	await _snow_off_roof()
 	_count(id)
-## Snow buries a parked car (car_parked, car_buried_alarm); alarms chain down the street.
-func _c_knock_car_alarm(id: StringName) -> void:
-	var car := _anim_prop("car_parked", Vector2(street.interactions.SNOW_LEDGE_AT.x, street.GROUND - 10.0), 0.6)
-	await _wait(1.2)
-	car.position.y -= 2.4  # the buried sheet is 8 px taller, wheels on the same line
-	_sheet(car, "car_buried_alarm", 6.0)
-	_count(id)
-## Alarms still wailing below the final roof.
-func _c_knock_alarms_wail(id: StringName) -> void:
-	for i in 2:
-		var car := _anim_prop("car_buried_alarm", FINAL_BELOW + Vector2(-100.0 + i * 90.0, -12.0), 0.6, 6.0)
-		car.flip_h = i == 1
-	_count(id)
+## The roof's snow clump falls to the pavement and bursts. Plays once, whichever link gets there first.
+func _snow_off_roof() -> void:
+	var clump: Sprite2D = street.interactions.snow_ledge
+	if not is_instance_valid(clump) or clump.has_meta(&"falling"):
+		return
+	clump.set_meta(&"falling", true)
+	clump.material.set_shader_parameter("active", false)
+	await _drop(clump, street.GROUND - 4.0, 4.0)
+	street._puff(clump.position)
+	clump.queue_free()
 ## Snow slides into a sled ramp for the kids (sled).
 func _c_roof_sled_ramp(id: StringName) -> void:
 	var ledge: Vector2 = street.interactions.SNOW_LEDGE_AT
-	_anim_prop("roof_snow_slide", ledge, 0.6, 10.0)
-	await _wait(0.8)
+	await _snow_off_roof()
 	var ramp := _prop(DETAILS + "snowbank_small.png", Vector2(ledge.x, street.GROUND - 6.0), 0.6, 0.4)
 	var sled := _prop(DETAILS + "sled.png", Vector2(ledge.x - 30.0, street.GROUND - 4.0), 0.4, 0.3)
 	_count(id)
@@ -2136,7 +2035,6 @@ func _c_roof_sled_tracks(id: StringName) -> void:
 	sled.create_tween().tween_property(sled, "position:x", FINAL_BELOW.x + 60.0, 4.0)
 	_count(id)
 
-# ROADMAP 3 crossovers
 ## Two bread piles: a swarm (pigeon_swarm) blots out the chase sky. Visual only; raises the 4.3 risk.
 func _c_meet_swarm(id: StringName) -> void:
 	_flock_overhead(12)
@@ -2145,13 +2043,6 @@ func _c_meet_swarm(id: StringName) -> void:
 ## The thief is one pigeon among dozens (ROADMAP 4.3 decoys).
 func _c_meet_dozens(id: StringName) -> void:
 	street.add_decoys(4)
-	_count(id)
-## Hot coffee hits the glow paint and an anomaly orb rises (anomaly_orb_pulse). Arms hazard 4.5.
-func _c_meet_anomaly(id: StringName) -> void:
-	var at: Vector2 = street.get_node("PaintSplatter").position
-	var orb := _anim_prop("anomaly_orb_pulse", at, 0.5, 6.0, null, 0.6)
-	orb.create_tween().tween_property(orb, "position", at + Vector2(0, -70), 4.0).set_trans(Tween.TRANS_SINE)
-	street.add_hazard(orb, func(): return is_instance_valid(orb) and orb.modulate.a > 0.99, street._end_anomaly)  # ROADMAP 4.5
 	_count(id)
 ## The girl catches the blowing scarf and returns it.
 func _c_meet_scarf_back(id: StringName) -> void:
@@ -2261,17 +2152,15 @@ func _v_doorbell() -> void:
 ## He kicks the snow.
 func _v_boy() -> void:
 	await _npc("boy_winter").shake()
-## The light cycles normally.
+## Nothing happens: the crossing has no lights to cycle.
 func _v_junction() -> void:
-	for lamp: StringName in [&"Green", &"Amber", &"Red"]:
-		street._lamp(lamp)
-		await _wait(0.5)
+	pass
 ## Pipes drip.
 func _v_valve() -> void:
 	pass  # the valve is only offered by the mouse sequence, which is off
 ## Snow slides off harmlessly.
 func _v_roof_snow() -> void:
-	_anim_prop("roof_snow_slide", street.interactions.SNOW_LEDGE_AT, 0.6, 8.0)
+	_snow_off_roof()
 ## The hose keeps on: the firefighters put the fire out.
 func _v_hydrant() -> void:
 	pass  # leaving the hydrant alone is what the hose needs: fire_chain douses the house on its own

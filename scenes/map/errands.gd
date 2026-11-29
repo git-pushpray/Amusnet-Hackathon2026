@@ -106,6 +106,9 @@ func _plant_tree() -> void:
 ## Keeps the carried item under the crow's beak. Called each frame from street._attach().
 ## Hidden in poses with no beak points (a scripted move), shown again when the carry poses return.
 func attach() -> void:
+	if street.control and not street.ring.hud.is_deciding() and Input.is_action_just_pressed(&"drop"):
+		_drop_by_hand()
+		return
 	var crow: AnimatedSprite2D = street.crow
 	var points: Array = street.beaks.get(String(crow.animation), [])
 	carrying.visible = not points.is_empty()
@@ -159,7 +162,7 @@ func mitten() -> void:
 	await _pick_up(item, Vector2(0, 4), func() -> Vector2: return _at(her) + Vector2(0, -20))
 	var pick := 0
 	while true:
-		var near: bool = street._crow_centre().distance_to(_at(her) + Vector2(0, -20)) < VILLAGER_REACH
+		var near: bool = carrying == item and street._crow_centre().distance_to(_at(her) + Vector2(0, -20)) < VILLAGER_REACH
 		her.outline(near)
 		if street._interact_pressed(near, true):
 			her.hold(street.crow.position.x)
@@ -210,7 +213,7 @@ func _lights_box(from: Vector2) -> void:
 		_coils_left -= 1
 		if _coils_left == 0:
 			coil.hide()
-		while carrying == item:  # hung before the next is taken
+		while is_instance_valid(item) and not item.is_queued_for_deletion():  # hung before the next is taken, even if dropped on the way
 			await street.ticked
 	box.material.set_shader_parameter("active", false)
 	box.create_tween().tween_property(box, "modulate:a", 0.0, 1.0)  # empty: grandma takes it in
@@ -256,7 +259,7 @@ func _top_tree() -> void:
 	ghost.modulate.a = 0.0
 	_outline(ghost)
 	while true:
-		var ready := _star_ready  # any time: holding the star blocks taking coils, so a lights gate could lock the run
+		var ready := _star_ready and carrying != null and carrying.texture.resource_path.ends_with("tree_star.png")  # any time: holding the star blocks taking coils, so a lights gate could lock the run
 		ghost.modulate.a = move_toward(ghost.modulate.a, 0.5 if ready else 0.0, get_process_delta_time() * 2.0)
 		var near: bool = ready and street._crow_centre().distance_to(tree_top) < GIVE_REACH
 		ghost.material.set_shader_parameter("active", near)
@@ -317,6 +320,7 @@ func _pick_up(item: Sprite2D, hang: Vector2, goal: Callable, outlined: Sprite2D 
 	carrying = item
 	_hang = hang
 	_goal = goal
+	_carry_size = Vector2(mark.material.get_shader_parameter("cell")) if item == mark else Vector2.ZERO
 	Audio.sfx(&"crow_peck")
 	if not street.airborne:  # on the ground it bends down for it
 		street.control = false
@@ -329,7 +333,7 @@ func _pick_up(item: Sprite2D, hang: Vector2, goal: Callable, outlined: Sprite2D 
 ## Waits for E near where the carried item goes, with `target` outlined while the crow is near.
 func _give(spot: Callable, target: CanvasItem) -> void:
 	while true:
-		var near: bool = street._crow_centre().distance_to(spot.call()) < GIVE_REACH
+		var near: bool = carrying != null and street._crow_centre().distance_to(spot.call()) < GIVE_REACH
 		target.material.set_shader_parameter("active", near)
 		if street._interact_pressed(near, true):
 			break
@@ -344,6 +348,25 @@ func _let_go() -> Sprite2D:
 	carrying = null
 	item.show()
 	return item
+
+
+var _carry_size := Vector2.ZERO  # the carried item's outline cell, kept for when it is dropped
+
+
+## Q: the crow lets go of what it carries. It falls into the street, outlined again, and E picks it up.
+## Whatever was waiting for it (grandma, the girl, a gap, the tree top) waits until it is back in the beak.
+func _drop_by_hand() -> void:
+	var item := _let_go()
+	var hang := _hang
+	var goal := _goal
+	item.rotation = 0.0
+	var lit := item.material as ShaderMaterial
+	if lit == null or lit.shader.resource_path != OUTLINE:  # a coil was taken from its outlined box
+		_outline(item, _carry_size)
+	Audio.sfx(&"walnut_bounce")
+	await street.dominoes._drop(item, street.GROUND - 6.0)
+	if is_instance_valid(item):
+		await _pick_up(item, hang, goal)
 
 
 ## The rooftop ending takes the crow over: whatever it still carries drops and fades.

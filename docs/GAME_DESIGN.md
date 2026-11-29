@@ -105,27 +105,27 @@ The city initially appears completely normal. However, a series of insignificant
 1. The crow pecks the delivery bag, causing the cyclist to stop and the walnut to roll away.
 2. The walnut rolls past a sleeping cat.
 3. The player is presented with the option to disturb the cat.
-4. The startled cat runs away and knocks over a street artist's unusual glowing paint.
-5. Pedestrians unknowingly spread the mysterious colour throughout the city.
-6. The fictional substance begins behaving strangely, causing surreal environmental transformations.
-7. The city gradually descends into chaos. People scatter, buildings distort, the sky turns red and the atmosphere becomes increasingly apocalyptic.
+4. The startled cat bolts over the roofs and brings a live garland cable down (the Fire Chain below).
+5. Pedestrians and pigeons scatter the trouble across the city.
+6. The corner house catches fire and the power fails.
+7. The city gradually descends into chaos. People scatter, the sky turns red and the atmosphere becomes increasingly apocalyptic. There are no surreal props (rifts, floating debris, cracked or eerie windows, glowing paint): the fire and the blackout carry it.
 8. The crow continues chasing the walnut, completely indifferent to the surrounding catastrophe.
 9. The crow eventually retrieves the walnut on a rooftop overlooking the devastated city.
 
-The glowing paint and surreal transformation are exaggerated fictional elements intended to create a visually memorable catastrophe without requiring a realistic destruction simulation.
+The fire is stylized and grows gradually: the burning house darkens with soot over time rather than at once, and windows that lose power fade out.
 
 ### The Fire Chain
 
 Christmas garlands with blinking bulbs hang on cables across the street. One cable runs from the corner shop's roof antenna, over the side street, to the utility pole by the brick house on the corner: the house the delivery rider brings the pizza to.
 
-1. Disturbed, the cat knocks over the paint, knocks the flowerpot off the cafe balcony, then runs over the roofs to the corner shop instead of away.
+1. Disturbed, the cat bolts, knocks the flowerpot off the cafe balcony, then runs over the roofs to the corner shop instead of away.
 2. Once the cable is in view it walks out on the wire, bats the big garland three times (the bulbs stutter and spark) and the cable comes off the antenna. It swings down from the pole and lands live at the brick house. The cat leaps back onto the roof and watches.
-3. The bus waits for this, then skids on the paint and snaps the power line. The two live cables set the brick house alight. The fire grows slowly from the base by the cable to the windows; left alone it does not reach the roof.
+3. The bus waits for this, then skids on the ice and snaps the power line. The two live cables set the brick house alight. The fire grows slowly from the base by the cable to the windows; left alone it does not reach the roof.
 4. A fire engine arrives with its siren and beacons. One firefighter connects the hose at the hydrant in front of the corner shop, the other turns the jet on the house. People stop on the pavement to watch.
 5. On the Leave-bag route the rider reaches the corner, gets off and sinks onto the kerb with his head in his hands.
-6. **Choice — the hydrant (Leave / Steal).** Offered while the hose is on, until the crow drops through the sewer grate. The grate opens a few seconds after the hose starts.
+6. **Choice — the hydrant (Leave / Steal).** Offered while the hose is on, until the fire is out or the crow drops through the sewer grate. The hose puts the fire out in about ten seconds, and the grate opens only once the fire rages, or is out and the engine has left, so the player sees which way it went.
    - **Steal:** the crow twists the valve wheel off and keeps it in its beak; it drops it on the first roof it comes down onto. The jet sputters out, the firefighters try the bare spindle and give up. The fire climbs to the roof and catches the next house, and everyone near it, and anyone who walks up, runs in panic.
-   - **Leave or timeout:** the hose slowly wins; the flames shrink and the house steams.
+   - **Leave or timeout:** the hose wins; the flames shrink and the house steams. When the last flame goes out, a cloud of white steam rolls off the charred house and the Ordinary sting plays. The firefighters hop for joy, the man in green claps, the girl cheers, and the rider on the kerb gets back on his feet. Then the crew packs up: the valve man shuts the hydrant and gathers the hose up to the hose man, who rolls it, while the engine pulls forward to the house. The roll goes into the locker at the back, both climb into the cab, the beacons go dark and the engine drives off. The grate opens once it has gone. On an Ordinary ending this run gets the light-up sunset (see End Credits).
 7. The pigeon then steals the walnut from the sewer and the chase goes on as before.
 
 Story links (reckoning.gd): the woken cat's fire cuts the power (DARK). Stealing the valve, with the fire burning, adds two CARRY links (the panic). Waking the cat and stealing the valve together finish the Apocalypse story.
@@ -291,11 +291,11 @@ The player should be able to understand the general chain of consequences throug
 
 No option is good or evil on its own. The town's fate is two stories, each four links long (`scenes/map/reckoning.gd`), and a choice is a link only in the right context. The same act can build either story, undo one, or do nothing, depending on what the run has already set up.
 
-- **Apocalypse, the glow:** the woken cat spills the glowing paint (SPILL); two of these carry it across town (CARRY): the pigeon flock (seed from a pecked feeder, once pigeons have gathered from a pecked bag or a snatched baguette, and the fur-coat man has not fed them), the startled man in green, the crying girl dragged across the street, the robbed busker's crowd scattering; and the power fails, so the glow is all that is lit (DARK): a pecked junction box, or a left balloon cart whose unsold bunch shorts the cable. Snow dropped on the boy or knocked off the roof buries a trail and takes one CARRY back.
+- **Apocalypse:** the woken cat (SPILL); two of these carry the trouble across town (CARRY): the pigeon flock (seed from a pecked feeder, once pigeons have gathered from a pecked bag or a snatched baguette, and the fur-coat man has not fed them), the startled man in green, the crying girl dragged across the street, the robbed busker's crowd scattering; and the power fails (DARK): a pecked junction box, or a left balloon cart whose unsold bunch shorts the cable. Snow dropped on the boy or knocked off the roof buries a trail and takes one CARRY back.
 - **Miracle, the Christmas street:** an eight-step chain (`scenes/map/errands.gd`): the cat left asleep, a balloon pulled, grandma's shirt carried back, the girl's mitten carried back, three light strings hung and the star on the town-square tree. Each step fills the Miracle ring a little, up to three quarters, and only the last step completes it.
-- **Crossovers:** a woken cat with a crowd already round the busker becomes art, not a catastrophe: the crowd paints with the glow and no CARRY counts. A woken cat also breaks the Miracle chain.
+- **Crossovers:** a woken cat breaks the Miracle chain.
 
-Ordinary sits at 80% on the HUD ring from the start. The Apocalypse ring fills a quarter per link. Carriers and darkness fill it on their own, but only SPILL can finish it, so without SPILL it stops at three quarters and the town stays Ordinary. The Miracle ring fills by chain steps and stays under Ordinary until the star is on the tree. Letting the clock run out builds nothing. Every option still plays its own consequence clips at once as a domino chain (`scenes/map/dominoes.gd`): each starts as soon as the one before it has shown, no more than six play at once, a consequence whose spot is still ahead waits there, and only the late rider, the crumb flock and the fireworks wait for their place. Destiny props appear at three and four links. `tools/reckon_check.gd` checks the rules and replays random runs.
+Ordinary sits at 80% on the HUD ring from the start. The Apocalypse ring fills a quarter per link. Carriers and darkness fill it on their own, but only SPILL can finish it, so without SPILL it stops at three quarters and the town stays Ordinary. The Miracle ring fills by chain steps and stays under Ordinary until the star is on the tree. Letting the clock run out builds nothing. Every option still plays its own consequence clips at once as a domino chain (`scenes/map/dominoes.gd`): each starts as soon as the one before it has shown, no more than six play at once, a consequence whose spot is still ahead waits there, and only the late rider, the crumb flock and the fireworks wait for their place. Miracle destiny props appear at three and four links; at three Apocalypse links the villagers hurry and some turn back. `tools/reckon_check.gd` checks the rules and replays random runs.
 
 ## Current Route to the Rooftop
 
@@ -321,13 +321,13 @@ This contrast represents the central message of the game.
 
 The fullest part of the destiny ring picks the ending (a tie at the top is Ordinary). After the rooftop beat the sky slowly changes to that ending's:
 
-- **Ordinary:** the violet, pink and coral Vice City sunset.
+- **Ordinary:** the violet, pink and coral Vice City sunset. If the fire happened and the firefighters won (the cat was woken and the hydrant's valve was not stolen), the town lights up during the sunset: building by building, from both edges of the skyline in towards the house they saved. A thin plume of pale steam rises from that house, and it comes on last, after its power stutters. Any other Ordinary run keeps the plain sunset (`Reckoning.fire_saved`, `scenes/ui/end_credits.gd`).
 - **Apocalypse:** a red sky over a town with a crashed bus and several houses on fire, their flames and smoke moving. The town is messy, not destroyed.
 - **Miracle:** a night sky over a calm festive town with lit windows, a few strings of lights, one decorated tree and a fireworks show: shells from eight points across the sky, in turn, in several colours and sizes, each lighting the sky as it bursts, with a pop now and then.
 
 The Apocalypse and Miracle towns are in `assets/city/endings/`. In all three, the credits rise from behind the city skyline. The crow returns with the walnut, lands on the final orange S of **Coding Foxes**, and idles as the title carries it upward. Contributor credits follow, then a thank-you and a return to the main menu.
 
-The in-game debug panel previews the ending the ring currently leads to. Contributor names are still to be supplied by the team.
+The in-game debug panel previews the ending the ring currently leads to, and the fire-saved Ordinary ending on its own button.
 
 ## Development Scope
 

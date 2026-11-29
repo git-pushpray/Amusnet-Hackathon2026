@@ -25,24 +25,26 @@ func _init() -> void:
 	var apoc := {&"bag": &"act", &"feeder": &"act", &"cat": &"act", &"green": &"act", &"junction": &"act"}
 	assert(ending(D.reckon(apoc, true)) == &"apocalypse")
 	var snowed := apoc.duplicate(); snowed[&"boy"] = &"act"
-	assert(ending(D.reckon(snowed, true)) == &"ordinary", "snow on the glow contains it")
+	assert(ending(D.reckon(snowed, true)) == &"ordinary", "snow contains the trails")
 	var fed := apoc.duplicate(); fed[&"fur_man"] = &"leave"
 	assert(ending(D.reckon(fed, true)) == &"ordinary", "fed pigeons never form the flock")
+	assert(D.fire_saved({&"cat": &"act", &"hydrant": &"leave"}), "the hose wins")
+	assert(D.fire_saved({&"cat": &"act", &"hydrant": &"timeout"}), "the hose wins on a timeout too")
+	assert(not D.fire_saved({&"cat": &"act", &"hydrant": &"act"}), "a stolen valve lets it burn")
+	assert(not D.fire_saved({&"cat": &"leave"}), "no fire without the cat")
 	assert(ending(D.reckon(CHAIN, false)) == &"miracle")
 	var no_star: Dictionary = CHAIN.duplicate(); no_star.erase(&"star")
 	assert(ending(D.reckon(no_star, false)) == &"ordinary", "the chain needs its last step")
 	var woken: Dictionary = CHAIN.duplicate(); woken[&"cat"] = &"act"
 	assert(ending(D.reckon(woken, true)) == &"ordinary", "a woken cat breaks the chain")
 	assert(D.reckon(no_star, false)[&"miracle"] / D.LINKS < D.ORDINARY_FILL, "7 of 8 stays under Ordinary")
-	var art := apoc.duplicate(); art.merge({&"cart": &"act", &"girl": &"act"})
-	assert(D.reckon(art, false)[&"apocalypse"] < D.LINKS, "the crowd paints with the glow")
 	assert(ending(D.reckon({}, false)) == &"ordinary")
 	# Peck the junction box builds whichever story the town is already in
 	assert(D.reckon({&"junction": &"act", &"cat": &"act"}, true)[&"apocalypse"] == 2)
 	# the fire: wake the cat, steal the hydrant's valve, and the town burns; leave it and the hose wins
 	assert(ending(D.reckon({&"cat": &"act", &"hydrant": &"act"}, true)) == &"apocalypse", "the fire and the panic")
 	assert(ending(D.reckon({&"cat": &"act", &"hydrant": &"leave"}, true)) == &"ordinary", "the firefighters put it out")
-	assert(D.reckon({&"cat": &"act"}, true)[&"apocalypse"] == 2, "spilt paint and the house fire")
+	assert(D.reckon({&"cat": &"act"}, true)[&"apocalypse"] == 2, "the woken cat and the house fire")
 	print("reckon rules: ok\n")
 
 	# random runs: act, leave, the clock runs out, or the crow flies past without pressing E

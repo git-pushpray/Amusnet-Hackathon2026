@@ -53,6 +53,10 @@ text = "Apocalypse 0%   Ordinary 0%   Miracle 0%"
 layout_mode = 2
 text = "Preview end credits"
 
+[node name="PreviewFireSaved" type="Button" parent="Panel"]
+layout_mode = 2
+text = "Preview Ordinary, fire saved"
+
 [node name="TimeMarker" type="ColorRect" parent="."]
 visible = false
 offset_left = 600.0

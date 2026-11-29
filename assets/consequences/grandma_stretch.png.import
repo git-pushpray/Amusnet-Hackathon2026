@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c6lieg3lcv8t6"
-path="res://.godot/imported/glow_pawprints.png-b5123b96b0600ead1a9f4e60d9cb7245.ctex"
+uid="uid://cub63abr3ee3r"
+path="res://.godot/imported/grandma_stretch.png-a2cc35e6c653bfa6653632b1dc90e37d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/consequences/glow_pawprints.png"
-dest_files=["res://.godot/imported/glow_pawprints.png-b5123b96b0600ead1a9f4e60d9cb7245.ctex"]
+source_file="res://assets/consequences/grandma_stretch.png"
+dest_files=["res://.godot/imported/grandma_stretch.png-a2cc35e6c653bfa6653632b1dc90e37d.ctex"]
 
 [params]
 

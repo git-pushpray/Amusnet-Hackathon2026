@@ -1,6 +1,6 @@
 extends Node
 ## Test driver: plays real runs of the game by pressing keys (WASD, E, Space) and picking ring options
-## (random, or a fixed --plan=apocalypse|miracle), then logs each run's choices, links and ending.
+## (random, or a fixed --plan=apocalypse|miracle|saved), then logs each run's choices, links and ending.
 ## It is not registered: add `Autopilot="*res://tools/autopilot.gd"` under [autoload] in project.godot
 ## while testing, then run headless (about 4 s of real time per run):
 ##   Godot --headless --fixed-fps 60 --path . -- --autopilot=8 [--plan=miracle] [--from=3]
@@ -29,6 +29,10 @@ const PLANS := {
 	"miracle": {&"bag": &"leave", &"fur_man": &"leave", &"feeder": &"leave", &"girl": &"act", &"cat": &"leave",
 		&"green": &"leave", &"cart": &"act", &"busker": &"leave", &"boy": &"act", &"junction": &"leave",
 		&"doorbell": &"act", &"hydrant": &"leave", &"roof_snow": &"act"},
+	# the cat's fire is lit, the firefighters win, and nothing else carries the glow: Ordinary, fire saved
+	"saved": {&"bag": &"leave", &"fur_man": &"leave", &"feeder": &"leave", &"girl": &"act", &"cat": &"act",
+		&"green": &"leave", &"cart": &"leave", &"busker": &"leave", &"boy": &"leave", &"junction": &"leave",
+		&"doorbell": &"leave", &"hydrant": &"leave", &"roof_snow": &"leave"},
 }
 
 var scene: Node
@@ -306,7 +310,9 @@ func _maybe_press(story: bool) -> void:
 		else:
 			return
 	var node = _node(id)
-	if node == null or not (node.material is ShaderMaterial) or not node.material.get_shader_parameter("active"):
+	# the bag's outline hides while the rider plays a one-shot sheet, but E still pecks it in reach
+	var bag_in_reach: bool = id == &"bag" and street._crow_centre().distance_to(street.biker.position + street.BAG) < street.BAG_REACH
+	if node == null or not (node.material is ShaderMaterial) or not (node.material.get_shader_parameter("active") or bag_in_reach):
 		return
 	if street.ring.hud.is_deciding() or Engine.get_process_frames() == street._ring_closed_frame + 1:
 		return

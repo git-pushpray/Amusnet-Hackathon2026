@@ -9,7 +9,7 @@ const ROAD := Vector2(960, GROUND)   # where the cat's push leaves the walnut, o
 const PECKS_TO_DROP := 3             # the third peck at the bag makes the rider brake and lose the walnut
 const APPROACH_X := 1700.0           # left alone, the rider waits here until the crow catches up
 const LIGHT_SIGHT := 160.0           # how near the crow must be before the corner light changes
-const STOPPIE_X := 1896.0            # the rider's hard stop at the red light, short of the bus lane
+const STOPPIE_X := 1896.0            # the rider's hard stop at the crossing, short of the bus lane
 const FRONT_WHEEL := Vector2(12, 0) * BIKE  # front tyre's ground point from the rider's wheels' point
 const RIDE_Y := GROUND               # the rider's wheels, on the pavement
 const BIKE := 1.56                   # biker is drawn at 0.78; the anchors below were authored at 0.5
@@ -22,6 +22,7 @@ const CROW_CAMERA_RETURN_SECONDS := 1.6 * INTRO_PACE
 const STAND := Vector2(-10, 2)       # standing rider's feet beside the parked bike
 const DOOR := Vector2(44, 118)       # door_opening overlay inside house_brick.png
 const BAG_INSIDE_W := 14.0         # the bag's inside width within the rim on the 96x80 bike sheets
+const BAG_SIDE_RUN := 5            # fewer frames than this on one back-wall side is a tracing flicker, not a turn
 const BIKE_OFFSET := Vector2(-48, -75)    # biker cell offset so the position is the wheels' ground point
 const CRASH_OFFSET := Vector2(-48, -95)   # the same for the 184x100 crash cells, ground row 95
 const CRASH_SHEETS := ["41_hit_by_walnut_crash", "44_getting_up_after_crash", "45_lifting_bike_back_up"]
@@ -38,6 +39,7 @@ const PIZZA_SIGHT := 240.0           # how near the crow must be before the door
 const DOOR_OPENING := preload("res://assets/city/buildings/house_brick/door_opening.png")
 const DOOR_CLOSING := preload("res://assets/city/buildings/house_brick/door_closing.png")
 const BAG_REACH := 86.0              # outline and E range for the bag: outlined means E works
+const BAG_PERCH := Vector2(-6, 1)    # the crow's feet on the bag, from the top of its rim
 const PECK_FLIGHT := 240.0           # px/s the crow closes in on the bag before a peck
 const CAT_SPEED := 55.0
 const DOG_SPEED := 80.0
@@ -72,9 +74,11 @@ const BUS_SPEED := 1.2               # depth per second
 const BUS_GROW := 1.6 / 74.0         # bus scale per pixel below the horizon, 1.6 on the crow's line
 const BUS_DRIFT := 0.0               # the side street runs straight back, so the bus comes straight down it
 const LANE_X := VANISH_X - BUS_DRIFT * (GROUND - HORIZON)  # the bus lane where it crosses the crow's line
-const PIGEON_PERCHES: Array[Vector2] = [  # feet points over the town square, ending on the last roof
-	Vector2(2248, 170), Vector2(2444, 125), Vector2(2596, 170), Vector2(2630, 83),
-	Vector2(2756, 170), Vector2(3165, 16), Vector2(3262, 49)]
+## The pigeon's feet points over the town square, ending on the last roof: lamp tops, the town tree's
+## tip and roofs. Lamps and the tree are read from the scene, so moving them moves the perch too.
+const PIGEON_ROOFS := {&"town_hall": Vector2(2630, 83), &"apartment": Vector2(3165, 16), &"last": Vector2(3262, 49)}
+const LAMP_TOP := Vector2(32, 1)  # a street lamp's cap, from its sprite position
+var pigeon_perches: Array[Vector2] = []
 const PIGEON_CELL := Vector2i(32, 32)
 ## The power cable at the crossroad, from the far corner's light pole to the blue house (top-left of power_cable).
 const POWER_CABLE := Vector2(2005, 140)
@@ -161,7 +165,7 @@ var pigeon: Sprite2D    # placeholder: the static pigeon detail, flapping is fak
 var pigeon_carry := false
 var jolt: Tween         # the rider's speed burst after a peck
 var bag_pecks := 0      # pecks that have landed on the bag (read by the rider's consequences)
-var at_light := false   # the rider is stopped at the red light, out of the bus's way
+var at_light := false   # the rider is stopped at the crossing, out of the bus's way
 var light_started := false
 var tugging := false    # the balloon choice or tug is playing out
 var cat_anim: Tween         # steps the cat sprite through its sheet
@@ -204,6 +208,7 @@ func _ready() -> void:
 	mouse_sequence.setup(self)
 	add_child(errands)
 	errands.setup(self)
+	pigeon_perches = _pigeon_perches()
 	follow = walnut
 	_cat_play("cat_sleep", 6.0, true)
 	cat.show()
@@ -220,7 +225,6 @@ func _ready() -> void:
 	city_lights.setup(self)
 	add_child(fire_chain)
 	fire_chain.setup(self)
-	_lamp(&"Green")
 	RenderingServer.frame_pre_draw.connect(_attach)
 	_story()
 
@@ -294,6 +298,7 @@ func _load_sprites() -> void:
 	bag = _json("res://assets/delivery_man/bag_tops.json")  # tools/gen_getting_up.py
 	for sheet in bag:
 		bag_masks[sheet] = load("res://assets/delivery_man/bag_masks/%s.png" % sheet)
+		_steady_bag_side(bag[sheet])
 	biker.sprite_frames = bike
 	rider.sprite_frames = foot
 	biker.animation_changed.connect(_rider_balloon_shown)
@@ -431,6 +436,31 @@ func take_pizza_out() -> void:
 	pizza_in = false
 
 
+## The traced back-wall side (frame[6]) flips for a frame or two where his body is hard to count, which
+## threw the box and the walnut from one side of the open bag to the other. A run shorter than
+## BAG_SIDE_RUN takes the side of the run before it (the first, the first long run's side).
+func _steady_bag_side(frames: Array) -> void:
+	var runs: Array = []  # [side, start, length]
+	for i in frames.size():
+		var side: int = signi(int(frames[i][6]))
+		if runs.is_empty() or runs[-1][0] != side:
+			runs.append([side, i, 0])
+		runs[-1][2] += 1
+	var keep := 0
+	for run: Array in runs:
+		if run[2] >= BAG_SIDE_RUN:
+			keep = run[0]
+			break
+	if keep == 0:
+		return  # no steady side anywhere: leave the sheet as traced
+	for run: Array in runs:
+		if run[2] >= BAG_SIDE_RUN:
+			keep = run[0]
+		for i in range(run[1], run[1] + run[2]):
+			frames[i][6] = keep
+	assert(frames.all(func(f): return f[6] != 0))
+
+
 ## Once he pedals off after the crash, with the walnut and the pizza box in it, the bag shows its inside:
 ## its own pixels go dark inside a dark red rim, the box leaning on its back wall and the walnut on its
 ## floor at the front. Once either is out the bag is solid.
@@ -475,6 +505,8 @@ func _attach() -> void:
 		else:
 			walnut.position = biker.position + nut_at
 			biker.material.set_shader_parameter("bag_open", false)
+	else:  # off the bike the last sheet's bag mask no longer lines up and would tear through him
+		biker.material.set_shader_parameter("bag_open", false)
 	if errands.carrying:
 		errands.attach()
 	if pigeon_carry:
@@ -653,9 +685,11 @@ func _nut(key: String) -> void:
 		Audio.sfx(WALNUT_SOUNDS[anim])
 
 
-func _bird(key: String, offset: Vector2 = FEET) -> void:
+func _bird(key: String, offset: Vector2 = FEET, sound := true) -> void:
 	crow.offset = offset
 	crow.play(key)
+	if not sound:
+		return
 	if key in ["09_pecking_walnut_on_tree", "22_pecking_delivery_bag"]:
 		Audio.sfx(&"crow_peck")
 	elif key == "30_surprised_reaction":
@@ -739,9 +773,14 @@ func _bag_event() -> bool:
 			biker.material.set_shader_parameter("active", false)
 			return true
 		var distance := _crow_centre().distance_to(biker.position + BAG)
+		# only while he pedals a cycling loop: the outline is clipped to the bag's usual place, so on the
+		# bell, pizza-box and look-back sheets (playing or held on their last frame) it broke into stray shapes
+		var busy := rider_busy or crow.animation == &"22_pecking_delivery_bag" \
+			or not biker.sprite_frames.get_animation_loop(biker.animation)
 		var outlined := distance < BAG_REACH and errands.carrying == null
-		biker.material.set_shader_parameter("active", outlined)
+		biker.material.set_shader_parameter("active", outlined and not busy)  # E still pecks while it is hidden
 		if _interact_pressed(outlined):
+			biker.material.set_shader_parameter("active", false)  # off for the peck; the loop relights it after
 			if pecks == 0 and await _offer(biker, "Peck") == 0:
 				control = true
 				break
@@ -775,13 +814,24 @@ func _near_cart() -> bool:
 	return _crow_centre().distance_to(cart.position + cart.get_rect().size * 0.5) < CART_REACH
 
 
-## Where the crow hovers to peck the bag, wherever the bike has got to.
+## Where the crow flies to before a peck, wherever the bike has got to: just above its landing spot.
 func _bag_spot() -> Vector2:
-	return biker.position + BAG + Vector2(-11, 0)
+	return _bag_perch() - PIVOT_STEP
 
 
-## Flies the crow to the moving bag at a visible speed and starts a peck; returns on the frame the beak
-## meets the bag. The crow stays on the bag until the peck animation is replaced.
+## The crow's feet on the bag's top rim, a little behind its middle so the beak comes down into the
+## open bag. Follows the bag frame by frame (bag_tops.json), so the crow rides its bob and the jolts.
+func _bag_perch() -> Vector2:
+	var top := biker.position + BAG
+	var frames: Array = bag.get(String(biker.animation), [])
+	if biker.frame < frames.size():
+		var f: Array = frames[biker.frame]
+		top = biker.position + (Vector2(f[0], f[1]) + biker.offset) * biker.scale
+	return top + BAG_PERCH
+
+
+## Flies the crow to the moving bag at a visible speed, lands on its rim and starts a peck; returns on
+## the frame the beak meets the bag. The crow rides the bag until _leave_bag().
 func _peck_contact() -> void:
 	control = false
 	if not airborne:
@@ -796,7 +846,8 @@ func _peck_contact() -> void:
 	fly.tween_method(func(k: float): crow.position = from.lerp(_bag_spot(), k), 0.0, 1.0,
 		clampf(from.distance_to(_bag_spot()) / PECK_FLIGHT, 0.08, 0.3)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	await fly.finished
-	_bird("22_pecking_delivery_bag", MID)
+	crow.position = _bag_perch()  # flight pivot to feet pivot: the same pixels, now standing on the rim
+	_bird("22_pecking_delivery_bag", FEET)
 	_stay_on_bag()
 	await _until_frame(crow, PECK_HIT)
 	bag_pecks += 1
@@ -805,8 +856,14 @@ func _peck_contact() -> void:
 
 func _stay_on_bag() -> void:
 	while crow.animation == &"22_pecking_delivery_bag":
-		crow.position = _bag_spot()
+		crow.position = _bag_perch()
 		await ticked
+
+
+## Hops up off the bag's rim into flight.
+func _leave_bag() -> void:
+	crow.position = _bag_perch() - PIVOT_STEP  # feet pivot back to flight pivot
+	_bird("fly_dir_1_right", MID)
 
 
 ## A peck that misses its chance: the rider jolts forward with the walnut still on the bag.
@@ -820,7 +877,7 @@ func _peck_jolt() -> void:
 	jolt.tween_interval(1.0)
 	jolt.tween_callback(_bike.bind("13_cycling_normal"))
 	await _until_frame(crow, 10)
-	_bird("fly_dir_1_right", MID)
+	_leave_bag()
 	control = true
 
 
@@ -837,7 +894,7 @@ func _peck_bag() -> void:
 	Audio.sfx(&"bike_brake")
 	_bump(2.0)
 	await crow.animation_finished
-	_bird("fly_dir_1_right", MID)
+	_leave_bag()
 	_move(crow, Vector2(crow.position.x - 6, GROUND - PIVOT_STEP.y), 0.3, Tween.TRANS_SINE, Tween.EASE_OUT)
 	_in_bag(false)
 	riding = false
@@ -1263,12 +1320,6 @@ func _chase_balloon(dog: AnimatedSprite2D, balloon: Sprite2D) -> void:
 	dog.hide()
 
 
-## Lights one lamp of the corner traffic light, which faces the crow: red while the bus comes.
-func _lamp(lit: StringName) -> void:
-	for key: StringName in [&"Red", &"Amber", &"Green"]:
-		get_node("Props/traffic_light/" + key).visible = key == lit
-
-
 ## The walnut waits at the end of the pavement. Once the crow is near it rolls on into the bus lane.
 func _to_crossroad() -> void:
 	_waiting(true)
@@ -1296,7 +1347,6 @@ func _run_the_light() -> void:
 		await ticked
 	_waiting(false)
 	light_started = true
-	_lamp(&"Amber")
 	if stopped:
 		_bike("21_resuming_cycling")
 		await _wait(0.3)
@@ -1305,7 +1355,6 @@ func _run_the_light() -> void:
 	ride_to = STOPPIE_X
 	while biker.position.x < STOPPIE_X - 40.0:
 		await ticked
-	_lamp(&"Red")
 	while biker.position.x < STOPPIE_X - 0.5:
 		await ticked
 	await _stoppie()
@@ -1362,14 +1411,12 @@ func _balloon_pass() -> void:
 ## A bus comes down the cross street straight at the camera, over the walnut. False when it hits the crow.
 func _bus_pass() -> bool:
 	_guide_crossing = true
-	# the rider is clear of the junction, or stopped at the red light out of the bus's way
+	# the rider is clear of the junction, or stopped at the crossing out of the bus's way
 	while not at_light and biker.position.x > CURB_X - 400.0 and biker.position.x < SEWER.x + 60.0:
 		await ticked
 	_waiting(true)
-	if not at_light:  # stopped at the light, it is red already
-		_lamp(&"Amber")
+	if not at_light:  # a beat before the bus, so it can be heard coming
 		await _wait(0.8)
-		_lamp(&"Red")
 	await dominoes.at_crossroad()
 	await fire_chain.before_bus()  # the woken cat brings the garland cable down first
 	bus.show()
@@ -1398,7 +1445,7 @@ func _bus_pass() -> bool:
 			lamp.visible = shown > 52.0  # headlight rows
 		bus.scale = Vector2.ONE * size
 		bus.position = Vector2(VANISH_X - BUS_DRIFT * (ahead - HORIZON), foot)
-		if dominoes.bus_skids and depth < 2.2:  # it slides on the glowing paint: bus_skid, tilted 5 then 8 degrees
+		if dominoes.bus_skids and depth < 2.2:  # it slides on the ice: bus_skid, tilted 5 then 8 degrees
 			var slide := clampf((2.2 - depth) / 1.5, 0.0, 1.0)
 			if bus.texture != BUS_SKID:
 				bus.texture = BUS_SKID
@@ -1430,7 +1477,6 @@ func _bus_pass() -> bool:
 	bus_frame = 0
 	Audio.loop(&"bus_engine", false)
 	camera.offset = Vector2.ZERO
-	_lamp(&"Green")
 	fire_chain.bus_gone()
 	return true
 
@@ -1604,7 +1650,7 @@ const SAFE_MARGIN := 40.0
 
 func clear_of_route(area: Rect2) -> bool:
 	var grown := area.grow(SAFE_MARGIN)
-	for spot: Vector2 in PIGEON_PERCHES + [SEWER]:
+	for spot: Vector2 in pigeon_perches + [SEWER]:
 		if grown.has_point(spot + Vector2(0, -6)):
 			return false
 	return true
@@ -1799,13 +1845,9 @@ func _disturb_cat() -> void:
 	await crow.animation_finished
 	Audio.sfx(&"cat_meow")
 	await _cat_play("cat_lie_down", 16.0, false, true).finished  # jumps up
-	dominoes.cat_small(cat)  # and bolts (cat_bolt) straight through the paint cans
-	await _move(cat, Vector2($PaintCans.position.x, cat.position.y), 0.4)
-	$PaintCans.rotation = PI / 2
-	$PaintCans.position.y += 2
-	$PaintSplatter.show()
-	Audio.sfx(&"paint_spill")
-	_puff($PaintCans.position)
+	dominoes.cat_small(cat)  # and bolts (cat_bolt)
+	await _move(cat, Vector2(cat.position.x + 26.0, cat.position.y), 0.4)
+	_puff(cat.position + Vector2(-6, 4))
 	dominoes.cat_flees(cat)  # on down the street, up the alley ladder to the cafe balcony
 
 
@@ -1847,8 +1889,9 @@ func _story() -> void:
 	var lead := maxf(0.0, (last_peck - biker.position.x) / ride_speed)
 	await _wait(fmod(lead, cycle))  # holds the look down, so the pecks run back to back into the last one
 	for i in int(lead / cycle):
-		_bird(peck)
+		_bird(peck, FEET, false)
 		await _until_frame(crow, PECK_HIT)
+		Audio.sfx(&"walnut_tick")  # a soft tick for the repeated pecks; the knock-loose peck keeps the full one
 		_knock_walnut()  # one swing covers both strikes of the peck
 		await crow.animation_finished
 	while biker.position.x < last_peck:
@@ -1913,7 +1956,7 @@ func _story() -> void:
 
 	# 4. go for the bag: he jolts forward until the third peck, then brakes; the walnut rolls to a stop,
 	#    the cat nudges it on, it rests against the balloon cart and is pecked on to the crossroad.
-	#    Or leave it: he carries it to the crossroad, stops hard at the red light and it flies into the bus lane.
+	#    Or leave it: he carries it to the crossroad, stops hard at the crossing and it flies into the bus lane.
 	if await _bag_event():
 		await _peck_bag()
 		_cat_arrives(true)
@@ -1971,6 +2014,7 @@ func _story() -> void:
 	var light := create_tween().set_parallel()
 	light.tween_property($Sewer/Beam, "modulate:a", 1.0, 1.5)
 	light.tween_property($Sewer/Ledge, "modulate", Color(0.75, 0.72, 0.8), 1.5)
+	light.tween_property($Sewer/Clown, "modulate", Color(0.75, 0.72, 0.8), 1.5)  # stays a silhouette until the beam
 	light.tween_property(walnut, "modulate", Color.WHITE, 1.5)
 	city_lights.beam(true, 1.5)
 	await light.finished
@@ -2047,6 +2091,12 @@ func _pigeon_steals() -> void:
 	control = true
 
 
+func _pigeon_perches() -> Array[Vector2]:
+	var lamp := func(n: String) -> Vector2: return (get_node("Props/" + n) as Node2D).position + LAMP_TOP
+	return [lamp.call("wc_street_lamp_6"), errands.tree_top, lamp.call("wc_street_lamp_7"), PIGEON_ROOFS.town_hall,
+		lamp.call("wc_street_lamp_8"), PIGEON_ROOFS.apartment, PIGEON_ROOFS.last]
+
+
 ## The pigeon hops perch to perch over the square towards the rooftops, waiting each time until the crow comes close.
 ## False if the crow lost the walnut on the way.
 func _chase_pigeon() -> bool:
@@ -2054,10 +2104,10 @@ func _chase_pigeon() -> bool:
 	interactions.roof_snow()  # ROADMAP 2.10, off until its switch is on
 	_spawn_decoys()
 	_waiting(true)
-	for i in PIGEON_PERCHES.size():
-		_scatter_decoys(PIGEON_PERCHES[i])
-		_lose_reset(pigeon.position, PIGEON_PERCHES[i])
-		await _fly_pigeon(PIGEON_PERCHES[i])
+	for i in pigeon_perches.size():
+		_scatter_decoys(pigeon_perches[i])
+		_lose_reset(pigeon.position, pigeon_perches[i])
+		await _fly_pigeon(pigeon_perches[i])
 		while _crow_centre().distance_to(pigeon.position + Vector2(0, -6)) > PIGEON_SPOOK:
 			pigeon.flip_h = crow.position.x < pigeon.position.x  # keeps an eye on the crow
 			if Roadmap.LOST_WALNUT and _walnut_lost(get_process_delta_time()):  # ROADMAP 4.3
@@ -2073,7 +2123,7 @@ func _chase_pigeon() -> bool:
 func _rooftop() -> void:
 	control = false
 	errands.drop_carried()
-	var roof: Vector2 = PIGEON_PERCHES[-1]
+	var roof: Vector2 = pigeon_perches[-1]
 	pigeon_carry = false
 	walnut.visible = true  # dropped from the beak the idle sheet drew it in
 	dominoes._sheet(pigeon, "pigeon_perched_idle", 6.0)

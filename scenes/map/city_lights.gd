@@ -1,7 +1,7 @@
 extends Node
 ## Dead Cells-style lighting. The street is dimmed to dusk, the real light sources (lamp glass, lit
 ## windows, effects, hints, outlines) stay at full brightness, the lamps throw warm pools on the
-## walls and snow, and lamps, bus headlights, sewer beam and glowing paint light only the side
+## walls and snow, and lamps, bus headlights and sewer beam light only the side
 ## of a character that faces them (shaders/rim_light.gdshaderinc).
 
 const RimLit := preload("res://scenes/map/shaders/rim_lit.gdshader")
@@ -30,11 +30,11 @@ const MOODS := {  # destiny -> lamp colour and energy, like Dead Cells' per-leve
 	&"apocalypse": [Color("#ff5a3c"), 1.3],
 	&"miracle": [Color("#ffd27a"), 1.35],
 }
+const WINDOW_FADE := 1.5  # seconds a building's window glow takes to fade when its art goes dark or lit
 const STREET_SHADE := Color(1.15, 1.15, 1.15)  # characters a little brighter than the dimmed street, as in Dead Cells
 const SEWER_SHADE := Color(0.5, 0.5, 0.6)
 const HEADLIGHT := Color(0.85, 0.9, 1.0)
 const BEAM := Color("#ffe2b0")
-const PAINT := Color(0.75, 0.45, 1.0)
 const BACK_ROW_ART := ["08_back_row_street.png"]  # the winter map's row of houses behind the street
 const GLOWING_FX := ["warm_window_reflection_24f.png"]  # lit windows reflected on the snow
 const FLICKER_ART := preload("res://assets/consequences/lamp_flicker.png")
@@ -53,7 +53,6 @@ var rings := _rings()
 var soft := _soft()
 var fairy_bulbs: Texture2D
 var sewer_light: PointLight2D
-var paint_lights: Array[PointLight2D] = []
 var mood: StringName = &"ordinary"
 var _clock := 0.0
 
@@ -101,11 +100,6 @@ func setup(owner_street: Node2D) -> void:
 	var beam_top := (sewer_beam.polygon[0] + sewer_beam.polygon[1]) * 0.5
 	sewer_light = _point(street, street.to_local(sewer_beam.to_global(beam_top)), 260.0, rings, ACTOR_LAYER)
 	sewer_light.color = BEAM
-	var splat: Vector2 = street.get_node("PaintSplatter").position + Vector2(0, -6)
-	paint_lights = [_point(street, splat, 70.0, rings, ACTOR_LAYER), _point(street, splat, 60.0, soft, SCENERY_LAYER)]
-	for glow in paint_lights:
-		glow.color = PAINT
-		glow.energy = 1.0
 	_light_storefronts()
 	_dim_street()
 	set_shade(STREET_SHADE)
@@ -135,7 +129,7 @@ func keep_bright(node: CanvasItem) -> void:
 
 func keep_fx_bright(sprite: Sprite2D, sheet: String) -> void:
 	match sheet:
-		"spark_burst", "cable_spark_end", "glow_footprint", "glow_pawprints", "glow_art_splats", "glow_skid_marks":
+		"spark_burst", "cable_spark_end":
 			keep_bright(sprite)
 		"fairy_lights_blink":
 			if not sprite.has_node("Bright"):
@@ -267,9 +261,10 @@ func _process(delta: float) -> void:
 	for lamp: Sprite2D in lamps:
 		_update_lamp(lamp)
 	for building: Sprite2D in windows:
-		windows[building].visible = not building.texture.resource_path.ends_with("_unlit.png")
-	for glow in paint_lights:
-		glow.enabled = street.get_node("PaintSplatter").visible
+		var pane: Sprite2D = windows[building]
+		var lit := 0.0 if building.texture.resource_path.ends_with("_unlit.png") else 1.0
+		pane.modulate.a = move_toward(pane.modulate.a, lit, delta / WINDOW_FADE)  # windows go out, and come back, gradually
+		pane.visible = pane.modulate.a > 0.0
 
 
 func _update_lamp(lamp: Sprite2D) -> void:

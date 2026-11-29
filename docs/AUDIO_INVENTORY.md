@@ -91,8 +91,6 @@ Details, measurements and levels: `docs/SOUND_FIRE_CHAIN.md`.
 ### Generated Distant Effects (assets/audio/sfx/)
 | Sound | File | Source | Generator | Use |
 |-------|------|--------|-----------|-----|
-| Distant apocalypse | distant_apocalypse.wav | Generated | tools/gen_distant_sfx.py | not played on main |
-| Distant miracle | distant_miracle.wav | Generated | tools/gen_distant_sfx.py | not played on main |
 
 ## Takes (assets/audio/takes/, not imported: .gdignore)
 

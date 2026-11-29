@@ -59,35 +59,11 @@
 		"frames": 4,
 		"play": "loop"
 	},
-	"villager_glow_walk": {
-		"w": 48,
-		"h": 64,
-		"frames": 8,
-		"play": "loop"
-	},
-	"villager_slip": {
-		"w": 48,
-		"h": 64,
-		"frames": 8,
-		"play": "once"
-	},
 	"passerby_pet_cat": {
 		"w": 48,
 		"h": 64,
 		"frames": 6,
 		"play": "once"
-	},
-	"artist_walk": {
-		"w": 48,
-		"h": 64,
-		"frames": 8,
-		"play": "loop"
-	},
-	"artist_paint_wall": {
-		"w": 48,
-		"h": 64,
-		"frames": 8,
-		"play": "loop"
 	},
 	"seller_idle_with_bunch": {
 		"w": 48,
@@ -221,12 +197,6 @@
 		"frames": 6,
 		"play": "once"
 	},
-	"cat_glow_sit": {
-		"w": 32,
-		"h": 32,
-		"frames": 4,
-		"play": "loop"
-	},
 	"cat_sleep_chimney": {
 		"w": 32,
 		"h": 32,
@@ -304,36 +274,6 @@
 		"h": 32,
 		"frames": 6,
 		"play": "once"
-	},
-	"glow_footprint": {
-		"w": 12,
-		"h": 6,
-		"frames": 1,
-		"play": "still"
-	},
-	"glow_pawprints": {
-		"w": 16,
-		"h": 8,
-		"frames": 1,
-		"play": "still"
-	},
-	"glow_skid_marks": {
-		"w": 64,
-		"h": 16,
-		"frames": 1,
-		"play": "still"
-	},
-	"mural_stages": {
-		"w": 96,
-		"h": 64,
-		"frames": 4,
-		"play": "held"
-	},
-	"glow_art_splats": {
-		"w": 32,
-		"h": 32,
-		"frames": 4,
-		"play": "held"
 	},
 	"scarf_blow": {
 		"w": 32,
@@ -455,30 +395,6 @@
 		"frames": 8,
 		"play": "once"
 	},
-	"anomaly_orb_pulse": {
-		"w": 64,
-		"h": 64,
-		"frames": 4,
-		"play": "loop"
-	},
-	"car_parked": {
-		"w": 64,
-		"h": 32,
-		"frames": 1,
-		"play": "once"
-	},
-	"car_buried_alarm": {
-		"w": 64,
-		"h": 40,
-		"frames": 6,
-		"play": "loop"
-	},
-	"roof_snow_slide": {
-		"w": 64,
-		"h": 32,
-		"frames": 8,
-		"play": "once"
-	},
 	"snow_clump_fall": {
 		"w": 32,
 		"h": 32,
@@ -544,5 +460,11 @@
 		"h": 80,
 		"frames": 32,
 		"play": "loop"
+	},
+	"grandma_stretch": {
+		"w": 48,
+		"h": 64,
+		"frames": 8,
+		"play": "once"
 	}
 }

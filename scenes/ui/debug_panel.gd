@@ -29,6 +29,7 @@ func _ready() -> void:
 	$Panel/Endings/Miracle.pressed.connect(hud.add_destiny.bind(&"miracle", 0.1))
 	$Panel/Endings/Reset.pressed.connect(hud.reset_destiny)
 	$Panel/PreviewCredits.pressed.connect($"../EndCredits".play)
+	$Panel/PreviewFireSaved.pressed.connect($"../EndCredits".play.bind(&"ordinary", true))
 	hud.decision_ended.connect(_on_decision_ended)
 	if choice_ring:
 		choice_ring.chosen.connect(_on_chosen)

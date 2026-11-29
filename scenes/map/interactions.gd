@@ -17,7 +17,7 @@ const FEEDER_AT := Vector2(500, 196)       # 2.2 park railing near x 500 (the ma
 const COIN_CASE_AT := Vector2(1226, 222)   # 2.5 beside the busker (dominoes.BUSKER_AT)
 const BELL_AT := Vector2(1950, 150)        # 2.6 beside the brick house door
 const JUNCTION_AT := Vector2(1905, 190)    # 2.8 on the crossroad light pole
-const SNOW_LEDGE_AT := Vector2(2600, 60)   # 2.10 a roof between two pigeon perches
+const SNOW_LEDGE_AT := Vector2(2720, 77)   # 2.10 on the town hall's right roof, after its pigeon perch
 const GREEN_X := Vector2(690, 760)         # 1.3 the man in green's range (inside the cat's reach: see green())
 const EARLY_END := 700.0                   # past this x the early chances have gone
 const CORNER_END := 1900.0
@@ -131,10 +131,14 @@ func junction() -> void:
 
 ## ROADMAP 2.10 roof snow ledge, Knock. Mid pigeon chase; the pigeon only flies on when the crow
 ## comes close, so it waits on its perch while the ring is open.
+var snow_ledge: Sprite2D  # the clump on the roof, until it falls
+
+
 func roof_snow() -> void:
 	if not Roadmap.INTERACTIONS[&"roof_snow"]:
 		return
 	var ledge := _prop("snow_clump.png", SNOW_LEDGE_AT)
+	snow_ledge = ledge
 	if await _choice(ledge, &"roof_snow", &"prop", _near(ledge, PROP_REACH), _past(SNOW_LEDGE_AT.x + 200.0)) == 1:
 		await _act("crow knocks the snow loose", "42_pushing_snow")
 

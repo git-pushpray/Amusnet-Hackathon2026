@@ -41,10 +41,15 @@ const TRUCK_Y := 266.0              # its tyres, on the road in front of the pav
 const TRUCK_SCALE := 0.8
 const HOSE_AT := 1962.0             # the firefighter on the hose stands here, facing the house
 const VALVE_MAN_AT := 1820.0        # the one at the hydrant
+const PARK_AT := HOSE_AT + 48.0     # the fire out, the engine pulls up to the house to pack up
 const PERSON := 0.65                # people are drawn at 0.65, like the villagers
 const GROW := 1.0 / 32.0            # heat per second while nobody fights it
 const RAGE := 1.0 / 18.0            # heat per second once the water is gone
-const DOUSE := 1.0 / 110.0          # heat per second the hose takes back: slow, so the crow has time to choose
+const DOUSE := 1.0 / 24.0           # heat per second the hose takes back: out in about ten seconds, which is the time to choose
+## Watchers with a sheet of their own for when the fire is out (the busker's crowd uses the same ones).
+const CHEERS := {"man_green": "clap", "girl_winter": "cheer"}
+const CHEER_ONCE := ["man_green"]  # these cheer one round, then turn and walk off
+const SOOT_SECONDS := 30.0          # a house left to burn at full heat is fully sooted in about this long
 const ARRIVE_AFTER := 6.0           # seconds from the first flame to the siren
 const PANIC_REACH := 150.0          # villagers this near the burning house panic
 ## Flames on the house, in its own pixels: [point, heat it starts at, full size]. They come one after
@@ -220,7 +225,11 @@ var _glow: Sprite2D
 var _windows: Sprite2D
 var _smoke: Array[Sprite2D] = []
 var _embers: Sprite2D
+var _soot := 0.0       # 0 the house as it was .. 1 charred; it only grows
+var _next_soot := 0.0
 var _truck: Sprite2D
+var _gone := false  # the crew has packed up and the engine has left
+var _hose_from := Vector2.ZERO  # the hose's far end while it is gathered up; zero: on the hydrant
 var _beacons: Array[Sprite2D] = []
 var _hose_man: AnimatedSprite2D
 var _valve_man: AnimatedSprite2D
@@ -593,18 +602,22 @@ func _update_fire(delta: float) -> void:
 	_glow.scale = Vector2.ONE * (1.2 + heat * 2.6)
 	_windows.modulate.a = smoothstep(0.15, 0.6, heat) * flick
 	for i in _smoke.size():
-		var target := smoothstep(0.1 + i * 0.2, 0.4 + i * 0.2, heat) * 0.9
 		if state == &"out":
-			target = 0.0
+			break  # _put_out's last steam fades on its own
+		var target := smoothstep(0.1 + i * 0.2, 0.4 + i * 0.2, heat) * 0.9
 		_smoke[i].modulate.a = move_toward(_smoke[i].modulate.a, target, delta * 0.4)
 		if state == &"hosed":
 			_smoke[i].modulate = Color(1.6, 1.6, 1.7, _smoke[i].modulate.a)  # steam
 	_embers.modulate.a = smoothstep(0.55, 0.85, heat)
 	_embers.frame = int(_clock * 12.0) % 32
-	var char_ := clampf(heat * 1.4, 0.0, 1.0) if state != &"out" else 1.0
-	_house.self_modulate = Color.WHITE.lerp(Color(0.62, 0.5, 0.48), char_)
+	# soot only builds up: the house darkens steadily while it burns, faster the hotter it is, and keeps
+	# what it has when the hose wins (it never pales again or jumps to black)
+	if burning:
+		_soot = minf(_soot + delta * (0.35 + heat) / SOOT_SECONDS, 1.0)
+		_next_soot = move_toward(_next_soot, maxf(_next_soot, smoothstep(0.85, 1.0, heat)), delta / SOOT_SECONDS * 4.0)
+	_house.self_modulate = Color.WHITE.lerp(Color(0.62, 0.5, 0.48), _soot)
 	if _next:
-		_next.self_modulate = Color.WHITE.lerp(Color(0.66, 0.52, 0.5), smoothstep(0.85, 1.0, heat))
+		_next.self_modulate = Color.WHITE.lerp(Color(0.66, 0.52, 0.5), _next_soot)
 	Audio.volume(&"fire_crackle", clampf(0.15 + heat, 0.0, 1.0) * clampf(1.0 - absf(_camera_x() - _house.position.x) / 700.0, 0.15, 1.0))
 
 
@@ -614,9 +627,131 @@ func _put_out() -> void:
 	Audio.loop(&"fire_crackle", false)
 	Audio.loop(&"hose_spray", false)
 	_spray_to(0.0, 1.2)
-	if _hose_man:
-		_hose_man.play("idle")
 	fire_out.emit()
+	_celebrate()
+
+
+## The firefighters have won, and it must read at a glance: a last cloud of steam rolls off the
+## house, the firefighters hop, the watchers clap and cheer, the rider gets up off the kerb.
+func _celebrate() -> void:
+	for i in _smoke.size():
+		var s := _smoke[i]
+		s.modulate = Color(1.6, 1.6, 1.7, s.modulate.a)
+		var puff := s.create_tween()
+		puff.tween_property(s, "modulate:a", 0.85, 0.6)
+		puff.tween_interval(1.5 + i * 0.8)
+		puff.tween_property(s, "modulate:a", 0.0, 8.0).set_trans(Tween.TRANS_SINE)
+	Audio.sfx(&"destiny_ordinary")
+	await _wait(0.9)
+	for man in [_hose_man, _valve_man]:
+		if is_instance_valid(man):
+			man.play("idle")
+			_hop(man, 2)
+	for who in _onlookers:
+		if not is_instance_valid(who) or String(who.animation) == "panic":
+			continue
+		var cheer := CHEERS.get(who.get_meta(&"strip"), "") as String
+		if who.get_meta(&"strip") in CHEER_ONCE:
+			_cheer_and_leave(who, cheer)
+		elif cheer != "":
+			who.play(cheer)
+		else:
+			_hop(who, 3)
+	var rider: AnimatedSprite2D = street.rider
+	if rider.visible and String(rider.animation) in ["sit_shock", "sit_loop"]:
+		rider.play_backwards("sit_shock")  # stands back up; frame 0 is him on his feet
+	await _wait(2.0)
+	_pack_up()
+
+
+## Job done: the valve is shut, the valve man gathers the hose up to the hose man while the engine
+## rolls forward to the house (so this plays in view of the grate), the hose man stows the roll at
+## the back, the crew climbs into the cab, the beacons go dark and the engine drives off.
+func _pack_up() -> void:
+	if _truck == null or not is_instance_valid(_hose_man) or not is_instance_valid(_valve_man):
+		_gone = true  # out before the engine came: nothing to pack
+		return
+	if _stream:  # the jet is already off; _update_stream would follow the hose man into the cab
+		_stream.queue_free()
+		_stream = null
+	await _closing_valve()
+	var roll_in := _truck.create_tween()
+	roll_in.tween_property(_truck, "position:x", PARK_AT, 3.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	var meet := Vector2(_hose_man.position.x - 14.0, street.GROUND)
+	dominoes._walk(_valve_man, meet, 40.0, "walk")
+	while is_instance_valid(_valve_man) and absf(_valve_man.position.x - meet.x) > 0.5:
+		_hose_from = _valve_man.position + Vector2(4, -9)  # the free end, in his hands
+		await street.ticked
+	_hose.queue_free()  # _hose_follow stops with it
+	var roll := Sprite2D.new()
+	roll.texture = load(FIRE + "hose_roll.png")
+	roll.scale = Vector2.ONE * 0.5
+	roll.position = Vector2(0, -26)  # held in front of him
+	_hose_man.add_child(roll)
+	if roll_in.is_running():
+		await roll_in.finished
+	var back := PARK_AT - _truck.texture.get_width() * TRUCK_SCALE * 0.4
+	var cab := PARK_AT + _truck.texture.get_width() * TRUCK_SCALE * 0.3
+	await dominoes._walk(_hose_man, Vector2(back, street.GROUND), 40.0, "walk")
+	var stow := roll.create_tween()  # into the locker
+	stow.tween_property(roll, "modulate:a", 0.0, 0.3)
+	await stow.finished
+	roll.queue_free()
+	_board(_valve_man, cab - 6.0)
+	await _board(_hose_man, cab + 4.0)
+	for beacon in _beacons:
+		beacon.queue_free()
+	_beacons.clear()
+	await _wait(0.6)
+	var drive := _truck.create_tween()
+	drive.tween_property(_truck, "position:x", PARK_AT + 640.0, 4.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	await drive.finished
+	_truck.queue_free()
+	_truck = null
+	_gone = true
+
+
+## The valve man turns the wheel shut, then waits by the hydrant.
+func _closing_valve() -> void:
+	_valve_man.flip_h = false
+	_valve_man.play("turn_valve")
+	wheel.create_tween().tween_property(wheel, "rotation", wheel.rotation - TAU * 1.5, 1.2)
+	await _valve_man.animation_finished
+	if is_instance_valid(_valve_man):
+		_valve_man.play("idle")
+
+
+## Walks to the cab door and climbs in: gone behind the engine's side.
+func _board(man: AnimatedSprite2D, door: float) -> void:
+	await dominoes._walk(man, Vector2(door, street.GROUND), 40.0, "walk")
+	var climb := man.create_tween().set_parallel()
+	climb.tween_property(man, "position:y", man.position.y - 3.0, 0.25)
+	climb.tween_property(man, "modulate:a", 0.0, 0.25)
+	await climb.finished
+	man.queue_free()
+
+
+## Little jumps for joy.
+## One round of the cheer, then off along the pavement the way they were not facing, and gone.
+func _cheer_and_leave(who: AnimatedSprite2D, cheer: String) -> void:
+	who.play(cheer)
+	await who.animation_looped
+	if not is_instance_valid(who) or String(who.animation) != cheer:
+		return  # something else took them over meanwhile
+	var away := 1.0 if who.flip_h else -1.0
+	await dominoes._walk(who, Vector2(_camera_x() + away * 300.0, street.GROUND), 26.0, "walk")
+	if is_instance_valid(who):
+		_onlookers.erase(who)
+		who.queue_free()
+
+
+func _hop(who: Node2D, times: int) -> void:
+	var ground := who.position.y
+	var hop := who.create_tween()
+	for i in times:
+		hop.tween_property(who, "position:y", ground - 4.0, 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		hop.tween_property(who, "position:y", ground, 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		hop.tween_interval(0.12)
 
 
 # ---------------------------------------------------------------- the fire engine
@@ -744,7 +879,7 @@ func _nozzle() -> Vector2:
 
 func _hose_follow() -> void:
 	while is_instance_valid(_hose):
-		var from := HYDRANT + Vector2(3, -6)
+		var from := HYDRANT + Vector2(3, -6) if _hose_from == Vector2.ZERO else _hose_from
 		var to := _hose_man.position + (Vector2(4, -11) if _hose_man.animation == &"spray" else Vector2(-3, -9))
 		var pts := PackedVector2Array([from, Vector2(from.x + 4.0, street.GROUND - 1.0)])
 		var ground_to := Vector2(to.x - 6.0, street.GROUND - 1.0)
@@ -949,8 +1084,10 @@ func rider_watches() -> void:
 
 ## Villagers stand and watch the fire while it is fought.
 func _onlooker(strip: String, at: Vector2, face_left: bool) -> AnimatedSprite2D:
-	var who: AnimatedSprite2D = dominoes._actor({"idle": "npc:" + strip, "walk": "npc:" + strip,
-		"panic": "fire:" + strip}, at, 0.5)
+	var anims := {"idle": "npc:" + strip, "walk": "npc:" + strip, "panic": "fire:" + strip}
+	if CHEERS.has(strip):
+		anims[CHEERS[strip]] = "watcher_" + CHEERS[strip]
+	var who: AnimatedSprite2D = dominoes._actor(anims, at, 0.5)
 	who.flip_h = face_left
 	who.play("idle")
 	who.set_meta(&"strip", strip)
@@ -1014,12 +1151,28 @@ func close_hydrant() -> void:
 
 ## The grate opens only once the firefighters are at work, so the fire has its moment.
 func before_grate() -> void:
-	if not burning or state == &"out":
+	if state == &"out":
+		await _until_gone()
+		return
+	if not burning:
 		return
 	var give_up := _clock + 25.0
 	while state == &"growing" and _clock < give_up:
 		await street.ticked
-	await _wait(4.0)  # a moment to see the hose at work, and the hydrant behind it
+	# the hose at work and the hydrant behind it: wait for the fire to go out (or, valve stolen, to rage)
+	give_up = _clock + 30.0
+	while state == &"hosed" and _clock < give_up:
+		await street.ticked
+	if state == &"out":
+		await _until_gone()  # the win, then the crew packing up and driving off
+	else:
+		await _wait(3.0)  # the blaze has its moment
+
+
+func _until_gone() -> void:
+	var give_up := _clock + 25.0
+	while not _gone and _clock < give_up:
+		await street.ticked
 
 
 func _process(delta: float) -> void:

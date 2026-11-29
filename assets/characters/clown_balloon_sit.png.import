@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://caafkxk15uk07"
-path="res://.godot/imported/footprints_glow.png-feef894e671ae0c0ea15b379ab7f5f28.ctex"
+uid="uid://bt6gulcv30m8h"
+path="res://.godot/imported/clown_balloon_sit.png-b3405118fefe1967784ff9d4dbb3c492.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/city/destiny/footprints_glow.png"
-dest_files=["res://.godot/imported/footprints_glow.png-feef894e671ae0c0ea15b379ab7f5f28.ctex"]
+source_file="res://assets/characters/clown_balloon_sit.png"
+dest_files=["res://.godot/imported/clown_balloon_sit.png-b3405118fefe1967784ff9d4dbb3c492.ctex"]
 
 [params]
 

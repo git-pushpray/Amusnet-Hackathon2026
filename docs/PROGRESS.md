@@ -42,7 +42,7 @@ What is in the game as of 2026-11-28 (after commit `7f139ec` on `main`, plus the
 
 | System | Where | Notes |
 | --- | --- | --- |
-| Crow controls | `scenes/map/street.gd` | WASD flight; fly down to land, A/D to walk, W to take off; flight shadow |
+| Crow controls | `scenes/map/street.gd` | WASD flight; fly down to land, A/D to walk, W to take off; flight shadow; E interacts, Q drops a carried errand item (E picks it up again) |
 | Walnut and crow animation | `scenes/map/street.gd` | Sprite sheets loaded from `assets/walnut/manifest.json` and `assets/crow/manifest.json`; walnut follows the crow's beak frame by frame |
 | Choice ring | `scenes/ui/choice_ring.gd` | One or two labels; arrows + Enter/Space, 1–2, or mouse; the "leave" option pushes Ordinary |
 | Decision clock and HUD | `scenes/ui/character_frame_hud.gd` | 8 s clock, time slows to 5 %, grey time-stop effect, timeout counts as doing nothing (pushes Ordinary) |
