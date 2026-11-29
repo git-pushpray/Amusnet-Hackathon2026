@@ -81,7 +81,7 @@ Updated 2026-11-29 on branch `audio/fire-chain-elevenlabs`. The P2 pack (84 soun
 | Fire engine siren | fire_siren.ogg | ElevenLabs | fire_siren_2 | fire_chain.gd _rescue() |
 | Hose spray (loop) | hose_spray.ogg | ElevenLabs | hose_spray_1 | fire_chain.gd while the hose is on |
 | Crowd panic (wordless screams) | crowd_panic.ogg | ElevenLabs | crowd_panic_1 | fire_chain.gd start_panic(): everyone runs at once |
-| Single person scream | person_scream.ogg | ElevenLabs | person_scream_2 | fire_chain.gd _walk_up_and_flee(): each latecomer |
+| Single person scream | person_scream.ogg | ElevenLabs | scream_man_3 | fire_chain.gd _walk_up_and_flee(): each latecomer |
 | Hydrant valve clank | valve_clank.ogg | ElevenLabs | valve_clank_3 | fire_chain.gd crow steals / drops the wheel |
 | Cable zap | cable_zap.ogg | ElevenLabs | zap_3 (P2 take) | fire_chain.gd cable sparks and falls |
 | Firework pop | firework_pop.ogg | ElevenLabs | firework_burst_2 (P2 take) | dominoes.gd finale, end_credits.gd shells |
@@ -97,8 +97,8 @@ Details, measurements and levels: `docs/SOUND_FIRE_CHAIN.md`.
 ## Takes (assets/audio/takes/, not imported: .gdignore)
 
 - Music: 16 tracked takes (`music_<track>_<n>.mp3`).
-- SFX: 3 takes per ID for the sounds above (crash_boing has 4), plus the 18 fire chain takes
-  (`fire_crackle`, `fire_siren`, `hose_spray`, `crowd_panic`, `valve_clank`, `person_scream`, `_1` to `_3`).
+- SFX: 3 takes per ID for the sounds above (crash_boing has 4), plus the 27 fire chain takes
+  (`fire_crackle`, `fire_siren`, `hose_spray`, `crowd_panic`, `valve_clank`, `person_scream`, `scream_man`, `scream_woman`, `scream_horror`, `_1` to `_3`).
 - The reused `zap_3.mp3` and `firework_burst_2.mp3` come from the P2 batch.
 
 ## Processing

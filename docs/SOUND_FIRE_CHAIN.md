@@ -260,3 +260,49 @@ ending through the stolen valve and the panic, with no "no sound named" warning 
 Not listened to.
 
 Credits for this step: 32 (21 generation + 11 Scribe). Running total for the fire chain work: 338.
+
+### Correction: the first pick was panting, not a scream
+
+Listening showed `person_scream_2` is panting. The measurements above missed that: they checked pitch
+and attack, not whether the sound is a voiced scream at all. Two new measures catch it:
+
+- **harmonic**: share of the energy that is tonal (librosa HPSS). A scream is a held voiced tone (high),
+  breath and panting are noise (low).
+- **held**: the longest unbroken voiced stretch (pYIN). A scream holds its note; panting is short puffs.
+
+`person_scream_2` scores **7 % harmonic, held 0.25 s**: breath.
+
+**Regenerated:** three prompts, 3 takes each (66 credits), `eleven_text_to_sound_v3`, `prompt_influence` 0.6:
+
+| Variant | Prompt | Length |
+|---|---|---|
+| `scream_man` | Man screaming in terror, one long sustained wordless scream, full voice, mid-pitched, not shrill, mid-distance on a street | 2 s |
+| `scream_woman` | Woman screaming in fear, one sustained wordless scream, full voice, warm mid-pitched, not shrill or piercing, mid-distance on a street | 2 s |
+| `scream_horror` | Horror movie scream of a terrified person, loud wordless scream rising then trailing off as they run away, mid-pitched, not shrill, slight street reverb | 2.5 s |
+
+| Take | Rise | Voiced (loud part) | Held | Harmonic | Pitch (median / p90) | HF |
+|---|---|---|---|---|---|---|
+| scream_man_1 | 52 ms | 98 % | 1.65 s | 86 % | 389 / 394 Hz | 0.4 % |
+| scream_man_2 | 203 ms | 92 % | 1.16 s | 85 % | 401 / 415 Hz | 0.7 % |
+| **scream_man_3** | 197 ms | 97 % | 1.58 s | 79 % | 396 / 420 Hz | 0.5 % |
+| scream_woman_1 | 52 ms | 100 % | 1.89 s | 89 % | 1280 / 1396 Hz | 1.4 % |
+| scream_woman_2 | 122 ms | 100 % | 1.66 s | 85 % | 1167 / 1194 Hz | 1.7 % |
+| scream_woman_3 | 75 ms | 53 % | 0.45 s | 49 % | 959 / 1226 Hz | 2.1 % |
+| scream_horror_1 | 168 ms | 86 % | 0.84 s | 90 % | 1137 / 1462 Hz | 0.4 % |
+| scream_horror_2 | 0 ms | 100 % | 2.17 s | 86 % | 1181 / 1257 Hz | 1.3 % |
+| scream_horror_3 | 215 ms | 88 % | 1.74 s | 80 % | 1258 / 1412 Hz | 0.4 % |
+| person_scream_2 (old pick) | 900 ms | 100 % | 0.25 s | 7 % | 425 / 490 Hz | 0.3 % |
+
+Every new take except `scream_woman_3` is a real scream (79 to 90 % harmonic, held over 0.8 s).
+
+**New pick: `scream_man_3`.** A held scream (1.58 s) at about 400 Hz, a third of the pitch of the woman
+and horror takes, so it is not high-pitched. It reaches full level in 0.2 s, not instantly (take 1
+takes 52 ms), and has almost no energy above 4 kHz. Runner-up: `scream_man_2`. The woman and horror
+takes (1100 to 1300 Hz) are the high-pitched screams the brief rules out. They are kept for a later
+version per villager.
+
+**Checks:** Scribe found no words (11 credits). Processed as `person_scream` (oneshot, `act_db` -17):
+1.94 s, still 80 % harmonic after processing. Godot imports it with no errors and the `Audio` autoload
+loads it. The code at `fire_chain.gd:988` is unchanged, since the sound keeps its name.
+
+Credits for the correction: 77 (66 generation + 11 Scribe). Running total for the fire chain work: 415.
