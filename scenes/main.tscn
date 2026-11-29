@@ -9,6 +9,11 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="7_pause"]
 [ext_resource type="Script" path="res://scenes/ui/end_credits.gd" id="8_credits"]
 [ext_resource type="Texture2D" path="res://assets/city/fx/crow_splat.png" id="9_splat"]
+[ext_resource type="Script" path="res://scenes/fx/choice_ripple.gd" id="10_ripple"]
+[ext_resource type="Shader" path="res://scenes/fx/choice_ripple.gdshader" id="11_ripple_shader"]
+
+[sub_resource type="ShaderMaterial" id="ripple_mat"]
+shader = ExtResource("11_ripple_shader")
 
 [sub_resource type="ShaderMaterial" id="shatter_mat"]
 shader = ExtResource("5_shatter")
@@ -45,6 +50,17 @@ debug_keys = false
 [node name="MainMenu" parent="." instance=ExtResource("6_menu")]
 
 [node name="PauseMenu" parent="." instance=ExtResource("7_pause")]
+
+[node name="ChoiceRipple" type="CanvasLayer" parent="."]
+layer = 8
+script = ExtResource("10_ripple")
+
+[node name="Wave" type="ColorRect" parent="ChoiceRipple"]
+material = SubResource("ripple_mat")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
 
 [node name="EndCredits" type="CanvasLayer" parent="."]
 layer = 25

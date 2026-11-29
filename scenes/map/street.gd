@@ -718,6 +718,8 @@ func _offer(target: CanvasItem, label: String, choice_id: StringName = &"") -> i
 	var timed_out: bool = await ring.hud.decision_ended
 	var pick: int = 0 if timed_out else await ring.chosen
 	_ring_closed_frame = Engine.get_process_frames()
+	if not timed_out:
+		owner.get_node("ChoiceRipple").play(target)
 	target.material.set_shader_parameter("active", false)
 	dominoes.chosen(label, &"timeout" if timed_out else (&"act" if pick == 1 else &"leave"), choice_id)
 	return pick
