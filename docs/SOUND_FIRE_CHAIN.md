@@ -320,9 +320,9 @@ The man scream is no longer used in the game. Its takes stay in `assets/audio/ta
 
 Processing: `crowd_panic_3` is spikier than take 1, so the limiter holds it at -18.4 dB (target set to
 -16.5, peak -0.6 dBFS) instead of -16. `person_scream` from `scream_woman_3` is -17.2 dB, peak -1.7 dBFS,
-1.88 s. The single scream now sits about 1 dB above the crowd. If the crowd should be louder, raise
-the `act_db` values in `fire_chain.gd`'s callers, or set `Audio.volume()`. Raising `act_db` further
-mostly squashes the screams.
+1.88 s. The single scream now sits about 1 dB above the crowd. If the crowd should stand out more, lower
+`person_scream`'s `act_db` in `tools/audio_picks_fire.json` and rerun the script. Raising the
+crowd's `act_db` further mostly squashes its screams.
 
 Checked: Godot import with no errors, both keys load as OGG (3.82 s and 1.88 s), and 1 headless
 Apocalypse autopilot run reached the ending through the stolen valve and the panic, with no
