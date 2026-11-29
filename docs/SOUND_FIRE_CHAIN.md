@@ -17,6 +17,9 @@ not ElevenLabs like the rest of the game. This branch replaces all seven with El
 
 Total ElevenLabs spend: **306 credits**. No game code changed.
 
+Added afterwards: an individual scream, `person_scream`, for each latecomer who walks up to the fire
+and runs (see the last section). That is one new sound and one changed line of code.
+
 ## Where each sound plays
 
 | ID | Trigger | Code |
@@ -24,7 +27,8 @@ Total ElevenLabs spend: **306 credits**. No game code changed.
 | `fire_crackle` | Loop while the house burns. Volume follows the heat and the camera's distance to the house | `scenes/map/fire_chain.gd:500`, `:608`, `:614` |
 | `fire_siren` | Once, as the fire engine comes up the street (`_rescue()`) | `scenes/map/fire_chain.gd:647` |
 | `hose_spray` | Loop while the firefighters hose the house, at volume 0.6. Stops when the valve is stolen or the fire is out | `scenes/map/fire_chain.gd:615`, `:678`, `:875` |
-| `crowd_panic` | The water stops: everyone near the house runs (`start_panic()`), then once per latecomer who walks up and flees | `scenes/map/fire_chain.gd:966`, `:988` |
+| `crowd_panic` | The water stops: everyone near the house runs at once (`start_panic()`) | `scenes/map/fire_chain.gd:965` |
+| `person_scream` | Every 2.2 to 3.6 s one more villager walks up, sees the fire and runs (`_walk_up_and_flee()`). This used to replay `crowd_panic` | `scenes/map/fire_chain.gd:988` |
 | `valve_clank` | The crow twists the wheel off the hydrant, and when it leaves the wheel on a roof | `scenes/map/fire_chain.gd:864`, `:906` |
 | `cable_zap` | The garland cable sparks, snaps and lands live | `scenes/map/fire_chain.gd:303`, `:418`, `:447` |
 | `firework_pop` | Miracle finale shells, and the big end-credits shells (plus 35 % of the others) | `scenes/map/dominoes.gd:1470`, `scenes/ui/end_credits.gd:309` |
@@ -211,6 +215,48 @@ Checks on the processed files:
 - **Siren length:** 5 s against 2.97 s before. It is one-shot and the engine parks in that time. Check
   it does not run over the brake at `fire_chain.gd:651`.
 - **Fireworks untested in play:** see the Miracle autopilot result above.
+- **One scream for everyone:** all latecomers (men, women, the girl) use the same `person_scream`. A
+  version per strip would need more takes and a lookup in `_walk_up_and_flee()`.
 - **P2 pack not merged:** `audio/p2-sound-pack` (84 sounds) is still not on `main`. This branch copies
   only its `tools/process_audio.py`. Merging both will conflict on that file. Keep this version, which
   adds options and changes no existing behaviour.
+
+## Individual scream (`person_scream`)
+
+**Why:** `_walk_up_and_flee()` sends one villager at a time to the fire, but it replayed the whole
+`crowd_panic` clip, so one person sounded like a crowd. It now plays `person_scream`. `crowd_panic`
+stays for the first moment, when everyone near the house runs at once.
+
+**Brief:** wordless and frightened, but not high-pitched, not sudden, not sharp.
+
+**Generation:** same flow, `eleven_text_to_sound_v3`, 2 s, `prompt_influence` 0.4, 3 takes, 21 credits.
+Prompt: "Single adult person gasping then crying out in fear as they run away, wordless, low-pitched
+frightened wail, soft onset, mid-distance, no words".
+
+**Measurements** (pitch = pYIN median of the voiced frames; rise = onset to within 6 dB of the loudest
+point, i.e. how sudden it is):
+
+| Take | Rise | Pitch (median / p90) | Voiced | Centroid | HF | Peak |
+|---|---|---|---|---|---|---|
+| 1 | 151 ms | 415 / 455 Hz | 73 % | 2807 Hz | 0.2 % | -14.0 |
+| **2** | 900 ms | 428 / 491 Hz | 51 % | 3187 Hz | 0.3 % | -10.9 |
+| 3 | 0 ms | 264 / 279 Hz | 32 % | 2815 Hz | 1.6 % | -0.8 |
+| `crowd_panic_1` (for scale) | 174 ms | 634 / 1076 Hz | 66 % | 2159 Hz | 0.4 % | -12.1 |
+
+**Pick: take 2.** It builds up over 0.9 s (a gasp, then the cry), so it is not sudden. Its pitch is well
+below the crowd's, and almost none of its energy is above 4 kHz, so it is not sharp. Take 3 is the
+lowest, but it starts at full volume (0 ms rise), which is the sudden hit the brief rules out, and it
+is mostly breath (32 % voiced). Take 1 rises in 151 ms, faster than wanted.
+
+**Speech check:** ElevenLabs Scribe on take 2 (11 credits) returned an empty transcript, so no words were found.
+
+**Processing:** oneshot, `act_db` -17, a little under the crowd (-16 after limiting). The trim keeps the
+build-up: the processed file still takes 0.67 s to reach full level. 2.00 s, peak -1.0 dBFS.
+
+**Code:** `scenes/map/fire_chain.gd:988`, `Audio.sfx(&"crowd_panic")` became `Audio.sfx(&"person_scream")`.
+
+**Checked:** Godot import with no errors, and 3 headless Apocalypse autopilot runs: 3 of 3 reached the
+ending through the stolen valve and the panic, with no "no sound named" warning and no script errors.
+Not listened to.
+
+Credits for this step: 32 (21 generation + 11 Scribe). Running total for the fire chain work: 338.

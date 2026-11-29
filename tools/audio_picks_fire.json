@@ -4,6 +4,7 @@
   "hose_spray": {"takes": [1], "kind": "loop", "xfade": 0.1, "act_db": -14.1},
   "fire_siren": {"takes": [2], "kind": "oneshot", "act_db": -14.0},
   "crowd_panic": {"takes": [1], "kind": "oneshot", "act_db": -14.0},
+  "person_scream": {"takes": [2], "kind": "oneshot", "act_db": -17.0},
   "valve_clank": {"takes": [3], "kind": "oneshot", "act_db": -22.6},
   "cable_zap": {"src": "zap", "takes": [3], "kind": "oneshot", "act_db": -18.7},
   "firework_pop": {"src": "firework_burst", "takes": [2], "kind": "oneshot", "act_db": -25.5, "cut_end": 3.0, "fade_out": 0.8}

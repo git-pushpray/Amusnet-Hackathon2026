@@ -985,7 +985,7 @@ func _walk_up_and_flee(who: AnimatedSprite2D, from_left: bool) -> void:
 	var stop := _house.position.x + 52.0 + (-PANIC_REACH if from_left else PANIC_REACH)
 	await dominoes._walk(who, Vector2(stop, street.GROUND), 26.0, "walk")
 	if is_instance_valid(who):
-		Audio.sfx(&"crowd_panic")
+		Audio.sfx(&"person_scream")  # one latecomer: a single scream, not the whole crowd again
 		await _flee(who)
 
 
