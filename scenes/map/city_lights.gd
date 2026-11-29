@@ -17,8 +17,8 @@ const TOWN_ART := ["L3b_distant_town_dusk.png", "L4_midground_dusk.png",
 const PANE := Color8(191, 168, 142)  # the midground's dull window panes, lit up at dusk
 const PANE_GLOW := Color8(255, 212, 140)
 const HALO := Color(1.0, 0.75, 0.45, 0.17)  # very subtle window glow
-const TOWN_HALO := Color(2.2, 1.6, 0.9, 0.5)  # background panes are 1-2 px, so their glow needs more push
-const HALO_SHRINK := 4
+const TOWN_HALO := Color(1.0, 0.78, 0.57, 0.13)  # softer spill on the distant houses
+const HALO_RADIUS := 3
 const LAMP_RADIUS := 90.0
 const POOL_RADIUS := 120.0
 const POOL_ENERGY := 0.9
@@ -43,6 +43,7 @@ const FLICKER_LEVEL := [1.0, 0.5, 0.0, 1.0]
 var street: Node2D
 var lamps := {}       # lamp sprite -> [rim light, pool light]
 var windows := {}     # building sprite -> its full-bright window layer
+var window_halos: Dictionary[Texture2D, Texture2D] = {}
 var materials: Array[ShaderMaterial] = []
 var actor_material := ShaderMaterial.new()
 var bright := CanvasItemMaterial.new()  # unshaded: dusk does not dim it
@@ -196,7 +197,7 @@ func _dim_street() -> void:
 			var lit: String = building.texture.resource_path.get_basename() + "_lights.png"
 			if ResourceLoader.exists(lit):
 				windows[building] = _overlay(building, load(lit))
-				_halo(windows[building])
+				add_window_halo(windows[building])
 	# the traffic lights, bus lamps and sewer beam share one additive material
 	(street.get_node("Sewer/Beam").material as CanvasItemMaterial).light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 	for node in [street.movement_hint, street.walnut_sparkle, street.arrow, street.get_node("WingtipFan"),
@@ -207,11 +208,11 @@ func _dim_street() -> void:
 			for sprite: CanvasItem in layer.get_children():
 				sprite.light_mask = 0
 				if sprite is Sprite2D and sprite.texture and sprite.texture.resource_path.get_file() in TOWN_ART:
-					_halo(_overlay(sprite, _town_windows(sprite.texture)), TOWN_HALO)
+					add_window_halo(_overlay(sprite, _town_windows(sprite.texture)), TOWN_HALO)
 	for sprite in street.find_children("*", "Sprite2D", true, false):
 		var art: String = sprite.texture.resource_path.get_file() if sprite.texture else ""
 		if art in BACK_ROW_ART:
-			_halo(_overlay(sprite, _town_windows(sprite.texture)), HALO)
+			add_window_halo(_overlay(sprite, _town_windows(sprite.texture)), HALO)
 		elif art in ["09_ground.png", "bus_shelter_light_flicker_24f.png"]:
 			# only the painted reflections and shelter glass are full bright
 			_strip_overlay(sprite, _glass(sprite.texture)[0])
@@ -324,23 +325,40 @@ func _strip_overlay(sprite: Sprite2D, texture: Texture2D) -> void:
 		sprite.frame_changed.connect(func(): layer.frame = sprite.frame)
 
 
-## A faint warm glow spilling a pixel or two around lit windows: the window mask shrunk to a
-## quarter and drawn back at full size with smooth filtering, added on top.
-func _halo(windows_layer: Sprite2D, strength := HALO) -> void:
-	var image := _image(windows_layer.texture)
-	var w := maxi(image.get_width() / HALO_SHRINK, 1)
-	var h := maxi(image.get_height() / HALO_SHRINK, 1)
-	image.resize(w, h, Image.INTERPOLATE_CUBIC)
-	var halo := Sprite2D.new()
-	halo.name = "Halo"
-	halo.texture = ImageTexture.create_from_image(image)
-	halo.centered = windows_layer.centered
-	halo.scale = Vector2(float(windows_layer.texture.get_width()) / w, float(windows_layer.texture.get_height()) / h)
-	halo.offset = windows_layer.offset / halo.scale
+## A native-resolution halo keeps even a one-pixel pane visible.
+func add_window_halo(pane: Sprite2D, strength := HALO) -> void:
+	if not window_halos.has(pane.texture):
+		window_halos[pane.texture] = _window_halo_texture(pane.texture)
+	var halo := _overlay(pane, window_halos[pane.texture], "Halo")
+	if not pane.centered:
+		halo.offset -= Vector2(HALO_RADIUS, HALO_RADIUS)
+	halo.flip_v = pane.flip_v
+	halo.show_behind_parent = true
 	halo.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	halo.material = glow_add
 	halo.modulate = strength
-	windows_layer.add_child(halo)
+
+
+static func _window_halo_texture(pane: Texture2D) -> ImageTexture:
+	var source := _image(pane)
+	var pad := Vector2i(HALO_RADIUS, HALO_RADIUS)
+	var size := source.get_size() + 2 * pad
+	var spill := Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
+	var bounds := source.get_used_rect()
+	for y in range(bounds.position.y, bounds.end.y):
+		for x in range(bounds.position.x, bounds.end.x):
+			var opacity := source.get_pixel(x, y).a
+			if opacity == 0.0:
+				continue
+			var center := Vector2i(x, y) + pad
+			for dy in range(-HALO_RADIUS, HALO_RADIUS + 1):
+				for dx in range(-HALO_RADIUS, HALO_RADIUS + 1):
+					var at := center + Vector2i(dx, dy)
+					var fade := maxf(0.0, 1.0 - Vector2(dx, dy).length() / (HALO_RADIUS + 1.0))
+					var alpha := opacity * fade * fade
+					if alpha > spill.get_pixelv(at).a:
+						spill.set_pixelv(at, Color(1.0, 1.0, 1.0, alpha))
+	return ImageTexture.create_from_image(spill)
 
 
 ## Only the lit glass of a lamp (its bright, warm pixels) and the middle of that glass.

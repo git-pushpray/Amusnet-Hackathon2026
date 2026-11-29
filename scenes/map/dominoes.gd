@@ -733,6 +733,8 @@ func _relight(building: Sprite2D, variant: String) -> void:
 		glow.material = street.city_lights.bright  # windows stay bright at dusk
 		glow.modulate.a = 0.0
 		building.add_child(glow)
+		if building.texture.resource_path.ends_with("_unlit.png"):
+			street.city_lights.add_window_halo(glow)
 		glow.create_tween().tween_property(glow, "modulate:a", 1.0, 0.6)
 	else:
 		if glow:
