@@ -10,8 +10,8 @@ extends Node
 const Roadmap := preload("res://scenes/map/roadmap.gd")
 const Dominoes := preload("res://scenes/map/dominoes.gd")
 const DETAILS := "res://assets/city/details/"
-const VILLAGER_REACH := 60.0
-const PROP_REACH := 48.0
+const VILLAGER_REACH := 72.0
+const PROP_REACH := 58.0
 # TODO place these on the art: rough spots from the roadmap's x positions.
 const FEEDER_AT := Vector2(500, 196)       # 2.2 park railing near x 500 (the map's only feeder, wc_bird_feeder_1, hangs in the walnut tree at x 53)
 const COIN_CASE_AT := Vector2(1226, 222)   # 2.5 beside the busker (dominoes.BUSKER_AT)

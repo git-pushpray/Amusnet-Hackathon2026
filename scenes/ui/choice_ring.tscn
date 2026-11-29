@@ -76,3 +76,18 @@ theme_override_colors/font_outline_color = Color(0.05, 0.05, 0.05, 1)
 theme_override_constants/outline_size = 4
 text = "Follow the bike"
 horizontal_alignment = 2
+
+[node name="FirstChoiceHint" type="Label" parent="Root"]
+visible = false
+layout_mode = 0
+offset_left = -200.0
+offset_top = -60.0
+offset_right = 328.0
+offset_bottom = -12.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.96, 0.96, 0.96, 1)
+theme_override_colors/font_outline_color = Color(0.05, 0.05, 0.05, 1)
+theme_override_constants/outline_size = 4
+text = "A / D to select, E to confirm, or click an option.\nChoose before the clock runs out."
+horizontal_alignment = 1
+vertical_alignment = 1

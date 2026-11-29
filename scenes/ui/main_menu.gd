@@ -5,7 +5,9 @@ signal play_pressed
 const WALNUT_REST_SECONDS := 5.0
 const SETTINGS_ORIGIN := Vector2(85.0, 130.5)
 const SETTINGS_ANGLE := 33.0
-const SETTINGS_HIT_BOX := Rect2(-2.0, -2.5, 32.0, 8.5)
+const SETTINGS_HIT_BOX := Rect2(-6.0, -5.5, 40.0, 14.5)
+const HOVER_TEXT := Color("ffd389")
+const SETTINGS_FILL := Color("fff2db")
 
 @export var street_path: NodePath = ^"../World/MapView/Viewport/Street"
 @export var map_view_path: NodePath = ^"../World/MapView"
@@ -15,7 +17,7 @@ const SETTINGS_HIT_BOX := Rect2(-2.0, -2.5, 32.0, 8.5)
 @export var menu_camera_y := 100.0
 @export var zoom_out_seconds := 2.2 * 0.7  # 30% faster opening
 @export var hit_radius := 34.0
-@export var font_size := 20
+@export var font_size := 30
 
 @onready var street = get_node(street_path)
 @onready var map_view: SubViewportContainer = get_node(map_view_path)
@@ -26,7 +28,6 @@ const SETTINGS_HIT_BOX := Rect2(-2.0, -2.5, 32.0, 8.5)
 @onready var settings_hover: Sprite2D = settings_carving.get_node("HoverFill")
 
 var _open := true
-var _hover := false
 var _time := 0.0
 var _next_walnut_shake := 2.0
 var _outline: ShaderMaterial
@@ -42,6 +43,10 @@ func _ready() -> void:
 	font.generate_mipmaps = false
 	label.add_theme_font_override("font", font)
 	label.add_theme_font_size_override("font_size", font_size)
+	var carving_light := CanvasItemMaterial.new()
+	carving_light.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	carving_light.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	settings_hover.material = carving_light
 
 	var camera: Camera2D = street.camera
 	_game_camera_y = camera.position.y
@@ -52,6 +57,7 @@ func _ready() -> void:
 
 	_outline = ShaderMaterial.new()
 	_outline.shader = load("res://scenes/ui/shaders/white_outline.gdshader")
+	_outline.set_shader_parameter("outline_color", HOVER_TEXT)
 	street.walnut.material = _outline
 	_game_walnut_speed = street.walnut.speed_scale
 	street.walnut.speed_scale = _game_walnut_speed * 0.7
@@ -86,8 +92,11 @@ func _settings_at(screen_position: Vector2) -> bool:
 	return SETTINGS_HIT_BOX.has_point((at - SETTINGS_ORIGIN).rotated(deg_to_rad(SETTINGS_ANGLE)))
 
 
+func _play_at(screen_position: Vector2) -> bool:
+	return label.visible and screen_position.distance_to(_walnut_screen_position()) <= hit_radius
+
+
 func _open_settings() -> void:
-	_hover = false
 	settings_hover.hide()
 	pause_menu.open_options()
 
@@ -101,17 +110,27 @@ func _update_play_label() -> void:
 
 
 func _process(delta: float) -> void:
-	settings_hover.visible = not settings_panel.visible and _settings_at(get_viewport().get_mouse_position())
+	var mouse_position := get_viewport().get_mouse_position()
+	var over_settings := _settings_at(mouse_position)
+	var modal_open: bool = settings_panel.visible or pause_menu.visible
+	settings_hover.visible = not modal_open and (_open or over_settings)
+	settings_hover.self_modulate = HOVER_TEXT if over_settings else SETTINGS_FILL
 	if not _open:
 		return
 	_time += delta
-	if _time >= _next_walnut_shake and not street.walnut.is_playing():
-		street.walnut.play()
+	var walnut: AnimatedSprite2D = street.walnut
+	if _time >= _next_walnut_shake and not walnut.is_playing():
+		walnut.play()
 	var at := _walnut_screen_position()
-	label.position = at + Vector2(-label.size.x / 2.0, hit_radius * 0.7)
-	var flash := 0.35 + 0.35 * sin(_time * 5.0)
-	_outline.set_shader_parameter("strength", 1.0 if _hover else flash)
-	label.modulate.a = 1.0 if _hover else 0.55
+	label.position = (at + Vector2(-label.size.x * 0.5, hit_radius + 2.0)).round()
+	var over_play := _play_at(mouse_position)
+	var flash := 0.0
+	if walnut.is_playing():
+		var frames := walnut.sprite_frames.get_frame_count(walnut.animation)
+		var progress := (walnut.frame + walnut.frame_progress) / frames
+		flash = sin(progress * PI)
+	_outline.set_shader_parameter("strength", lerpf(0.78 if over_play else 0.25, 1.0, flash))
+	label.self_modulate = HOVER_TEXT if over_play else Color.WHITE
 
 
 func _on_walnut_looped() -> void:
@@ -121,15 +140,13 @@ func _on_walnut_looped() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if settings_panel.visible:
+	if settings_panel.visible or pause_menu.visible:
 		return
-	if event is InputEventMouseMotion and _open:
-		_hover = event.position.distance_to(_walnut_screen_position()) <= hit_radius
-	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 		if _settings_at(event.position):
 			get_viewport().set_input_as_handled()
 			_open_settings()
-		elif _open and event.position.distance_to(_walnut_screen_position()) <= hit_radius:
+		elif _open and _play_at(event.position):
 			get_viewport().set_input_as_handled()
 			play()
 	elif _open and event is InputEventKey and event.pressed and not event.echo:

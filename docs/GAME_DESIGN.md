@@ -14,7 +14,7 @@ The game features three main destinies:
 - **Ordinary:** Life continues normally, without any extraordinary events.
 - **Miracle:** A series of fortunate coincidences leads to an extraordinary citywide celebration.
 
-Throughout each playthrough, the player encounters optional interactions indicated by a flashing white outline. These interactions influence subsequent events and potentially alter the destiny of the city. The player is not informed whether an interaction will have positive or negative consequences.
+Throughout each playthrough, the player encounters optional interactions indicated by a steady white outline when in reach. These interactions influence subsequent events and potentially alter the destiny of the city. The player is not informed whether an interaction will have positive or negative consequences.
 
 Press **E** near an outlined interaction to slow time and open its choices. Approaching shows the outline.
 
@@ -24,8 +24,8 @@ Additionally, not every playthrough reaches one of the three main destinies. Cer
 
 ### Main Menu
 
-- Play button.
-- The Settings carving on the tree opens the music and sound effects volume sliders. It remains clickable during play.
+- Click the walnut on the branch to start the game. A Play label marks its location.
+- The illuminated Settings carving on the tree opens the music and sound effects volume sliders. It remains clickable during play.
 - Escape opens a menu on the Play screen with Back, Options, and Quit Game. During a run it pauses the game and offers Resume, Options, Restart Run, Quit to Menu, and Quit Game. Options opens the same volume panel.
 
 ### Opening Cinematic
@@ -213,7 +213,7 @@ The Miracle is a chain of small favours. The crow carries lost things back to th
 6. **The star.** A big fir stands in the town square where the fountain was, with five townspeople gathered round it looking up. The crow puts the star on top of it, before or after hanging the lights. Garlands of lights come on down the tree, and the people round it cheer.
 7. **Miracle ending.** The chain is complete. The ring reaches Miracle, and the rooftop ending shows the festive town.
 
-Picking up and putting down use **E** without the choice ring. The girl is the only choice in the chain. Items waiting to be picked up (the shirt, the mitten, the box of lights and the star) flash a white outline the whole time. While the crow carries something, it flies in its carry pose with the item swinging from its beak, an arrow beside it points to where the item goes, and E goes only to the errands. The crow can carry the star across the crossroad and through the sewer scene to the square. Anything still carried at the rooftop ending drops.
+Picking up and putting down use **E** without the choice ring. The girl is the only choice in the chain. Items waiting to be picked up (the shirt, the mitten, the box of lights and the star) show a steady white outline when in reach. While the crow carries something, it flies in its carry pose with the item swinging from its beak, the objective arrow points to where the item goes, and E goes only to the errands. The crow can carry the star across the crossroad and through the sewer scene to the square. Anything still carried at the rooftop ending drops.
 
 ### Possible Decisions
 
@@ -257,7 +257,7 @@ There is no need for explanatory text or realistic depictions of injury.
 
 ## Interaction System
 
-Interactable objects are indicated by a flashing white outline when the player approaches them.
+Interactable objects are indicated by a steady white outline when the player approaches them.
 
 Interactions are optional and should appear insignificant at the moment they occur.
 
@@ -265,7 +265,7 @@ The player is never explicitly informed whether an action will produce a positiv
 
 Decisions are presented in a choice ring with one or two short labels. Time slows while an 8-second clock runs, and letting it run out counts as doing nothing: it builds no story, so the town drifts toward Ordinary. Choosing Leave is a real choice with its own consequences.
 
-The HUD ring shows progress toward each of the three destinies. There is no numeric morality score. Interactions also alter the state of the environment and influence subsequent events.
+The HUD ring shows progress toward each of the three destinies. The crow can descend onto rooftops and street lamps to perch, then take off again with W, A, or D. The opening cinematic explains the crow dial. The control prompts introduce the objective arrow and steady interaction outlines when the player takes control, then begin fading three seconds after the first movement. The first timed choice shows how to select and confirm before the dial runs out. There is no numeric morality score. Interactions also alter the state of the environment and influence subsequent events.
 
 Certain interactions may produce different consequences depending on previous decisions.
 

@@ -227,6 +227,13 @@ font_color = Color(0.98, 0.97, 1, 1)
 outline_size = 2
 outline_color = Color(0.13, 0.105, 0.19, 1)
 
+[sub_resource type="LabelSettings" id="GuideLabel"]
+font = ExtResource("hint_font")
+font_size = 8
+font_color = Color(0.98, 0.97, 1, 1)
+outline_size = 2
+outline_color = Color(0.13, 0.105, 0.19, 1)
+
 [sub_resource type="ShaderMaterial" id="bag_mat"]
 shader = ExtResource("outline")
 shader_parameter/cell = Vector2(96, 80)
@@ -1711,19 +1718,121 @@ texture = ExtResource("wingtip_fan_art")
 hframes = 6
 script = ExtResource("wingtip_fan")
 
+[node name="RoofSurface" type="Line2D" parent="Buildings/wc_cottage"]
+visible = false
+points = PackedVector2Array(9, 43, 24, 17, 42, 8, 54, 4, 72, 22, 98, 48)
+width = 1.0
+
+[node name="RoofSurface" type="Line2D" parent="Buildings/wc_house_brick"]
+visible = false
+points = PackedVector2Array(11, 12, 69, 12, 90, 13, 100, 39)
+width = 1.0
+
+[node name="RoofSurface" type="Line2D" parent="Buildings/wc_house_cream"]
+visible = false
+points = PackedVector2Array(13, 13, 57, 12, 74, 13, 103, 13, 112, 36)
+width = 1.0
+
+[node name="RoofSurface" type="Line2D" parent="Buildings/wc_house_bluegray"]
+visible = false
+points = PackedVector2Array(12, 16, 82, 15, 89, 39)
+width = 1.0
+
+[node name="RoofSurface" type="Line2D" parent="Buildings/wc_house_narrow_burgundy"]
+visible = false
+points = PackedVector2Array(23, 10, 35, 8, 63, 8, 76, 27)
+width = 1.0
+
+[node name="RoofSurface" type="Line2D" parent="Buildings/wc_alley"]
+visible = false
+points = PackedVector2Array(6, 2, 103, 2)
+width = 1.0
+
+[node name="RoofSurface" type="Line2D" parent="Buildings/wc_cafe"]
+visible = false
+points = PackedVector2Array(16, 13, 51, 12, 56, 8, 62, 11, 98, 12, 109, 39)
+width = 1.0
+
+[node name="RoofSurface" type="Line2D" parent="Buildings/wc_bakery"]
+visible = false
+points = PackedVector2Array(19, 13, 92, 12, 109, 40)
+width = 1.0
+
+[node name="RoofSurface" type="Line2D" parent="Buildings/wc_pizza"]
+visible = false
+points = PackedVector2Array(7, 26, 21, 15, 84, 14, 101, 14, 106, 40)
+width = 1.0
+
+[node name="RoofSurface" type="Line2D" parent="Buildings/wc_grocery"]
+visible = false
+points = PackedVector2Array(17, 13, 93, 12, 104, 15, 110, 33)
+width = 1.0
+
+[node name="RoofSurface" type="Line2D" parent="Buildings/wc_flowershop"]
+visible = false
+points = PackedVector2Array(12, 9, 92, 9, 101, 34)
+width = 1.0
+
+[node name="RoofSurface" type="Line2D" parent="Buildings/wc_bookshop"]
+visible = false
+points = PackedVector2Array(12, 13, 80, 12, 92, 38)
+width = 1.0
+
+[node name="RoofSurface" type="Line2D" parent="Buildings/wc_cornershop"]
+visible = false
+points = PackedVector2Array(3, 21, 92, 21)
+width = 1.0
+
+[node name="RoofSurface" type="Line2D" parent="Buildings/wc_house_brick_corner"]
+visible = false
+points = PackedVector2Array(11, 12, 69, 12, 90, 13, 100, 39)
+width = 1.0
+
+[node name="RoofSurface" type="Line2D" parent="Buildings/wc_house_rose"]
+visible = false
+points = PackedVector2Array(13, 17, 82, 16, 91, 43)
+width = 1.0
+
+[node name="RoofSurfaceLeft" type="Line2D" parent="Buildings/wc_town_hall"]
+visible = false
+points = PackedVector2Array(10, 85, 47, 85)
+width = 1.0
+
+[node name="RoofSurfaceTower" type="Line2D" parent="Buildings/wc_town_hall"]
+visible = false
+points = PackedVector2Array(51, 58, 90, 58)
+width = 1.0
+
+[node name="RoofSurfaceRight" type="Line2D" parent="Buildings/wc_town_hall"]
+visible = false
+points = PackedVector2Array(94, 85, 136, 85)
+width = 1.0
+
+[node name="RoofSurface" type="Line2D" parent="Buildings/wc_apartment"]
+visible = false
+points = PackedVector2Array(6, 22, 103, 22)
+width = 1.0
+
+[node name="RoofSurface" type="Line2D" parent="Buildings/wc_house_brick_end"]
+visible = false
+points = PackedVector2Array(11, 12, 69, 12, 90, 13, 100, 39)
+width = 1.0
+
 [node name="Crow" type="AnimatedSprite2D" parent="."]
 scale = Vector2(0.5, 0.5)
 centered = false
 
-[node name="MovementHint" type="Sprite2D" parent="."]
+[node name="TutorialLayer" type="CanvasLayer" parent="."]
+
+[node name="MovementHint" type="Sprite2D" parent="TutorialLayer"]
 visible = false
 self_modulate = Color(1, 1, 1, 0.78)
 texture_filter = 1
-position = Vector2(210, 63)
+position = Vector2(335, 63)
 scale = Vector2(1.4, 1.4)
 texture = ExtResource("movement_hint")
 
-[node name="MovementLabel" type="Label" parent="MovementHint"]
+[node name="MovementLabel" type="Label" parent="TutorialLayer/MovementHint"]
 offset_left = -28.0
 offset_top = -24.0
 offset_right = 28.0
@@ -1734,7 +1843,7 @@ label_settings = SubResource("TutorialLabel")
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="InteractLabel" type="Label" parent="MovementHint"]
+[node name="InteractLabel" type="Label" parent="TutorialLayer/MovementHint"]
 offset_left = 12.0
 offset_top = -24.0
 offset_right = 68.0
@@ -1745,7 +1854,17 @@ label_settings = SubResource("TutorialLabel")
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="InteractKey" type="Sprite2D" parent="MovementHint"]
+[node name="GuideLabel" type="Label" parent="TutorialLayer/MovementHint"]
+offset_left = -79.0
+offset_top = 16.0
+offset_right = 120.0
+offset_bottom = 42.0
+mouse_filter = 2
+text = "Follow the arrow to the next step.\nPress E near a white outline."
+label_settings = SubResource("GuideLabel")
+horizontal_alignment = 1
+
+[node name="InteractKey" type="Sprite2D" parent="TutorialLayer/MovementHint"]
 self_modulate = Color(1, 1, 1, 0.78)
 position = Vector2(40, 1.5)
 texture = ExtResource("interact_key")

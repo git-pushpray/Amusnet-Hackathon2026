@@ -24,6 +24,7 @@ const ENDINGS: Array[StringName] = [&"apocalypse", &"ordinary", &"miracle"]
 @onready var crow: Sprite2D = $FrameRoot/Viewport/SubViewport/CrowMask/Crow
 @onready var digit: Sprite2D = $FrameRoot/Viewport/SubViewport/Digit
 @onready var ring: Sprite2D = $FrameRoot/Viewport/SubViewport/Ring
+@onready var intro_hint: Label = $IntroHint
 @onready var gray: ColorRect = $TimeStopGray/Gray
 
 var _destiny := {&"apocalypse": 0.0, &"ordinary": 0.0, &"miracle": 0.0}
@@ -55,6 +56,7 @@ func is_decision_ready() -> bool:
 func start_decision() -> void:
 	if _deciding:
 		return
+	intro_hint.hide()
 	_deciding = true
 	_time_left = decision_seconds
 	_show_time(1.0)

@@ -20,6 +20,7 @@ var _open := false
 var _pending := false
 var _alpha := 0.0
 var _leave := -1
+var _showed_hint := false
 
 
 func _ready() -> void:
@@ -28,7 +29,7 @@ func _ready() -> void:
 	font.hinting = TextServer.HINTING_NONE
 	font.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_DISABLED
 	font.generate_mipmaps = false
-	for l in labels:
+	for l in [labels[0], labels[1], $Root/FirstChoiceHint]:
 		l.add_theme_font_override("font", font)
 		l.add_theme_font_size_override("font_size", font_size)
 	root.visible = false
@@ -50,6 +51,8 @@ func ask(texts: Array, leave_index := -1) -> void:
 	_selected = 0
 	_open = hud.is_decision_ready()
 	_pending = not _open
+	if _open:
+		_show_first_choice_hint()
 	_refresh()
 	hud.start_decision()
 	Audio.sfx(&"ui_choice_open")
@@ -73,6 +76,12 @@ func _on_decision_ready() -> void:
 	if _pending:
 		_pending = false
 		_open = true
+		_show_first_choice_hint()
+
+
+func _show_first_choice_hint() -> void:
+	$Root/FirstChoiceHint.visible = not _showed_hint
+	_showed_hint = true
 
 
 func _on_decision_ended(_timed_out: bool) -> void:

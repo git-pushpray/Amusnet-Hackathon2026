@@ -54,7 +54,7 @@ void fragment() {
 		}
 	}
 	// sprites need a transparent margin of `width` px, the outline is drawn into it
-	if (active && COLOR.a < 0.5 && fract(TIME * 2.0) < 0.5) {
+	if (active && COLOR.a < 0.5) {
 		vec2 p = TEXTURE_PIXEL_SIZE;
 		vec2 d = p * width;
 		float near = texture(TEXTURE, UV + vec2(d.x, 0.0)).a + texture(TEXTURE, UV - vec2(d.x, 0.0)).a

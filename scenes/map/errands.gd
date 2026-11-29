@@ -20,9 +20,9 @@ extends Node
 
 const DETAILS := "res://assets/city/details/"
 const OUTLINE := "res://scenes/map/outline.gdshader"
-const PICK_REACH := 30.0      # crow centre to an item on the ground
-const GIVE_REACH := 40.0      # crow centre to where an item goes
-const VILLAGER_REACH := 60.0
+const PICK_REACH := 36.0      # crow centre to an item on the ground
+const GIVE_REACH := 48.0      # crow centre to where an item goes
+const VILLAGER_REACH := 72.0
 const GRANDMA_HANDS := Vector2(0, -14)   # from her feet on the balcony
 const BOX_AT := Vector2(986, 220)        # where grandma's box lands, under her balcony
 const COILS := 3
@@ -40,7 +40,6 @@ const GATHERED: Array = [["woman_blue", -82.0, 1.0], ["man_fur", -64.0, 3.0], ["
 	["woman_red_cloak", 74.0, 1.0], ["man_green", 92.0, 2.0]]
 const GARLAND_ROWS: Array[float] = [0.2, 0.36, 0.52, 0.67, 0.8]  # down the tree, as shares of its height, above the gifts
 const TOP_STAR := 0.6                    # the star on the tree, bigger than in the beak
-const ARROW_ALPHA := 0.55               # the guidance arrow's opacity
 const WIRE := Color(0.12, 0.22, 0.14)
 const BULBS: Array[Color] = [Color(1.0, 0.3, 0.3), Color(1.0, 0.85, 0.3), Color(0.35, 0.7, 1.0), Color(0.4, 1.0, 0.5)]
 const UNLIT := Color(0.35, 0.35, 0.4)
@@ -56,7 +55,7 @@ var tree: Sprite2D
 var tree_top := Vector2.ZERO
 var _gathered: Array[AnimatedSprite2D] = []
 var _goal := Callable()    # where the carried item goes, for the arrow
-var _arrow: Polygon2D
+var _pickup_targets: Array[Sprite2D] = []
 var _open_spans: Array[Vector2] = []  # middles of the gaps still waiting for a string
 var pickup_near := false   # an item could be picked up now: the other interactions wait (interactions._choice)
 
@@ -64,29 +63,23 @@ var pickup_near := false   # an item could be picked up now: the other interacti
 func setup(owner_street: Node2D) -> void:
 	street = owner_street
 	_plant_tree()
-	_arrow = Polygon2D.new()  # the walnut arrow (street._make_arrow), see-through so it does not shout
-	_arrow.polygon = PackedVector2Array([Vector2(6, 0), Vector2(-4, -5), Vector2(-4, 5)])
-	_arrow.color = Color(0.1, 0.1, 0.15)
-	_arrow.z_index = 20
-	_arrow.modulate.a = ARROW_ALPHA
-	var fill := Polygon2D.new()
-	fill.polygon = PackedVector2Array([Vector2(4, 0), Vector2(-3, -3), Vector2(-3, 3)])
-	_arrow.add_child(fill)
-	_arrow.hide()
-	street.add_child(_arrow)
 
 
-## While the crow carries something, the arrow circles it pointing to where the item goes, until it is close.
-func _process(_delta: float) -> void:
-	if _arrow == null:
-		return
-	var goal: Vector2 = _goal.call() if carrying != null and _goal.is_valid() else Vector2.INF
-	var crow: Vector2 = street._crow_centre()
-	_arrow.visible = goal != Vector2.INF and crow.distance_to(goal) > GIVE_REACH and street.control
-	if _arrow.visible:
-		var dir := crow.direction_to(goal)
-		_arrow.position = crow + dir * 20.0
-		_arrow.rotation = dir.angle()
+## Next pickup or delivery for the street's objective arrow.
+func guidance_target(from: Vector2) -> Vector2:
+	if carrying:
+		return _goal.call() if _goal.is_valid() else Vector2.INF
+	var closest := Vector2.INF
+	var distance := INF
+	for item in _pickup_targets:
+		if not is_instance_valid(item) or not item.is_visible_in_tree():
+			continue
+		var at := _at(item)
+		var candidate := from.distance_squared_to(at)
+		if candidate < distance:
+			closest = at
+			distance = candidate
+	return closest
 
 
 ## The big fir in the town square in place of the fountain, with people gathered round looking up at it.
@@ -300,18 +293,20 @@ func _top_tree() -> void:
 
 # ---------------------------------------------------------------- carrying
 
-## Flashes the white outline on `item` (or on `outlined`, the box the coils come from) while it waits,
+## Outlines the item (or the coil box) when within reach,
 ## waits for E within PICK_REACH, and puts the item in the crow's beak. `goal` is where it goes next.
 func _pick_up(item: Sprite2D, hang: Vector2, goal: Callable, outlined: Sprite2D = null) -> void:
 	var mark := outlined if outlined else item
+	_pickup_targets.append(mark)
 	while true:
 		var near: bool = carrying == null and street._crow_centre().distance_to(_at(mark)) < PICK_REACH \
 			and not street.interactions._story_target_outlined()  # an outlined bag, cat or cart gets the E
 		pickup_near = near
-		mark.material.set_shader_parameter("active", carrying == null)
+		mark.material.set_shader_parameter("active", near)
 		if street._interact_pressed(near, true):
 			break
 		await street.ticked
+	_pickup_targets.erase(mark)
 	pickup_near = false
 	mark.material.set_shader_parameter("active", false)
 	if item != mark:

@@ -8,14 +8,15 @@ layer = 121
 script = ExtResource("1_menu")
 
 [node name="PlayLabel" type="Label" parent="."]
-offset_right = 120.0
-offset_bottom = 24.0
+offset_right = 104.0
+offset_bottom = 34.0
 mouse_filter = 2
 texture_filter = 1
-theme_override_colors/font_color = Color(0.96, 0.96, 0.96, 1)
-theme_override_colors/font_outline_color = Color(0.05, 0.05, 0.05, 1)
-theme_override_constants/outline_size = 8
+theme_override_colors/font_color = Color(1, 0.941, 0.824, 1)
+theme_override_colors/font_outline_color = Color(0.109, 0.075, 0.095, 1)
+theme_override_constants/outline_size = 6
 text = "Play"
 horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="SettingsPanel" parent="." instance=ExtResource("2_settings")]

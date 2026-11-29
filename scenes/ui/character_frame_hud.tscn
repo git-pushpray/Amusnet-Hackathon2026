@@ -1,4 +1,4 @@
-[gd_scene load_steps=21 format=3]
+[gd_scene load_steps=22 format=3]
 
 [ext_resource type="Script" path="res://scenes/ui/character_frame_hud.gd" id="1_hud"]
 [ext_resource type="Texture2D" path="res://art/ui/character_frame.png" id="2_ring"]
@@ -15,6 +15,8 @@
 [ext_resource type="Texture2D" path="res://art/ui/clock/palettes/palette_ordinary.png" id="13_pal_o"]
 [ext_resource type="Texture2D" path="res://art/ui/clock/palettes/palette_miracle.png" id="14_pal_m"]
 [ext_resource type="Shader" path="res://scenes/ui/shaders/time_stop_gray.gdshader" id="15_gray"]
+
+[ext_resource type="FontFile" path="res://art/fonts/VT323-Regular.ttf" id="16_hint_font"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_sharp"]
 shader = ExtResource("8_sharp")
@@ -57,6 +59,17 @@ shader_parameter/darken = 0.2
 process_mode = 3
 layer = 10
 script = ExtResource("1_hud")
+
+[node name="IntroHint" type="Label" parent="."]
+visible = false
+offset_left = 29.0
+offset_top = 145.0
+mouse_filter = 2
+theme_override_colors/font_outline_color = Color(0.13, 0.105, 0.19, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("16_hint_font")
+theme_override_font_sizes/font_size = 19
+text = "Crow dial\nColors show where the story is headed.\nThe clock counts down during choices."
 
 [node name="TimeStopGray" type="CanvasLayer" parent="."]
 layer = 9

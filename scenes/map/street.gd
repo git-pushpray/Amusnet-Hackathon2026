@@ -37,7 +37,7 @@ const BACK_FEET := Vector2(-34, -65)      # 68x68 back-view cell offset, the sam
 const PIZZA_SIGHT := 240.0           # how near the crow must be before the door opens
 const DOOR_OPENING := preload("res://assets/city/buildings/house_brick/door_opening.png")
 const DOOR_CLOSING := preload("res://assets/city/buildings/house_brick/door_closing.png")
-const BAG_REACH := 72.0              # outline and E range for the bag: outlined means E works
+const BAG_REACH := 86.0              # outline and E range for the bag: outlined means E works
 const PECK_FLIGHT := 240.0           # px/s the crow closes in on the bag before a peck
 const CAT_SPEED := 55.0
 const DOG_SPEED := 80.0
@@ -56,7 +56,7 @@ const CAT_BACK_TO_SLEEP := Vector2i(16, 31)
 const CENTRE := Vector2(-12, -12)    # walnut cell offsets for centre and ground pivots
 const BASE := Vector2(-12, -21)
 const CART_STOP := 1036.0            # the walnut rolls up against the balloon cart's front wheel
-const CART_REACH := 120.0
+const CART_REACH := 138.0
 const CURB_X := 1928.0               # end of the pavement at the crossroad
 const CROSS_SIGHT := 120.0           # how near the crow must be before the walnut tips into the cross road
 const SEWER := Vector2(2156, 243)    # the winter map's sewer grate, at the kerb past the side street
@@ -94,7 +94,7 @@ const FLY_DIRS: Array[String] = [     # by steering angle, clockwise from right
 	"fly_dir_1_right", "fly_dir_8_down_right", "fly_dir_7_down", "fly_dir_6_down_left",
 	"fly_dir_5_left", "fly_dir_4_up_left", "fly_dir_3_up", "fly_dir_2_up_right"]
 const FLY_LEFT: Array[String] = ["fly_dir_4_up_left", "fly_dir_5_left", "fly_dir_6_down_left"]
-const CAT_REACH := 120.0
+const CAT_REACH := 138.0
 const LEFT := -222.0
 const RIGHT := 3354.0
 const TOP := 12.0
@@ -123,7 +123,7 @@ signal started
 @onready var walnut_sparkle = $WalnutSparkle
 @onready var crow: AnimatedSprite2D = $Crow
 @onready var camera: Camera2D = $Camera
-@onready var movement_hint: Sprite2D = $MovementHint
+@onready var movement_hint: Sprite2D = $TutorialLayer/MovementHint
 @onready var cat: Sprite2D = $Cat
 @onready var cat_spot: Vector2 = cat.position
 @onready var biker: AnimatedSprite2D = $Biker
@@ -144,9 +144,17 @@ var nut_at := HEAD   # walnut position relative to the rider while riding
 var ride_to := -150.0
 var ride_speed := RIDE_SPEED
 var perched := true
+var _perch_surfaces: Array[PackedVector2Array] = []
 var returning_camera := false
 var cat_alert := false  # the last peck has sent the walnut to the cat
-var arrow: Polygon2D    # points at a waiting walnut that is off screen
+const GUIDE_ARROW := preload("res://art/ui/chalk_chevron.png")
+var arrow: Sprite2D
+var _guide_idle := 0.0
+var _guide_phase := 0.0
+var _movement_hint_fade: Tween
+var _guide_crossing := false
+var _guide_grate := false
+var _hydrant_guide_time := 5.0
 var waiting_for_walnut := false
 var sunk := false       # the walnut has dropped through the crossroad grate
 var pigeon: Sprite2D    # placeholder: the static pigeon detail, flapping is faked with squash and tilt
@@ -180,6 +188,13 @@ func _ready() -> void:
 	if get_tree().has_meta(&"fade_after_crash"):
 		_fade_in_after_crash()
 	_load_sprites()
+	for roof: Line2D in $Buildings.find_children("RoofSurface*", "Line2D"):
+		var points := PackedVector2Array()
+		for point in roof.points:
+			points.append(to_local(roof.to_global(point)))
+		_perch_surfaces.append(points)
+	for lamp: Sprite2D in $Props.find_children("wc_street_lamp_*", "Sprite2D", false):
+		_perch_surfaces.append(PackedVector2Array([lamp.position + Vector2(27, 2), lamp.position + Vector2(35, 2)]))
 	_spawn_npcs()
 	add_child(dominoes)
 	dominoes.setup(self, owner.get_node("CharacterFrameHUD"))  # ring.hud is not ready yet
@@ -485,7 +500,7 @@ func _process(delta: float) -> void:
 	walnut_sparkle.track(centre, grounded and (walnut.animation in WALNUT_GROUND_ANIMATIONS or resting_on_ledge), delta)
 	$CrowShadow.position = Vector2(crow.position.x, GROUND)
 	$CrowShadow.visible = airborne
-	_point_arrow()
+	_point_arrow(delta)
 	ticked.emit()
 
 
@@ -501,11 +516,12 @@ func _steer(delta: float) -> void:
 		left = dir.x < 0.0
 	crow.flip_h = left
 	if not airborne:
-		if dir.y < 0.0 or (perched and dir != Vector2.ZERO):
-			if perched and movement_hint.visible:
-				var fade := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-				fade.tween_property(movement_hint, "modulate:a", 0.0, 0.5)
-				fade.tween_callback(movement_hint.hide)
+		if dir.y < 0.0 or (perched and dir != Vector2.ZERO and (dir.y == 0.0 or crow.position == PERCH)):
+			if movement_hint.visible and _movement_hint_fade == null:
+				_movement_hint_fade = create_tween().set_ignore_time_scale().set_trans(Tween.TRANS_SINE)
+				_movement_hint_fade.tween_interval(3.0)
+				_movement_hint_fade.tween_property(movement_hint, "modulate:a", 0.0, 1.2)
+				_movement_hint_fade.tween_callback(movement_hint.hide)
 			perched = false
 			crow.position -= PIVOT_STEP  # same pixels, flight pivot
 			_last_crow -= PIVOT_STEP  # a pivot change, not movement: it must not read as a fast obstacle hit
@@ -524,7 +540,22 @@ func _steer(delta: float) -> void:
 				_pose("20_walking" if dir.x != 0.0 and not perched else "01_perched_idle", FEET)
 			return
 	var lowest := GROUND - PIVOT_STEP.y
-	crow.position = (crow.position + dir * SPEED * delta).clamp(Vector2(LEFT, TOP), Vector2(RIGHT, lowest))
+	var next := (crow.position + dir * SPEED * delta).clamp(Vector2(LEFT, TOP), Vector2(RIGHT, lowest))
+	var landing := _perch_landing(crow.position + PIVOT_STEP, next + PIVOT_STEP) if dir.y > 0.0 else Vector2.INF
+	if landing != Vector2.INF:
+		crow.position = landing
+		_last_crow += PIVOT_STEP
+		airborne = false
+		perched = true
+		crow.flip_h = left
+		if holding:
+			_pose("28_idle_with_walnut_in_beak_bare", FEET, "held_in_crow_beak")
+		elif errands.carrying:
+			_pose("28_idle_with_walnut_in_beak_bare", FEET)
+		else:
+			_pose("01_perched_idle", FEET)
+		return
+	crow.position = next
 	if dir.y >= 0.0 and crow.position.y >= lowest:
 		crow.position += PIVOT_STEP
 		_last_crow += PIVOT_STEP
@@ -541,6 +572,17 @@ func _steer(delta: float) -> void:
 		if dir != Vector2.ZERO:
 			key = FLY_DIRS[posmod(roundi(dir.angle() / (PI / 4.0)), 8)]
 		_pose(key, MID)
+
+
+## Land at the first roof edge or lamp top crossed by the crow's feet.
+func _perch_landing(from: Vector2, to: Vector2) -> Vector2:
+	var landing := Vector2.INF
+	for points in _perch_surfaces:
+		for edge in points.size() - 1:
+			var hit: Variant = Geometry2D.segment_intersects_segment(from, to, points[edge], points[edge + 1])
+			if hit is Vector2 and hit.y < landing.y:
+				landing = hit
+	return landing
 
 
 func _axis(negative: Key, positive: Key) -> float:
@@ -807,33 +849,68 @@ func _peck_bag() -> void:
 	_nut("gradually_stopping")
 
 
-## A small arrow, white with a dark rim so it reads on snow, that points at the walnut from the screen edge.
+## One guide in the world for the chase and the optional errands.
 func _make_arrow() -> void:
-	arrow = Polygon2D.new()
-	arrow.polygon = PackedVector2Array([Vector2(6, 0), Vector2(-4, -5), Vector2(-4, 5)])
-	arrow.color = Color(0.1, 0.1, 0.15)
+	arrow = Sprite2D.new()
+	arrow.name = "ObjectiveArrow"
+	arrow.texture = GUIDE_ARROW
+	arrow.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	arrow.z_index = 20
-	var fill := Polygon2D.new()
-	fill.polygon = PackedVector2Array([Vector2(4, 0), Vector2(-3, -3), Vector2(-3, 3)])
-	arrow.add_child(fill)
 	arrow.hide()
 	add_child(arrow)
 
 
-## Shows the arrow while the walnut waits for the crow out of view.
-func _point_arrow() -> void:
+func _guide_target(delta: float, from: Vector2) -> Vector2:
+	var carrying_goal: Vector2 = errands.guidance_target(from)
+	if errands.carrying:
+		return carrying_goal
+	if fire_chain.state == &"hosed" and not fire_chain.hydrant_decided and not fire_chain.hydrant_closed and _hydrant_guide_time > 0.0:
+		_hydrant_guide_time -= delta
+		return fire_chain.hydrant.position + Vector2(0, -8)
+	if _guide_grate:
+		return SEWER
+	if pigeon_carry and pigeon.visible:
+		return pigeon.position + Vector2(0, -6)
+	if (waiting_for_walnut or riding or walnut.visible) and not holding and not sunk:
+		return walnut.position + Vector2(0, -3)
+	return carrying_goal
+
+
+func _point_arrow(delta: float) -> void:
+	if not control or _guide_crossing or bus.visible or ring.is_open():
+		_guide_idle = 0.0
+		arrow.hide()
+		return
+
+	_guide_idle = _guide_idle + delta if crow_speed < 8.0 else 0.0
+	var from := _crow_centre()
+	var target := _guide_target(delta, from)
+	if target == Vector2.INF or from.distance_to(target) < 30.0:
+		arrow.hide()
+		return
+
 	var map_viewport := get_viewport() as SubViewport
 	var view_size := get_viewport_rect().size
 	if map_viewport and map_viewport.size_2d_override != Vector2i.ZERO:
 		view_size = Vector2(map_viewport.size_2d_override)
 	var view := Rect2(Vector2.ZERO, view_size / camera.zoom)
-	view.position = camera.get_screen_center_position() - view.size / 2.0
-	var target := walnut.position + Vector2(0, -3)  # roughly the walnut's middle
-	arrow.visible = waiting_for_walnut and not view.has_point(target) and fmod(Time.get_ticks_msec() / 1000.0 * 2.0, 1.0) < 0.5
-	if arrow.visible:
-		var inner := view.grow(-10.0)
+	view.position = camera.get_screen_center_position() - view.size * 0.5
+	var inner := view.grow(-14.0 / camera.zoom.x)
+	_guide_phase = fposmod(_guide_phase + delta * TAU / 1.4, TAU)
+	var bob := sin(_guide_phase) * 1.5
+	arrow.scale = Vector2.ONE * 0.75 / camera.zoom
+	if not inner.has_point(target):
 		arrow.position = target.clamp(inner.position, inner.end)
-		arrow.rotation = (target - arrow.position).angle()
+		var direction := arrow.position.direction_to(target)
+		arrow.rotation = direction.angle()
+		arrow.position -= direction * (bob + 1.5) / camera.zoom
+	elif _guide_idle >= 1.8 or (movement_hint.visible and _movement_hint_fade == null):
+		arrow.position = (target - Vector2(0, (15.0 + bob) / camera.zoom.y)).clamp(inner.position, inner.end)
+		arrow.rotation = PI * 0.5
+	else:
+		arrow.hide()
+		return
+	arrow.show()
 
 
 func _waiting(on: bool) -> void:
@@ -1282,6 +1359,7 @@ func _balloon_pass() -> void:
 
 ## A bus comes down the cross street straight at the camera, over the walnut. False when it hits the crow.
 func _bus_pass() -> bool:
+	_guide_crossing = true
 	# the rider is clear of the junction, or stopped at the red light out of the bus's way
 	while not at_light and biker.position.x > CURB_X - 400.0 and biker.position.x < SEWER.x + 60.0:
 		await ticked
@@ -1343,6 +1421,7 @@ func _bus_pass() -> bool:
 				_flick()
 		await ticked
 	bus.hide()
+	_guide_crossing = false
 	bus.rotation = 0.0
 	bus.flip_h = false
 	bus.texture = BUS_BRAKE
@@ -1741,6 +1820,8 @@ func _story() -> void:
 	if wait_for_start:
 		await started
 	in_intro = true
+	var dial_hint: Label = ring.hud.intro_hint
+	dial_hint.show()
 	var intro_delay := (0.6 if wait_for_start else 2.0) * INTRO_PACE
 	var intro := intro_delay + (1.0 + 0.5 + 0.6 + 0.3) * INTRO_PACE
 	ride_speed = RIDE_SPEED
@@ -1821,6 +1902,7 @@ func _story() -> void:
 	crow.speed_scale = 1.0
 	walnut.speed_scale = 1.0
 	biker.speed_scale = 1.0
+	dial_hint.hide()
 	movement_hint.show()
 	control = true
 	interactions.start()  # ROADMAP 2: the new street interactions, each off until its switch is on
@@ -1863,9 +1945,11 @@ func _story() -> void:
 	# 7. the crow lands on the grate and peers in; the camera sinks into the dark and a beam finds the walnut
 	await fire_chain.before_grate()  # with the corner house burning, the fire engine comes first
 	var grate: Sprite2D = $Ground/Grate
+	_guide_grate = true
 	grate.material.set_shader_parameter("active", true)
 	while absf(crow.position.x - SEWER.x) > 30.0 or crow.position.y < GROUND - 40.0:
 		await ticked
+	_guide_grate = false
 	grate.material.set_shader_parameter("active", false)
 	fire_chain.close_hydrant()
 	await _land(SEWER.x - 10, "25_landing_on_sewer_grate", 0.6, SEWER.y + 6.0)
